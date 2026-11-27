@@ -6,6 +6,72 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.1.2 — 2026-07-24
+
+Phase 2: collapse six overlapping docs into the four canonical ones, empty
+the backlog out of the mod's metadata file, and fix the two scripts that
+the doc merge proved were broken.
+
+Decisions taken by the user, and why they hold up:
+
+- **`docs/log_errors.txt` deleted.** The reasoning was that the game has
+  had several updates plus DLC, so error reporting must be rebuilt on
+  current facts rather than a paste. Probing confirmed it emphatically: the
+  deleted excerpt began `[INFO ] TerraInvicta v1.0.32`, the live
+  `Player.log` says **v1.0.65** and logs `Adding DLC Directory:
+  DLC_Content/DarkSkies` (notes row 17). `GameLog.log` already symlinks to
+  the live log, so the replacement is a reader over that symlink, never
+  another copy (item #24).
+- **`Mods/ModInfo.json` TODO payload removed.** The user believed all the
+  items had been added. Verification agreed for the guns and the
+  `DONE -` claims, and **disagreed for the missiles**: the mod ships exactly
+  one missile (`MicroMissileBayMRK1`) and none of the 12 listed variants
+  exists anywhere except in the TODO list itself (notes row 16). So the
+  payload was migrated into items #20-22 instead of dropped — the metadata
+  file is clean, and no real work is lost.
+- **`Mods/longwar.png` left alone.** The user's recollection is a
+  mod-manager size limit with the 710KB file being a downscaled derivative
+  of the 8.7MB original — explicitly a guess. Recorded as item #19 with
+  that hypothesis and deferred, since nothing depends on it.
+
+Docs: `adding_projects.md`'s field breakdown became a project field
+reference in `MODULES.md`; `one_off_docs.md`'s recipes and
+`ai_guidelines.md`'s outline-generator description became sections of
+`SCRIPTS.md`. `README.md` was rewritten from scratch as a developer front
+door — the old one carried a hand-maintained copy of the script table that
+`SCRIPTS.md` now owns, and documented `gemma3:12b` for a pipeline that
+cannot reach any model at all.
+
+**Two more path bugs, same family as v1.1.1's, and one of them mattered:**
+
+1. `scripts/mods/validate.py` used `parents[1]`, resolving to `scripts/`
+   instead of the repo root — so `mods_dir` became `scripts/Mods` and the
+   validator exited 2 with "Mods directory not found" on a healthy repo.
+   This is the script `AGENTS.md` tells agents to run first. The bug
+   arrived when files were filed into subdirectories: `parents[1]` was
+   correct at `scripts/validate.py`, wrong at `scripts/mods/validate.py`.
+2. `scripts/tools/generate_outline.py` had the identical mistake and
+   raised. `scripts/tools/mining_bonus.sh` also used a CWD-relative
+   `../../Mods/...` and now resolves against its own directory.
+   Rather than fix these one at a time, every `parents[N]` and
+   `dirname(__file__), ".."` expression in the repo was audited at once;
+   exactly these two resolved to a directory with no `Mods/` (notes row 15).
+
+A bonus discovery worth recording: the `DarkSkies` DLC ships per-scenario
+template overlays including `TIProjectTemplate.json` and
+`TITechTemplate.json`, at `<game>/DLC_Content/DarkSkies/<Scenario>/`. The
+`2003_Scenario` set alone adds 30 projects and 3 techs absent from the
+`StreamingAssets` base data. No mod prereq resolves only in DLC data, so
+the four-part namespace still validates cleanly — but it is not the whole
+universe, and items #23 records that (notes row 18).
+
+Verification, output read: `pytest` 11 passed / 2 xfailed; lint ratchet
+steady at 1349 with `tests/` still strict-clean; `validate.py` now runs and
+its 11 complaints all trace to the known skeletons, finding nothing else
+wrong with the mod; `generate_outline.py` writes
+`docs/Projects_Outline.md` (604,793 bytes, gitignored); lockstep gate
+passing in `--tag` mode.
+
 ## v1.1.1 — 2026-07-24
 
 Phase 1 of the tidy-up: give the repo a defensible surface, and kill one

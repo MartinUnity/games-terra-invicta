@@ -49,6 +49,7 @@ file's own location. The other three import it. |
 | `scripts/mods/generate_weapon.py` | no | Computes weapon templates and **prints** them; you paste or pipe. |
 | `scripts/one_off/analyze_*.py` (7 files) | no | Balance analysis: all effects, priority effects, weapons, heatsinks, radiators, power plants. |
 | `scripts/one_off/validate_exotic_prereqs.py` | no | Verifies exotic-material items have Exotics in the prereq chain. |
+| `scripts/tools/generate_outline.py` | no (writes `docs/Projects_Outline.md`) | Regenerate the mermaid dependency map of the research tree. Output is gitignored: it is generated, never hand-edited. |
 | `scripts/tools/mining_bonus.sh` | no | Dump mining bonus data. |
 | `scripts/tools/project_list.sh` | no | Project list for the AI worker. |
 
@@ -93,6 +94,63 @@ Candidates land in `scripts/ai/staging/` (gitignored). Nothing reaches
 
 | Script | Writes | Purpose |
 |---|---|---|
+
+## Recipes that were previously in `docs/one_off_docs.md`
+
+That file is gone; its commands live here. Both scripts rewrite `Mods/`
+— archive first (`tools/backup_data.sh --archive <label>`).
+
+### Rebalancing research progression by effect tier
+
+```bash
+# 1. See the current skew. No AI, no writes.
+python3 scripts/one_off/balance_prereqs.py --analyze
+
+# 2. Full dry-run with AI scoring. Hours long, resumable via
+#    scripts/one_off/.balance_cache.json -- do not delete that cache.
+python3 scripts/one_off/balance_prereqs.py --dry-run
+
+# 3. Only once the preview reads correctly.
+python3 scripts/one_off/balance_prereqs.py --apply
+```
+
+### Generating new content
+
+```bash
+# Easy -- new projects reusing existing effects
+python3 scripts/one_off/generate_content.py --tier easy --count 20 --dry-run
+python3 scripts/one_off/generate_content.py --tier easy --count 20 --apply
+
+# Middle -- a new tech gate plus 2-4 child projects
+python3 scripts/one_off/generate_content.py --tier middle --count 5 --apply
+python3 scripts/one_off/generate_content.py --tier middle --count 3 \
+    --themes "alien biology" "quantum drives" "social media" --apply
+
+# Full -- new equipment plus the project that unlocks it
+python3 scripts/one_off/generate_content.py --tier full --type drive --count 3 --apply
+python3 scripts/one_off/generate_content.py --tier full --type laser --count 2 --apply
+```
+
+`--type` accepts: laser, gun, magnetic, drive, powerplant, missile,
+particle, plasma, radiator, heatsink, armor, hab.
+
+Resumability note: `scripts/one_off/.generate_cache.json` is what makes a
+re-run continue instead of repeating hours of work. Same for
+`.balance_cache.json`. Both are tracked on purpose.
+
+### Regenerating `docs/Projects_Outline.md`
+
+```bash
+python3 scripts/tools/generate_outline.py
+```
+
+Reads `Mods/TIProjectTemplate.json`, scans `Mods/*.json` for
+`requiredProjectName` references, and writes a mermaid `graph LR` plus a
+per-project section. Nodes are coloured by `techCategory`. A
+`requiredProjectName` pointing at a missing project becomes a placeholder
+node rather than an error. The output is gitignored — regenerate it, do
+not commit it. Run from anywhere; paths resolve from the script's own
+location.
 
 ## Triage pending (backlog item #7)
 

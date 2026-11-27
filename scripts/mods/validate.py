@@ -317,7 +317,8 @@ def main() -> int:
     )
     args = p.parse_args()
 
-    repo_root = Path(__file__).resolve().parents[1]
+    # Two levels up: scripts/mods/validate.py -> repo root.
+    repo_root = Path(__file__).resolve().parents[2]
     mods_dir = args.mods_dir or (repo_root / "Mods")
     template_file = args.templates or (mods_dir / "TIProjectTemplate.json")
 

@@ -12,8 +12,8 @@ a phase before the previous one is verified.
 |---|---|---|
 | 0 | Adopt the `agents-template` workflow: constitution, backlog, evidence log, module docs, changelog, lockstep gate, test harness | **done** (v1.1.0, item #1) |
 | 1 | Repo surface: declutter root, dead dirs, settle `one_off/`, merge `ai-worker/` into `scripts/ai/` | **done** (v1.1.1, items #8-10) |
-| 2 | Docs merge: fold README/`MOD_SUMMARY`/`one_off_docs`/`adding_projects`/`ai_guidelines`/`log_errors` into the canonical five; delete the rest | **next** — item #18 |
-| 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | open — items #11, #15 |
+| 2 | Docs merge: fold README/`MOD_SUMMARY`/`one_off_docs`/`adding_projects`/`ai_guidelines`/`log_errors` into the canonical five; delete the rest | **done** (v1.1.2, items #14, #18) |
+| 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | **next** — items #11, #15 |
 | 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | open — item #2 |
 | 5 | LLM layer: OpenAI-compatible client against the live endpoint, config reconciled | open — items #5, #6 |
 | 6 | Mod content work | not started |
@@ -29,9 +29,9 @@ is **triaged, not deleted**.
 | 1 | Adopt the `agents-template` workflow: constitution, backlog, evidence log, module docs, changelog, lockstep version gate | wip | Phase 0. Baseline tagged `v1.0.0` at old `main` HEAD `b719afe`. This commit is `v1.1.0`. |
 | 2 | Build a real test harness (`tests/`) with the mutation rule wired in | open | No tests existed before this session; no pytest or flake8 in `.venv`. First checks should cover prerereq namespace (notes 2-3), the 11 skeleton projects (notes 6) and loc key/JSON consistency. |
 | 3 | Verify the localization specifier semantics in-game | open | notes row 5 is inherited and unverified. Load a project whose effect uses `value: 1.12` and read the tooltip: `{8}` must render `+12%`, `{3}` would render `112%`. Blocks nothing, but two docs rest on it. |
-| 4 | Complete or remove the 11 empty drive projects | open | notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. |
+| 4 | Complete or remove the 11 empty drive projects | open | notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. Independently confirmed by `scripts/mods/validate.py` once its own path bug was fixed (notes row 15): every one of its 11 complaints traces to this set, and it finds nothing else wrong with the mod. |
 | 5 | Rewrite `scripts/ai/` against the OpenAI-compatible endpoint | open | notes rows 9-11. Target `https://ai.skytech.dk/v1/chat/completions`, model `qwen3.8-flash-next-iq3_s`, no key. Replace the `/api/generate` client in `helpers.py` and the hardcoded URL in `swarm.py`; parse `content` and ignore `reasoning_content`; drop the dead `ollama run`/`ollama list` CLI paths. |
-| 6 | Reconcile mod docs with measured reality | open | `MOD_SUMMARY.md` says 1,128 projects (actual 1139, notes 1) and does not mention the 11 skeletons. `README.md` documents `gemma3:12b` while `scripts/ai/llm-config.yml` says `gemma2:2b` and the real endpoint serves `qwen3.8-flash-next-iq3_s`. |
+| 6 | Reconcile mod docs with measured reality | done | v1.1.2. `MOD_SUMMARY.md`'s "1,128" is correct as *categorized* projects (notes row 12), so it was left alone as a player-facing figure; the 11 skeletons are dev detail tracked in #4. `README.md` rewritten around the real layout and now states plainly that the AI pipeline is broken rather than documenting a model name that cannot be reached. |
 | 7 | Triage `scripts/one_off/` (~5k lines, self-described "may be broken at any time") | open | Decision: triage, **do not delete**. Split read-only analysis from mutating scripts, document each in `docs/MODULES.md`, flag unreferenced ones as deprecated. Note `generate_content.py` (1497 lines) and `balance_prereqs.py` (909) are load-bearing despite living here. |
 | 8 | Merge `ai-worker/` into `scripts/ai/` | done | v1.1.1. `llm-config.yml`, `prompts.md`, `schema.json`, `effect_whitelist.txt` and `staging/` now sit beside the code; `ai-worker/` is gone. `README.md` (documented files that never existed) and `requirements.txt` (its 3 deps were already in the root one) were dropped. `AI_DIR` in `worker.py`/`runner.py` is now the module's own directory. |
 | 9 | Remove the dead `scripts/utils/` directory | done | v1.1.1. Held only stale `.pyc` for `ai_prompts`/`ai_runner`/`ai_selection`/`ai_worker_helpers`/`mining_leveler` — modules that had already moved to `scripts/ai/`. No `.py` files, nothing imported it. |
@@ -39,13 +39,18 @@ is **triaged, not deleted**.
 | 11 | Consolidate the overlapping validators | open | `scripts/mods/validate.py`, `loc_audit.py` and `check_localization.py` all inspect localization with different rules; `check_armor.py`/`check_drives.py`/`check_weapons.py` are 6-line shims into `balance_checker/`. One entry point, one rule set. |
 | 12 | Add a prereq-namespace check to the harness | open | The four-part namespace (notes row 3) is the contract most likely to be broken by a bulk edit, and a project-only check misreports it 225 times. |
 | 13 | Decide the fate of 33 stale branches | open | Local and remote branches date back a long way; none are merged or tagged. Prune after `v1.0.0` makes `main` a trustworthy baseline. |
-| 14 | Migrate `Mods/ModInfo.json`'s TODO payload out of the mod file | open | `TODO`, `GUNS_TO_ADD`, `MISSILES_TO_ADD`, `THINGS_TO_ADD_TO_MOD`, `THINGS_TO_CHANGE` are a backlog living in a player-visible metadata file. Belongs here as numbered items. |
+| 14 | Migrate `Mods/ModInfo.json`'s TODO payload out of the mod file | done | v1.1.2. `ModInfo.json` is now Title/Description/Version/Author only. The payload was migrated rather than deleted, because verification contradicted "all added": the guns and the `DONE -` items check out, but **all 12 missile variants are absent** (notes row 16) — now items #20-21. Two `THINGS_TO_CHANGE` asks became #22. |
 | 15 | Give the `scripts/` tree a single documented entry point | open | `runme.sh` supervises three processes by name; the other ~30 scripts each have bespoke flags documented in `README.md`. Needs one convention. `docs/SCRIPTS.md` is the interim index. |
 | 16 | 3 projects grant no effects | open | `Project_MiniatureWaterHeatSink`, `Project_ScrappedAluminiumFoamPlating`, `Project_ScrappedAluminiumFinRadiator` have `effects: null` while being otherwise complete, so researching them does nothing. Found by the new harness on its first run. Marked `xfail(strict=True)` — fixing it fails the suite until the marker is removed. |
 | 17 | Duplicate localization key | open | `TIProjectTemplate.description.Project_PointDefenseArray_T0` is defined twice in `Mods/Localization/en/TIProjectTemplate.en`; the second silently wins. Needs a content decision on which text to keep. Marked `xfail(strict=True)`. |
-| 19 | Decide what `Mods/longwar.png` is for | open | Untracked, 710KB, and **not** a copy of `assets/longwar.png` (8.7MB) — `cmp` says they differ. `Mods/ModInfo.json` has no image key, so nothing in the repo references it, yet `sync_mods.sh` ships it into the game's mod directory. Either it is the mod manager's preview image (then track it and say so) or it is debris (then remove it). Needs a decision, not a guess. |
-| 18 | Consolidate the docs into the canonical five | open | Phase 2. Sources to fold in: `README.md` (script table, superseded by `docs/SCRIPTS.md`), `MOD_SUMMARY.md` (player-facing intro — keep, but fix the 1128/1139 ambiguity per notes row 12), `docs/one_off_docs.md`, `docs/adding_projects.md` (already folded into `docs/MODULES.md` Part 4), `docs/ai_guidelines.md` (describes a `docs/generate_projects_outline.py` that lives at `scripts/tools/generate_outline.py`), `docs/log_errors.txt` (17KB of runtime errors), and `Mods/ModInfo.json`'s TODO payload (item #14). |
+| 19 | Decide what `Mods/longwar.png` is for | open | Untracked, 710KB, and **not** a copy of `assets/longwar.png` (8.7MB) — `cmp` says they differ. `Mods/ModInfo.json` has no image key, so nothing in the repo references it, yet `sync_mods.sh` ships it into the game's mod directory. Either it is the mod manager's preview image (then track it and say so) or it is debris (then remove it). Needs a decision, not a guess. **Deferred by the user 2026-07-24**: their recollection is that the original is ~8.7MB and the mod-manager/Steam side has a size limit, so `Mods/longwar.png` is a downscaled derivative — explicitly a guess, and harmless either way. Revisit when working on the mod files proper. |
+| 18 | Consolidate the docs into the canonical five | done | v1.1.2.  Phase 2. Sources to fold in: `README.md` (script table, superseded by `docs/SCRIPTS.md`), `MOD_SUMMARY.md` (player-facing intro — keep, but fix the 1128/1139 ambiguity per notes row 12), `docs/one_off_docs.md`, `docs/adding_projects.md` (already folded into `docs/MODULES.md` Part 4), `docs/ai_guidelines.md` (describes a `docs/generate_projects_outline.py` that lives at `scripts/tools/generate_outline.py`), `docs/log_errors.txt` (17KB of runtime errors), and `Mods/ModInfo.json`'s TODO payload (item #14). Folded: the field breakdown now sits in `docs/MODULES.md` as a project field reference, the `balance_prereqs`/`generate_content` recipes and the outline-generator description in `docs/SCRIPTS.md`. Deleted: `adding_projects.md`, `ai_guidelines.md`, `one_off_docs.md`, `log_errors.txt`. |
 
+| 20 | Implement the 12 missile variants from the old ModInfo list | open | From the migrated payload (notes row 16). `MicroMissile_LightningMRK1..3`, `Swarmer_ThunderheadMRK1..3`, `Armored_BearMRK1..3`, `Hammerhead_ShadowMRK1..3` (the last three "pure kinetic"). The mod currently ships exactly one missile, `MicroMissileBayMRK1`, so this is unstarted work, not a checkbox. |
+| 21 | Add MRK 1-3 variants for the three ETC guns | open | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. |
+| 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
+| 23 | Add the DLC scenario namespaces to the harness | open | Notes row 18: `DLC_Content/DarkSkies/{2003,Broken_Earth}_Scenario/Templates` overlay their own projects and techs (30+16 projects and 3+1 techs not in the StreamingAssets base set). No mod prereq resolves only there today, so nothing is broken — but the four-part namespace is not the full universe. Must skip cleanly when the DLC is absent. |
+| 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
 Item lifecycle:
 - A NEW task starts as the next numbered row, status `open`. The user can
   also file one mid-session ("add to backlog: ...").
@@ -136,3 +141,35 @@ Item lifecycle:
   17KB `docs/log_errors.txt`, and move `Mods/ModInfo.json`'s TODO payload
   into this file (item #14). Still open for a decision from the user:
   items #4, #16 and #17.
+
+2026-07-24 — session on Phase 2 (items #14, #18):
+- Branch `refactor-repo-surface`, version `v1.1.2`. Four docs deleted,
+  two rewritten, one stripped: `docs/{adding_projects,ai_guidelines,
+  one_off_docs,log_errors}.md/txt` gone; their content folded into
+  `docs/MODULES.md` (project field reference) and `docs/SCRIPTS.md`
+  (recipes + outline generator). `README.md` rewritten as a developer
+  front door. `Mods/ModInfo.json` reduced to Title/Description/Version/
+  Author.
+- **The user's `ModInfo` recollection was partly wrong and it mattered:**
+  the guns and `DONE -` items check out, but all 12 `MISSILES_TO_ADD`
+  variants are absent — the mod ships one missile. Migrated to items
+  #20-21 instead of deleted (notes row 16).
+- **`log_errors.txt` deletion was correct for a stronger reason than
+  given:** the excerpt was from game v1.0.32; the live log is v1.0.65 with
+  the DarkSkies DLC (notes row 17). `GameLog.log` symlinks to the live
+  `Player.log`, so item #24 replaces it with a reader.
+- Found and fixed two more `parents[1]` path bugs, including
+  `scripts/mods/validate.py` — the validator `AGENTS.md` tells agents to
+  run first, which was exiting 2 on a healthy repo. Audited every root
+  arithmetic expression in the repo at once (notes row 15).
+- Discovered the DLC ships per-scenario template overlays including
+  projects and techs (notes row 18) — no current impact, item #23.
+- Verified by execution, output read: `pytest` 11 passed / 2 xfailed;
+  lint 1349 at baseline, `tests/` strict-clean; `validate.py` runs and
+  reports only the known 11 skeletons; `generate_outline.py` writes
+  604,793 bytes; `check_structure.sh --tag` passing.
+- Next step: Phase 3 (items #11, #15) — retire the three overlapping
+  localisation checkers, give `scripts/` one entry-point convention, and
+  keep driving the 1349 lint violations down. Still open for your
+  decisions: #4 (11 skeleton drives), #16 (3 effect-less projects),
+  #17 (duplicate loc key), #19 (Mods/longwar.png, deferred by you).

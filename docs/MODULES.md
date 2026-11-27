@@ -39,6 +39,33 @@ part of backlog items #7 and #11.
 | Data | Array of objects. Universal keys: `dataName`, `factionAvailableChance`, `initialUnlockChance`, `maxUnlockChance`. Near-universal (1128): `friendlyName`, `techCategory`, `AI_techRole`, `AI_criticalTech`, `AI_projectRole`, `researchCost`, `prereqs`, `oneTimeGlobally`, `repeatable`, `deltaUnlockChance`, `resourcesGranted`. Optional: `description` (23 entries), `altPrereq0` (3). ✓ (row 12) |
 | Notes | `effects` is an array of **plain strings**, not objects. ✓ (row 12) `prereqs` resolves against a four-part namespace — see below. |
 
+#### Project field reference
+
+Folded in from the deleted `docs/adding_projects.md`. Required = present
+on all 1139 entries; *near-universal* = 1128 (see row 12); *optional* =
+proven in use but not everywhere.
+
+| Field | Req | Meaning |
+|---|---|---|
+| `dataName` | required | Unique identifier. Also the key suffix for every localization entry. |
+| `friendlyName` | near-univ | Player-visible name. Duplicated by the loc `displayName`; keep both in step. |
+| `techCategory` | near-univ | One of the eight: MilitaryScience, SocialScience, Materials, SpaceScience, Energy, Xenology, InformationScience, LifeScience. Drives which tree branch it lands in. |
+| `researchCost` | near-univ | Research points required. |
+| `prereqs` | near-univ | Array of dataNames. Resolves against the **four-part namespace** below, not projects alone. |
+| `effects` | near-univ | Array of **plain effect-name strings** (row 12), each of which must exist in `TIEffectTemplate.json`. 3 projects are missing this — backlog #16. |
+| `AI_techRole` | near-univ | AI tech-selection role (e.g. `None`, `Core`, `Support`). |
+| `AI_criticalTech` | near-univ | Boolean; whether the AI treats it as critical. |
+| `AI_projectRole` | near-univ | AI project-selection role. |
+| `oneTimeGlobally` | near-univ | Boolean; only completable once per game. |
+| `repeatable` | near-univ | Boolean; researchable repeatedly. |
+| `factionAvailableChance` | required | % chance the project is offered to a faction. |
+| `initialUnlockChance` | required | % chance available at game start. |
+| `deltaUnlockChance` | near-univ | % added to unlock chance per completed project. |
+| `maxUnlockChance` | required | Ceiling for the unlock chance (see `scripts/mods/fix_unlock_chance.py`). |
+| `resourcesGranted` | near-univ | Array of resources granted on completion (often empty). |
+| `description` | optional | Inline description; only 23 entries use it, the rest rely on localization. |
+| `altPrereq0` | optional | Alternative prerequisite slot; 3 entries use it. |
+
 ### `Mods/TITechTemplate.json`
 
 | Role | The 25 mod tech gates that branch the research tree. ✓ (row 3) |
