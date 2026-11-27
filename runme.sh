@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 # Supervisor script to start/stop/status three project processes:
-# - extraction.py
-# - scripts/save-game-cleanup.py
-# - show-data.py (streamlit)
+# - scripts/data/extraction.py
+# - scripts/data/cleanup_saves.py
+# - scripts/data/show-data.py (streamlit)
 #
 # Usage: ./runme.sh start|stop|restart|status [name]
 # where [name] is one of: extraction, cleanup, streamlit
@@ -25,28 +25,13 @@ else
 	PYTHON="python"
 fi
 
-# Allow overriding the BASE_DIR using (in order of precedence):
-# 1) Environment variable TERRA_INV_DIR
-# 2) The `BASE_DIR` value from config.py (read via the selected Python)
-# 3) The script's directory (fallback already set)
+# runme.sh sits at the repository root, so the script's own directory IS
+# the base directory; TERRA_INV_DIR overrides it (e.g. a second checkout).
+# The old fallback of importing config.py is gone: config.py now lives in
+# scripts/data/ and derives the root from its own location, so importing it
+# from here to find the root would have been circular.
 if [[ -n "${TERRA_INV_DIR:-}" ]]; then
 	BASE_DIR="$TERRA_INV_DIR"
-else
-	# Try to read config.BASE_DIR using the chosen Python interpreter
-	if command -v "$PYTHON" >/dev/null 2>&1; then
-		cfg_base=$($PYTHON - <<PYCODE 2>/dev/null
-import sys
-try:
-	import config
-	print(config.BASE_DIR)
-except Exception:
-	sys.exit(1)
-PYCODE
-		) || true
-		if [[ -n "$cfg_base" ]]; then
-			BASE_DIR="$cfg_base"
-		fi
-	fi
 fi
 
 # Ensure BASE_DIR is absolute and exists; fall back to script dir if not
@@ -58,9 +43,9 @@ declare -A CMD
 declare -A PIDFILE
 declare -A LOGFILE
 
-CMD[extraction]="cd \"$BASE_DIR\" && PYTHONPATH=\"$BASE_DIR\" $PYTHON $BASE_DIR/extraction.py"
-CMD[cleanup]="cd \"$BASE_DIR\" && PYTHONPATH=\"$BASE_DIR\" $PYTHON $BASE_DIR/scripts/cleanup_saves.py"
-CMD[streamlit]="cd \"$BASE_DIR\" && PYTHONPATH=\"$BASE_DIR\" $PYTHON -m streamlit run show-data.py --server.headless true"
+CMD[extraction]="cd \"$BASE_DIR\" && PYTHONPATH=\"$BASE_DIR\" $PYTHON $BASE_DIR/scripts/data/extraction.py"
+CMD[cleanup]="cd \"$BASE_DIR\" && PYTHONPATH=\"$BASE_DIR\" $PYTHON $BASE_DIR/scripts/data/cleanup_saves.py"
+CMD[streamlit]="cd \"$BASE_DIR\" && PYTHONPATH=\"$BASE_DIR\" $PYTHON -m streamlit run $BASE_DIR/scripts/data/show-data.py --server.headless true"
 
 PIDFILE[extraction]="$PID_DIR/extraction.pid"
 PIDFILE[cleanup]="$PID_DIR/cleanup.pid"

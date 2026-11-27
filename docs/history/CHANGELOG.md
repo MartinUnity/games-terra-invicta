@@ -6,6 +6,71 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.1.1 — 2026-07-24
+
+Phase 1 of the tidy-up: give the repo a defensible surface, and kill one
+subsystem's worth of duplicated location.
+
+The ask was simply "go ahead" on the plan recorded in `BACKLOG.md`. No new
+mod content — the whole change is about where things live.
+
+Layout before: 19 loose files at the root, savegame tooling mixed in with
+docs, the LLM subsystem split across two top-level directories
+(`ai-worker/` config + `scripts/ai/` code), and one dead directory
+(`scripts/utils/`) holding only stale bytecode.
+
+Layout after:
+
+```
+scripts/data/   extraction.py, show-data.py, config.py, cleanup_saves.py
+scripts/ai/     worker, runner, swarm, helpers, + its config/schema/prompts/staging
+data/           campaign_history.csv, space_infrastructure.csv,
+                project_effects.txt, update_effects.txt, dashboard_state.json
+assets/         longwar.png
+```
+
+The root is down to 11 files: the constitution, backlog, README, mod
+summary, version, packaging/lint config, the two shell entry points and
+the workspace file.
+
+Deletions, all reversible via git: `ai-worker/README.md` documented
+`scripts/ai_worker.py` and `ai-worker/config.yml`, neither of which has
+existed for some time; `ai-worker/requirements.txt` listed three
+dependencies already in the root `requirements.txt`.
+
+**Three real bugs were found and fixed while doing this**, all of the same
+family — a path that pointed somewhere plausible but wrong:
+
+1. `scripts/ai/runner.py` computed `ROOT` with three `..` segments
+   instead of two, so it resolved to the repo's *parent* and `AI_DIR` to a
+   directory that does not exist. The runner could never load its prompts,
+   config or the `Mods/` templates. `worker.py` had two `..` and worked —
+   which is exactly why the bug survived (notes row 13).
+2. `scripts/tools/project_list.sh` read
+   `/home/martin/Games/TerraInvicta/templates/TIProjectTemplate.json`,
+   which does not exist on this machine; the real location is the repo's
+   `Game-ModsDir` symlink (notes row 14).
+3. `show-data.py` looked for `dashboard_state.json` relative to the
+   *current working directory*, so the dashboard's preferences silently
+   reset whenever streamlit was launched from anywhere else. Now derived
+   from `config.py`.
+
+`config.py`'s `BASE_DIR` is no longer a hardcoded absolute path — it is
+derived from the file's own location, so the checkout is relocatable.
+
+Verification, output read: `python3 -m pytest` → 11 passed, 2 xfailed
+after the moves; both AI modules imported and their resolved paths
+printed (`runner.ROOT` = repo root, `AI_DIR` = `scripts/ai`, all five
+config files present); `scripts/data/config.py` imported with every path
+constant checked against the filesystem; `cleanup_saves.py --help` and
+`extraction.py` (import, since it has no argparse and `--help` starts the
+watchdog) run clean; streamlit served **HTTP 200** from
+`scripts/data/show-data.py` on a scratch port, then was stopped and the
+port confirmed free; `runme.sh status` still reports all three processes;
+lint ratchet 1353 → **1349** (config.py got shorter); every remaining
+reference to a moved path in README, AGENTS.md, `docs/SCRIPTS.md`,
+`docs/MODULES.md` and `tests/AGENTS.md` updated and re-grepped.
+
 ## v1.1.0 — 2026-07-24
 
 Adopt the `agents-template` workflow: a project constitution, a backlog,

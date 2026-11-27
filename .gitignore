@@ -216,12 +216,12 @@ config.yml.bak
 keys/
 
 # Runtime / local artifacts
-ai-worker/staging/
+scripts/ai/staging/
 scripts/logs/
 scripts/storage/
 runme.logs/
 campaign_history.csv
-ai-worker/generation_issues.log
+scripts/ai/generation_issues.log
 docs/fix-for-next-run.json
 docs/*.png
 docs/Projects_Outline.md

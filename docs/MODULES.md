@@ -69,15 +69,15 @@ it is **225** — all false positives. ✓ (rows 2-3) Guarded by
 | Data | Keys shaped `<Template>.<field>.<dataName>`, e.g. `TIPowerPlantTemplate.displayName.<name>`. `TIProjectTemplate.en` holds 3384 keys. ✓ (row 7) |
 | Notes | `{N}` placeholders appear **only** in `TIEffectTemplate.en` — 73×`{3}`, 28×`{8}`, 8×`{18}`, 14×`{0}`. ✓ (row 4) The semantics of those specifiers are inherited, not verified — row 5. `.bak`/`.bak2` files exist in the folder but are excluded by `sync_mods.sh` and are not live. |
 
-### `scripts/ai/` + `ai-worker/`
+### `scripts/ai/` (code and config together)
 
 | Role | Generate candidate mod content with an LLM, stage it for review. |
 |---|---|
-| Loads | Prompt templates and config from `ai-worker/`. |
-| Owns | `ai-worker/staging/` (gitignored). Nothing writes to `Mods/` without `--auto-apply`. |
+| Loads | Prompt templates, schema and config from its own directory. |
+| Owns | `scripts/ai/staging/` (gitignored). Nothing writes to `Mods/` without `--auto-apply`. |
 | Calls | An LLM over HTTP. See Notes. |
-| Data | Candidate JSON validated against `ai-worker/schema.json`, effect names restricted by `ai-worker/effect_whitelist.txt`. *unverified* — read once, not exercised. |
-| Notes | **Broken as of row 11.** The client is Ollama-native (`/api/generate`, hardcoded `localhost:11434`), the endpoint is OpenAI-compatible only, and `ai-worker/llm-config.yml` names `gemma2:2b` while the real model is `qwen3.8-flash-next-iq3_s`. The pipeline must parse the response's `content` field and ignore `reasoning_content`. Backlog #5. |
+| Data | Candidate JSON validated against `scripts/ai/schema.json`, effect names restricted by `scripts/ai/effect_whitelist.txt`. *unverified* — read once, not exercised. |
+| Notes | **Broken as of row 11.** The client is Ollama-native (`/api/generate`, hardcoded `localhost:11434`), the endpoint is OpenAI-compatible only, and `scripts/ai/llm-config.yml` names `gemma2:2b` while the real model is `qwen3.8-flash-next-iq3_s`. The pipeline must parse the response's `content` field and ignore `reasoning_content`. Backlog #5. |
 
 Entry points: `worker.py` (one cycle), `swarm.py` (multi-model),
 `runner.py` (`run_cycle` core), `helpers.py` (transport — the file to
@@ -96,10 +96,10 @@ writes/no-writes classification: `docs/SCRIPTS.md`.
 
 | Module | Role | Notes |
 |---|---|---|
-| `config.py` | Central paths | `BASE_DIR` is a hardcoded absolute path (`/home/martin/src/games/terra-invicta`). Not relocatable as-is. |
-| `extraction.py` | Savegame → CSV | Writes `campaign_history.csv`, `space_infrastructure.csv`. Generated files: never hand-edit. |
-| `show-data.py` | Streamlit dashboard | Reads those CSVs. |
-| `runme.sh` | Process supervisor | Manages exactly three names: `extraction`, `cleanup`, `streamlit`. Resolves `BASE_DIR` from env `TERRA_INV_DIR`, then `config.py`, then its own dir. |
+| `scripts/data/config.py` | Central paths | `BASE_DIR` derived from the file's own location, so the checkout is relocatable. |
+| `scripts/data/extraction.py` | Savegame → CSV | Writes `campaign_history.csv`, `space_infrastructure.csv`. Generated files: never hand-edit. |
+| `scripts/data/show-data.py` | Streamlit dashboard | Reads those CSVs. |
+| `runme.sh` | Process supervisor | Manages exactly three names: `extraction`, `cleanup`, `streamlit`. `BASE_DIR` is its own directory; env `TERRA_INV_DIR` overrides it. |
 | `sync_mods.sh` | Push to game install | `rsync -a --delete` into `Mods/Enabled/LongWar`, excluding `*.bak*`. |
 
 ### `tests/`
@@ -121,7 +121,7 @@ Three kinds of persisted state, with different rules:
    The caches are what make the long generator runs resumable, so
    deleting them is not free.
 3. **Runtime scratch** — `scripts/storage/` (~4300 raw LLM dumps),
-   `scripts/logs/`, `runme.logs/`, `runme.pids/`, `ai-worker/staging/`.
+   `scripts/logs/`, `runme.logs/`, `runme.pids/`, `scripts/ai/staging/`.
    All gitignored. Safe to clear, useful for debugging.
 
 There is no schema version or migration system. The version stamp is

@@ -4,8 +4,8 @@ LongWar is a content-expansion mod for Terra Invicta: ~1,100 new research
 projects, new weapons/drives/power plants/armor/hulls, and a reworked
 mining economy. The source of truth is the JSON in `Mods/` plus its
 companion `.en` localization in `Mods/Localization/en/`. Python in
-`scripts/` builds, validates and balances that data; `extraction.py` and
-`show-data.py` read *savegames* for playtesting analysis.
+`scripts/` builds, validates and balances that data; the savegame
+pipeline lives in `scripts/data/` for playtesting analysis.
 
 This file holds only rules that are true in EVERY session. Everything
 else lives in the docs index at the bottom — read those on demand.

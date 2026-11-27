@@ -16,9 +16,11 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Optional, cast, Dict, List
 
-# compute repo root and ai-worker dir relative to this file
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-AI_DIR = os.path.join(ROOT, "ai-worker")
+# Repo root is TWO levels up from scripts/ai/. This previously read
+# three, making ROOT the repo's parent directory, so neither the
+# Mods/ templates nor the AI config could be found (notes row 13).
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+AI_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # import helpers (try short path first)
 try:

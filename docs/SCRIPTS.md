@@ -21,13 +21,17 @@ tools/backup_data.sh --archive before-<script-name>
 Most destructive scripts take `--dry-run` / `--apply`. Use it. A
 `--dry-run` that prints nothing is a bug in the script, not a no-op.
 
-## Entry points (repo root)
+## Savegame pipeline — `scripts/data/`
+
+Reads savegames and writes tables/dashboards. Source of truth for the
+generated CSVs; see `scripts/data/config.py` for every path constant.
 
 | Script | Writes | Purpose |
 |---|---|---|
-| `extraction.py` | no (writes CSVs) | Parse savegames into `campaign_history.csv` / `space_infrastructure.csv` for playtest analysis. |
-| `show-data.py` | no | Streamlit dashboard over those CSVs. |
-| `config.py` | no | Central path constants. Everything else imports it. |
+| `scripts/data/extraction.py` | no (writes CSVs) | Parse savegames into `campaign_history.csv` / `space_infrastructure.csv` for playtest analysis. |
+| `scripts/data/show-data.py` | no | Streamlit dashboard over those CSVs. |
+| `scripts/data/config.py` | no | Central path constants, derived from the
+file's own location. The other three import it. |
 | `runme.sh` | no | Starts/stops three processes: `extraction`, `cleanup`, `streamlit`. |
 | `sync_mods.sh` | **the game install** | `rsync -a --delete Mods/` → game's `Mods/Enabled/LongWar`. Dry-run first. |
 
@@ -52,6 +56,7 @@ Most destructive scripts take `--dry-run` / `--apply`. Use it. A
 
 | Script | Writes | Purpose |
 |---|---|---|
+| `scripts/data/cleanup_saves.py` | save dir | Archive/tidy savegames, keeps newest N per type. |
 | `scripts/mods/update_descriptions.py` | **yes**, 18 call sites | Rewrite project summaries via the LLM. Highest-blast-radius script here. |
 | `scripts/mods/fix_unlock_chance.py` | **yes** | Clamp `maxUnlockChance` values. |
 | `scripts/mods/loc_audit.py` | **yes, with `--delete`** | Find orphan/missing/partial localization. Read-only without `--delete`. |
@@ -64,7 +69,7 @@ Most destructive scripts take `--dry-run` / `--apply`. Use it. A
 | `scripts/one_off/consolidate_mc_hl.py` | **yes** | Merge MC mining and human-lifespan projects. |
 | `scripts/one_off/consolidate_military.py` | **yes** | Merge MilitaryPriority projects. |
 
-## AI pipeline — `scripts/ai/` (+ `ai-worker/` config)
+## AI pipeline — `scripts/ai/` (code and config together)
 
 Generates staged candidate projects for review. **Currently broken
 against the live endpoint**: the HTTP client speaks Ollama-native
@@ -81,14 +86,13 @@ endpoint is OpenAI-compatible only (notes rows 9-11, backlog item #5).
 | `scripts/ai/selection.py` | no | Template/effect selection. |
 | `scripts/ai/mining_leveler.py` | no | Mining bonus level suffix mapping. |
 
-Candidates land in `ai-worker/staging/` (gitignored). Nothing reaches
+Candidates land in `scripts/ai/staging/` (gitignored). Nothing reaches
 `Mods/` without an explicit `--auto-apply`.
 
 ## Savegame housekeeping
 
 | Script | Writes | Purpose |
 |---|---|---|
-| `scripts/cleanup_saves.py` | save dir | Archive/tidy savegames, keeps newest N per type. |
 
 ## Triage pending (backlog item #7)
 

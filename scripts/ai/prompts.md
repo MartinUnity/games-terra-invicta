@@ -1,7 +1,7 @@
 ```markdown
 # Prompt templates and schema
 
-This file supplies the base prompt fragments the worker will combine with `ai-worker/requirements.md` when asking the LLM to produce a candidate project.
+This file supplies the base prompt fragments the worker will combine with the output-requirements section below when asking the LLM to produce a candidate project.
 
 Model output requirements (script expects JSON):
 
@@ -32,9 +32,9 @@ To make the required shape explicit, include this example JSON in the prompt and
 }
 ```
 
-Prompt instruction text (the worker will append `ai-worker/requirements.md` for context):
+Prompt instruction text (the worker appends the output-requirements section for context):
 
-"Return only a single JSON object and nothing else. The object must match the example structure above and include a valid `effects` array (map to existing effect IDs) or `TIEffect` object. Compute `TIEffect.value` according to the rules in `ai-worker/requirements.md` (derive an upper limit from existing effects then choose a smaller value). Use realistic and consistent values for `researchCost` and `prereqs`. If you cannot produce a full valid project object, return `{ \"error\": \"reason\" }`."
+"Return only a single JSON object and nothing else. The object must match the example structure above and include a valid `effects` array (map to existing effect IDs) or `TIEffect` object. Compute `TIEffect.value` according to the rules in this file (derive an upper limit from existing effects then choose a smaller value). Use realistic and consistent values for `researchCost` and `prereqs`. If you cannot produce a full valid project object, return `{ \"error\": \"reason\" }`."
 
 IMPORTANT: To ensure strict formatting, wrap your JSON response exactly between the tags `<json>` and `</json>` with no additional text before, after, or between the tags. Example:
 
@@ -48,7 +48,7 @@ Use and adapt this template to tune behaviour and model instructions.
 # AI-worker
 
 Where ai-worker runs
-REPO_DIR="/home/martin/src/games/terra-invicta/ai-worker"
+REPO_DIR="/home/martin/src/games/terra-invicta"
 
 Create a new random project - start by running the script in $REPO_DIR/scripts/generate_project_list.sh
 

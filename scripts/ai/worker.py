@@ -59,7 +59,8 @@ def load_effect_whitelist(path: str):
 
 
 def get_effect_whitelist():
-    # prefer explicit whitelist file in ai-worker; return empty list if missing
+    # prefer an explicit whitelist file beside this module; return empty
+    # list if it is missing.
     wl_file = os.path.join(AI_DIR, "effect_whitelist.txt")
     if os.path.exists(wl_file):
         return load_effect_whitelist(wl_file)
@@ -86,7 +87,7 @@ def is_penalty_effect(name: str) -> bool:
 # Pydantic removed: we prefer JSON Schema validation (schema.json)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-AI_DIR = os.path.join(ROOT, "ai-worker")
+AI_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONFIG = os.path.join(AI_DIR, "llm-config.yml")
 PROMPTS_MD = os.path.join(AI_DIR, "prompts.md")
 

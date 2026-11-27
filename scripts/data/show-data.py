@@ -14,7 +14,7 @@ import config
 # -----------------------------------------------------------------------------
 # STATE PERSISTENCE
 # -----------------------------------------------------------------------------
-_STATE_FILE = Path("dashboard_state.json")
+_STATE_FILE = Path(config.DASHBOARD_STATE)
 _DEFAULT_STATE = {
     "gdp_n": 8,
     "mil_n": 8,

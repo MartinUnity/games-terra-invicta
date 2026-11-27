@@ -52,4 +52,4 @@ Run with `python3 -m pytest` from the repo root, after ANY change to
   are untested, and several rewrite `Mods/` when applied. Backlog #2.
 - No end-to-end check that the game actually loads the mod. That can only
   be verified in-game; see backlog #3 for the specifier question.
-- `extraction.py` / `show-data.py` are unverified (need savegames).
+- `scripts/data/extraction.py` / `show-data.py` are unverified (need savegames).

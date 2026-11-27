@@ -3,10 +3,10 @@
 
 Usage examples:
   # dry-run once
-  python3 scripts/cleanup_saves.py --dry-run --once
+  python3 scripts/data/cleanup_saves.py --dry-run --once
 
   # run continuously every 5 minutes
-  python3 scripts/cleanup_saves.py
+  python3 scripts/data/cleanup_saves.py
 
 This script will:
  - keep the newest N saves per save-type in `terra-invicta-save/Saves/` (default 5)
@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SAVE_DIR = ROOT / "terra-invicta-save" / "Saves"
 DEFAULT_ARCHIVE = ROOT / "archive" / "savegames"
 LOG_DIR = ROOT / "scripts" / "logs"

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent.parent
-EFFECTS_FILE = BASE / "update_effects.txt"
+EFFECTS_FILE = BASE / "data" / "update_effects.txt"
 TEMPLATE_FILE = BASE / "Mods" / "TIProjectTemplate.json"
 
 COST_MIN = 500

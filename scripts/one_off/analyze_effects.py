@@ -14,7 +14,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent.parent
 TEMPLATE_FILE = BASE / "Mods" / "TIProjectTemplate.json"
-EFFECTS_FILE = BASE / "project_effects.txt"
+EFFECTS_FILE = BASE / "data" / "project_effects.txt"
 
 
 def load_effects(path: Path) -> set[str]:

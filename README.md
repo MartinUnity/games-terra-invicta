@@ -7,22 +7,22 @@ Extract, visualize, and mod Terra Invicta savegame data.
 
 ## Core Scripts
 
-- `extraction.py` - Parse savegames into structured CSV/JSON datasets
-- `show-data.py` - Streamlit app with interactive charts and filters
-- `config.py` - Centralized workspace paths and data file constants
-- `scripts/cleanup_saves.py` - Archive/tidy save games (keeps newest N per type)
+- `scripts/data/extraction.py` - Parse savegames into structured CSV/JSON datasets
+- `scripts/data/show-data.py` - Streamlit app with interactive charts and filters
+- `scripts/data/config.py` - Centralized workspace paths and data file constants
+- `scripts/data/cleanup_saves.py` - Archive/tidy save games (keeps newest N per type)
 
 ## Script Organization
 
 | File | Summary |
 |------|---------|
 | | **Root** |
-| `extraction.py` | Parse savegames into structured CSV/JSON datasets |
-| `show-data.py` | Streamlit app with interactive charts and filters |
-| `config.py` | Centralized workspace paths and data file constants |
+| `scripts/data/extraction.py` | Parse savegames into structured CSV/JSON datasets |
+| `scripts/data/show-data.py` | Streamlit app with interactive charts and filters |
+| `scripts/data/config.py` | Centralized workspace paths and data file constants |
 | | |
-| | **scripts/cleanup_saves.py** |
-| `scripts/cleanup_saves.py` | Archive and tidy save games (keeps newest N per type) |
+| | **scripts/data/cleanup_saves.py** |
+| `scripts/data/cleanup_saves.py` | Archive and tidy save games (keeps newest N per type) |
 | | |
 | | **scripts/ai/** — AI project generation |
 | `scripts/ai/worker.py` | Call local Ollama model to generate staged project candidates |
@@ -53,7 +53,7 @@ Extract, visualize, and mod Terra Invicta savegame data.
 | | |
 | | **scripts/one_off/** — Analysis |
 | `scripts/one_off/analyze_all_effects.py` | All effects across every project, grouped by context, with value conversion |
-| `scripts/one_off/analyze_effects.py` | Tracked priority effects only (from `project_effects.txt`) |
+| `scripts/one_off/analyze_effects.py` | Tracked priority effects only (from `data/project_effects.txt`) |
 | `scripts/one_off/analyze_weapon_balance.py` | Correlate weapon DPS with research cost, mount slots, PD vulnerability |
 | `scripts/one_off/analyze_heatsink_balance.py` | Compare heatsink capacity/mass ratio against base game |
 | `scripts/one_off/analyze_radiator_balance.py` | Compare radiator power, temp, vulnerability against base game |
@@ -86,8 +86,8 @@ python3 -m pip install -r requirements.txt
 
 ### Run individually
 ```bash
-python3 extraction.py
-streamlit run show-data.py
+python3 scripts/data/extraction.py
+streamlit run scripts/data/show-data.py
 ```
 
 ## AI Project Generation
@@ -109,12 +109,12 @@ python3 scripts/ai/worker.py --once --print-output --generate-localization --mod
 
 Generally 12B+ parameter models produce usable results. Find local models with `ollama list`.
 
-See `ai-worker/prompts.md` for prompt instructions and `ai-worker/llm-config.yml` for LLM settings.
+See `scripts/ai/prompts.md` for prompt instructions and `scripts/ai/llm-config.yml` for LLM settings.
 
 ## Adding Nations for Data Capture
 
 ### Automatic
-Set in `extraction.py`:
+Set in `scripts/data/extraction.py`:
 ```python
 AUTO_PERSIST_MY_NATIONS = True
 ALWAYS_OVERWRITE_MY_NATIONS = True
