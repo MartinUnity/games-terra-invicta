@@ -1,0 +1,25 @@
+[flake8]
+# Mirrors the style rules in AGENTS.md.
+max-line-length = 79
+max-complexity = 20
+indent-size = 4
+
+# E203 is how black formats slices (`key[a :]`). Fighting the
+# formatter produces worse code than ignoring the rule.
+extend-ignore = E203
+
+# Directories with no first-party Python, or generated scratch.
+exclude =
+    .git,
+    .venv,
+    .venv-old,
+    __pycache__,
+    archive,
+    runme.logs,
+    runme.pids,
+    scripts/logs,
+    scripts/storage,
+    ai-worker/staging,
+    Game-ModsDir,
+    Game-ModsDir-Localization,
+    terra-invicta-save,

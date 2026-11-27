@@ -1,80 +1,132 @@
-# AGENTS.md
+# LongWar (Terra Invicta mod) — agent rules
 
-## Build/Lint/Test Commands
+LongWar is a content-expansion mod for Terra Invicta: ~1,100 new research
+projects, new weapons/drives/power plants/armor/hulls, and a reworked
+mining economy. The source of truth is the JSON in `Mods/` plus its
+companion `.en` localization in `Mods/Localization/en/`. Python in
+`scripts/` builds, validates and balances that data; `extraction.py` and
+`show-data.py` read *savegames* for playtesting analysis.
 
-### General
+This file holds only rules that are true in EVERY session. Everything
+else lives in the docs index at the bottom — read those on demand.
 
-- **Build**: `pip install -e .` (Install package in editable mode)
-- **Lint**: `flake8` (PEP8 compliance + type hints)
-- **Test**: `pytest` (with pytest framework)
+## Golden Rules (invariants — each exists because of a real bug)
 
-### Single Test
-Run a specific test: `pytest --pyargs your.module.test_name`
+1. **A prereq resolves against the four-part namespace, never against
+   projects alone.** Project `prereqs` may name a mod project, a mod
+   tech gate (`Mods/TITechTemplate.json`), a base-game project, or a
+   base-game tech. Checking only `Mods/TIProjectTemplate.json` reports
+   bogus dangling refs — it claimed 225 broken prereqs where the true
+   answer is 0 (notes rows 2-3). Always widen the namespace before
+   "fixing" data.
 
-### Post-Edit: Sync Mods
+2. **`{N}` localization specifiers appear in effect descriptions and
+   nowhere else.** They were found only in
+   `Mods/Localization/en/TIEffectTemplate.en` (73×`{3}`, 28×`{8}`,
+   8×`{18}`, 14×`{0}`); the other 15 `.en` files contain zero (notes
+   row 4). Multiplicative effects (`value: 1.12`) need `{8}`, not
+   `{3}`, or the game renders `112%` (notes row 5). Do not add
+   placeholders to project/weapon/drive summary text.
 
-After modifying any file in `Mods/` (`.json` or `.en`), always run:
-```bash
-./sync_mods.sh
-```
-This rsyncs changes to the game's active mod directory.
+3. **`Mods/` is the only writable mod location.** `Game-ModsDir` and
+   `Game-ModsDir-Localization` are symlinks into the game's
+   `StreamingAssets` — the installation, read-only from our side.
+   `sync_mods.sh` then pushes `Mods/` into the live
+   `Mods/Enabled/LongWar` with `rsync -a --delete`. A write to a
+   symlinked path edits the game install instead of the repo, and a
+   sync with a wrong source deletes the player's installed mod.
 
-## Code Style Guidelines
+## Build / test / tools
 
-### Formatting
-- Use 4 spaces for indentation
-- 79 characters max line length
-- Black for auto-formatting (run `black .`)
-- Isort for import sorting (run `isort .`)
+| Command | What it does / when to run it |
+|---|---|
+| `python3 -m pytest` | test harness; run after ANY change to `Mods/` or `scripts/` |
+| `tools/lint.sh` | flake8 with a ratchet — the violation count may fall, never rise |
+| `tools/lint.sh --strict` | fail on any violation in `tests/` (new code stays clean) |
+| `tools/lint.sh --report` | worst-offending files; changes nothing |
+| `./sync_mods.sh --dry-run` | preview the push of `Mods/` into the game; **always** dry-run first |
+| `./sync_mods.sh` | push `Mods/` to the game's enabled-mod dir |
+| `tools/check_structure.sh` | version/tag/changelog lockstep gate |
+| `python3 scripts/mods/validate.py` | read-only validator over all mod JSON |
 
-### Types
-- Use Python 3.10+ type hints
-- Prefer `@typing` packages over custom definitions
-- Use `TypeGuard` for runtime type checking
+Python lives in `.venv/` (`./.venv/bin/python`). Dev deps:
+`pip install -r requirements-dev.txt`. Lint config is `.flake8`; pytest
+config is `pyproject.toml`.
 
-### Imports
-- Relative imports: `./utils/helper.py`
-- Absolute imports: `package.submodule` (from root)
-- Group imports by category:
-  ```py
-  from typing import List, Tuple, Optional
-  import os
-  import sys
-  ```
+Lint debt is a **ratchet**: 1358 pre-existing violations are recorded in
+`tools/lint_baseline.txt` and new code must not add to that number. Fix
+some, run `tools/lint.sh --update`, lock in the gain. Style: 4 spaces,
+79 columns, `black .` and `isort .` before committing, snake_case
+functions, PascalCase classes, UPPERCASE constants.
 
-### Naming
-- Functions: snake_case (`fetch_user_data`)
-- Classes: PascalCase (`UserService`)
-- Files: snake_case (`user_utils.py`)
-- Constants: UPPERCASE (`MAX_RETRIES`)
+## The knowledge model
 
-### Error Handling
-- Use `try/except` for async operations
-- Prefer `Result` pattern from `typing_extensions`
-- Use `logging.error()` for unhandled exceptions
+- `Mods/*.json` is authored data and the source of truth.
+  `docs/Projects_Outline.md` and `campaign_history.csv` /
+  `space_infrastructure.csv` are **generated** — never hand-edit, rerun
+  the generator instead.
+- `Mods/Localization/en/*.en` is flat `key=value` text, keys of the form
+  `<Template>.<field>.<dataName>`. `.bak`/`.bak2` files are excluded
+  from the sync and are not live.
+- Base-game definitions for cross-checks live behind the
+  `Game-ModsDir` / `Game-ModsDir-Localization` symlinks. They require
+  the game to be installed; tests must skip cleanly when they are
+  absent.
+- `Mods/ModInfo.json` `Version` is what players see in the mod manager
+  and must equal the `VERSION` file and the changelog head.
+- Nothing is a fact about the game engine until one of our own probes
+  answered on it; cite a `docs/notes.md` row.
 
-## Localization Format Specifiers
+## Versioning & commits
 
-Terra Invicta uses `{N}` placeholders in `.en` localization files. The number determines how the value is formatted:
+- Every logical commit is a **version**: message starts `vX.Y.Z: ` and
+  gets an annotated tag of the same name. The `VERSION` file,
+  `Mods/ModInfo.json`, the newest tag and the changelog head must all
+  agree — `tools/check_structure.sh` enforces this and the pre-commit
+  hook runs it.
+- Patch `x.Y.Z` = fixes/tweaks/docs; minor `X.y.0` = new features.
+- Each version appends an entry to `docs/history/CHANGELOG.md`, newest
+  first: why the change exists, what was actually asked for, what was
+  rejected and why — not a diff summary.
+- **Before a destructive change** to `Mods/` (bulk regeneration, a
+  rebalancing pass that rewrites costs, anything a script `--apply`s
+  over many entries), take an archive copy via
+  `tools/backup_data.sh --archive <label>` and dry-run the script
+  first.
+- Never revert a change you did not make. New work goes on a task
+  branch; `main` is for merged, verified work.
 
-| Specifier | Meaning | Example (value=1.12) | Use For |
-|-----------|---------|---------------------|---------|
-| `{0}` | raw value | `1.12` | integers, counts |
-| `{3}` | value to % (value × 100) | `112%` | Additive percentage effects (value=0.12 → `12%`) |
-| `{4}` | value to % decrease | `-12%` | percentage decreases |
-| `{8}` | value - 1 to % ((value-1) × 100) | `+12%` | Multiplicative percentage effects (value=1.12 → `+12%`) |
-| `{18}` | inverse multiplicative % ((1/value - 1) × 100) | `176%` | T4S internal for Multiplicative with value < 1 (e.g., value=0.5 → `100%` increase) |
-| `{9}` | nation displayName | `France` | nation names |
-| `{1}` | 1st target displayName | `target name` | target names |
-| `{2}` | 2nd target displayName | `target name` | secondary target names |
-| `{5}` | nation with preposition | `in France` | nation locations |
-| `{7}` | duration in months | `12` | time durations |
+## Testing
 
-**Critical rule**: Multiplicative effects (e.g., `value: 1.12` for +12%) require `{8}`, not `{3}`. Using `{3}` displays `112%` instead of `+12%`.
+- `python3 -m pytest`. Run after **any** change; extend the harness with
+  a new check whenever a bug is fixed.
+- **Mutation rule:** every bug fix ships assertions that FAIL against the
+  pre-fix code (verify by reverting the fix locally). A fix whose tests
+  pass before and after protects nothing.
+- The harness mirrors the real data, never a friendlier version of it:
+  load the actual `Mods/*.json`, assert against real counts and real
+  key names. A hand-built fixture that "looks like" the mod is the bug
+  class that only ships broken.
+- Execution evidence or it did not happen: "verified", "tested" and
+  "works" may only be claimed with the corresponding run in the
+  transcript and its output read.
 
-Reference: `Game-ModsDir-Localization/TIEffectTemplate.en` (inline `// N: ...` comments)
+## Where things live (read on demand)
 
-## Cursor Rules (not found)
+| Doc | Read it when... |
+|---|---|
+| `BACKLOG.md` | before starting a task — numbered items + handovers |
+| `docs/notes.md` | before trusting recall about game-engine behavior or data shapes |
+| `docs/MODULES.md` | before touching a script — what it owns, what it may write |
+| `docs/SCRIPTS.md` | choosing which script to run for a job |
+| `docs/history/CHANGELOG.md` | when asking "why does this rule exist" |
 
-## Copilot Rules (not found)
+## Session protocol
 
+- **Before starting:** read the `BACKLOG.md` row; before trusting a
+  recalled fact about the game, check `docs/notes.md`.
+- **Ending a session:** append a handover to `BACKLOG.md`; new
+  game-engine findings go to `docs/notes.md` (dated, evidence cited); a
+  new version gets its CHANGELOG entry + commit + tag.
+- **Discipline:** never grow THIS file with state, findings or history —
+  put them in the doc they belong to.

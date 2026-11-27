@@ -1,0 +1,40 @@
+# Notes — evidence log for external-system facts
+
+Purpose: recall about external systems (the game runtime, a template
+schema, an API, a service) is WORTHLESS. A fact earns a row here only
+after one of our own probes answered on the live thing — a dump, a log
+line, a recorded response, a reproducer. When docs/recall and a row here
+disagree, the row wins.
+
+Format (append newest at the end; the row number is how other docs and
+commit messages cite a fact):
+
+| Row | Date | Finding | Evidence |
+|---|---|---|---|
+
+Rules:
+- Never "fix" behavior coded against a row without a NEW row that
+  supersedes it (say so explicitly in the new row).
+- Never cite docs or memory in code review or a commit message where a
+  row could be cited instead.
+- Finding contradicts an old row? Append; do not silently edit the old
+  row (the history of what we believed is itself evidence).
+- A row marked **(inherited, unverified)** is a claim we have NOT
+  probed; it is a hypothesis to be tested, not a fact to build on.
+
+## Rows
+
+| Row | Date | Finding | Evidence |
+|---|---|---|---|
+| 1 | 2026-07-24 | The mod ships **1139** projects in `Mods/TIProjectTemplate.json`, all with unique `dataName` (0 duplicates). Category spread: MilitaryScience 225, SocialScience 203, Materials 182, SpaceScience 163, Energy 125, Xenology 119, InformationScience 83, LifeScience 28 — plus **11 entries with `techCategory: null`** (row 6). `MOD_SUMMARY.md`'s "1,128 new research projects" is stale by 11. | Probe over `Mods/TIProjectTemplate.json`: `len(proj) == 1139`, `len(set(dataNames)) == 1139`, `Counter(techCategory)` as above. |
+| 2 | 2026-07-24 | Checking project `prereqs` against `Mods/TIProjectTemplate.json` **alone reports 225 dangling references — all false positives.** Of 394 distinct prereq targets, 214 resolve only in the base game and 11 resolve only in `Mods/TITechTemplate.json`. Any tool that validates prereqs against one file is wrong. | Same probe: `refs - mod_project_names` → 225 names incl. `AdvancedHydrogenContainment`, `Coilguns`, `ArcLasers`. |
+| 3 | 2026-07-24 | **A prereq resolves against the union of four namespaces**: mod projects (1139), mod tech gates (`Mods/TITechTemplate.json`, 25), base-game projects (`Game-ModsDir/TIProjectTemplate.json`, 750) and base-game techs (`Game-ModsDir/TITechTemplate.json`, 149). Against that union the unresolved set is **0**. The 25 mod tech gates independently confirm `MOD_SUMMARY.md`'s "25 new tech gates". | `refs - (modp|modt|basep|baset)` → `set()` empty; per-file counts printed: MOD techs 25, BASE techs 149, BASE projects 750. |
+| 4 | 2026-07-24 | `{N}` localization specifiers occur **only in effect descriptions**: `Mods/Localization/en/TIEffectTemplate.en` holds 73×`{3}`, 28×`{8}`, 8×`{18}`, 14×`{0}`. All 15 other `.en` files contain **zero** placeholders. Project/weapon/drive summary text is plain prose. | `re.findall(r"\{(\d+)\}", text)` per file under `Mods/Localization/en/*.en`; every file except TIEffectTemplate.en returned `{}`. |
+| 5 | 2026-07-24 | **(inherited, unverified)** The specifier semantics table carries over from the previous `AGENTS.md`: `{0}` raw, `{3}` value×100, `{4}` decrease, `{8}` (value−1)×100 for multiplicative, `{18}` inverse-multiplicative, `{9}`/`{1}`/`{2}`/`{5}` names, `{7}` months. The **rule** that multiplicative effects need `{8}` not `{3}` is plausible but has never been confirmed in-game by us. Verify by loading a project whose effect uses `value: 1.12` and reading the tooltip. | Inherited prose from commit history; no probe yet. Tracked as a backlog item. |
+| 6 | 2026-07-24 | **11 project entries are empty skeletons**: `researchCost`, `techCategory`, `prereqs` and `effects` are all `null`, and none has a localization `displayName` or `summary` key. All are drives (`Project_CavityDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`). They would appear in the research tree with no cost, no category and no name. | `[x for x in proj if not x.get("techCategory")]` → 11 rows, every one with `researchCost=None, prereqs=None, effects=None`; `f"TIProjectTemplate.displayName.{n}" in loc_keys` → False for all 11. |
+| 7 | 2026-07-24 | Localization is flat `key=value` text, one entry per line, keys shaped `<Template>.<field>.<dataName>` (e.g. `TIPowerPlantTemplate.displayName.<name>`). `TIProjectTemplate.en` holds 3384 such keys over 3442 lines. No BOM in `TIProjectTemplate.json` or `TIProjectTemplate.en`; files parse as plain UTF‑8. | `head -c 400 ... \| od -c` shows no BOM and `=`-delimited lines; `len(re.findall(r"^([A-Za-z]+\.\w+\.[^=]+)=", loc, re.M)) == 3384`. |
+| 8 | 2026-07-24 | `Mods/ModInfo.json` `Version` is the two-part string **"1.0"**, not semver. The lockstep gate therefore cannot read a version out of it directly; `VERSION` at the repo root is the source of truth and `ModInfo.json` is asserted against it. This row also confirms all 18 `Mods/*.json` files parse cleanly. | `json.loads(...)["Version"] == "1.0"`; loop over `Mods/*.json` → 18 files, `unparseable: []`. |
+| 9 | 2026-07-24 | **The local AI endpoint is `https://ai.skytech.dk`, OpenAI-compatible only.** `GET /v1/models` → 200 with exactly 2 loaded models: `qwen-3.8-27B-Q5_K_M` (owned_by `llamacpp`) and **`qwen3.8-flash-next-iq3_s`** (owned_by `strata`, the one this project must use). No API key is required. HTTPS only: plain `http://` answers 308 Permanent Redirect. | `curl https://ai.skytech.dk/v1/models` → `http_code=200 size=2959`, `object: list`, 2 entries both `status.value == "loaded"`. |
+| 10 | 2026-07-24 | `POST /v1/chat/completions` with `qwen3.8-flash-next-iq3_s` works and **returns chain-of-thought in a separate `reasoning_content` field on `message`**, alongside a normally populated `content`. Any JSON extraction must read `content` and ignore `reasoning_content`; a parser that concatenates the two will see the answer twice plus its own working-out. Throughput measured ≈30 predicted tok/s, prompt ≈39 tok/s, with speculative decoding active (`draft_n: 34`, `draft_n_accepted: 30`). | `curl -X POST .../v1/chat/completions` → 200, `message.content == '{"ok":true}'`, non-empty `message.reasoning_content`, `timings.predicted_per_second: 30.2`. |
+| 11 | 2026-07-24 | **`scripts/ai/` cannot talk to the live endpoint.** It is Ollama-native: `helpers.call_model_via_http` appends `/api/generate` to whatever base URL it is given and posts an Ollama payload (`{"prompt", "temperature"}` + `?model=` query); `swarm.py` hardcodes `http://localhost:11434/api/generate`. The remote has **no** Ollama-native API (`POST /api/generate` → 500), and although the `ollama` CLI is installed (v0.17.7) it has **zero models pulled**, so the CLI fallback in `helpers.call_model_via_cli` cannot rescue it either. Reaching the model requires a new OpenAI-compatible client. | `grep` hits at `scripts/ai/helpers.py:87-88`, `scripts/ai/swarm.py:25`; `curl POST https://ai.skytech.dk/api/generate` → `http_code=500 Internal Server Error`; `ollama list` → header row only; `ollama --version` → 0.17.7. |
+| 12 | 2026-07-24 | **Refines row 1: `MOD_SUMMARY.md`'s "1,128" is not stale, it is ambiguous.** 1139 entries = **1128 with the full field set** + the 11 skeletons. Two fields are *not* universal even among the 1128: `effects` is present on 1125 (3 missing — backlog #16) and `AI_projectRole` on 1125. Only 23 entries carry a `description` field, and 3 carry `altPrereq0`; both are optional in practice. An effect entry is a plain string (e.g. `"Effect_ControlPointMaintenanceBonus10"`), not an object. | `Counter(k for p in proj for k in p)` over `Mods/TIProjectTemplate.json`: `dataName`/`factionAvailableChance`/`initialUnlockChance`/`maxUnlockChance` = 1139; the 10 remaining core fields = 1128; `effects` and `AI_projectRole` = 1125; `description` = 23; `altPrereq0` = 3. Shape of `effects[0]` printed as a bare string. |

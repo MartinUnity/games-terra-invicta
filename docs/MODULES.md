@@ -1,0 +1,145 @@
+# MODULES — design docs
+
+Working contracts for the parts of the project, so a change in one place
+can be checked against what other parts depend on. A module's contract
+lives HERE, not in its source file; source comments explain non-obvious
+decisions inline, never the whole contract.
+
+Status: **partially filled.** Facts marked ✓ are probe-verified and cite
+a `docs/notes.md` row. Items marked *unverified* came from reading code
+once, not from running it — treat them as hypotheses. Filling the gaps is
+part of backlog items #7 and #11.
+
+## Part 1 — Global conventions
+
+- **Writable data is `Mods/` and only `Mods/`.** `Game-ModsDir` and
+  `Game-ModsDir-Localization` are symlinks into the game's
+  `StreamingAssets`, i.e. the installation. ✓ (Golden Rule 3)
+- **Encoding:** everything is UTF-8, currently with no BOM. Read with
+  `utf-8-sig` anyway so a future BOM from an editor does not break
+  parsing. ✓ (row 7)
+- **Data + localization are a pair.** A project is not finished until
+  both `Mods/TIProjectTemplate.json` and the matching `.en` keys exist;
+  the game renders a blank name otherwise.
+- **Style:** 4 spaces, 79 columns, enforced by `tools/lint.sh`, which
+  ratchets rather than blocks (1358 pre-existing violations).
+- **Naming:** `snake_case` functions, `PascalCase` classes, `UPPER_CASE`
+  constants. Data names use `Project_<PascalCase>` for projects,
+  `Effect_<name>` for effects, `Effect_X_lvlN` for levelled effects.
+
+## Part 2 — Per-module contracts
+
+### `Mods/TIProjectTemplate.json`
+
+| Role | The research tree: 1139 entries. ✓ (row 1) |
+|---|---|
+| Loads | All of it at once; nothing partial. |
+| Owns | Project identity (`dataName`), cost, prereq graph, effects granted. |
+| Calls | Nothing. Pure data. |
+| Data | Array of objects. Universal keys: `dataName`, `factionAvailableChance`, `initialUnlockChance`, `maxUnlockChance`. Near-universal (1128): `friendlyName`, `techCategory`, `AI_techRole`, `AI_criticalTech`, `AI_projectRole`, `researchCost`, `prereqs`, `oneTimeGlobally`, `repeatable`, `deltaUnlockChance`, `resourcesGranted`. Optional: `description` (23 entries), `altPrereq0` (3). ✓ (row 12) |
+| Notes | `effects` is an array of **plain strings**, not objects. ✓ (row 12) `prereqs` resolves against a four-part namespace — see below. |
+
+### `Mods/TITechTemplate.json`
+
+| Role | The 25 mod tech gates that branch the research tree. ✓ (row 3) |
+|---|---|
+| Owns | Tech gate identity, referenced by project `prereqs`. |
+| Data | Same family of shapes as projects; 25 entries in the mod, 149 in the base game. ✓ (row 3) |
+| Notes | **A prereq may name a tech gate here, not just a project.** This is the single most common source of false "dangling prereq" reports. ✓ (row 2-3) |
+
+### The prereq namespace (cross-cutting)
+
+Resolve every `prereqs` entry against the union of:
+
+1. mod projects — `Mods/TIProjectTemplate.json` (1139)
+2. mod tech gates — `Mods/TITechTemplate.json` (25)
+3. base-game projects — `Game-ModsDir/TIProjectTemplate.json` (750)
+4. base-game techs — `Game-ModsDir/TITechTemplate.json` (149)
+
+Against that union the unresolved set is **0**. Against namespace 1 alone
+it is **225** — all false positives. ✓ (rows 2-3) Guarded by
+`tests/test_mod_integrity.py`.
+
+### `Mods/Localization/en/*.en`
+
+| Role | Display text for every template field. |
+|---|---|
+| Loads | Flat text, one `key=value` per line. |
+| Owns | `displayName`, `summary`, `description` per dataName. |
+| Data | Keys shaped `<Template>.<field>.<dataName>`, e.g. `TIPowerPlantTemplate.displayName.<name>`. `TIProjectTemplate.en` holds 3384 keys. ✓ (row 7) |
+| Notes | `{N}` placeholders appear **only** in `TIEffectTemplate.en` — 73×`{3}`, 28×`{8}`, 8×`{18}`, 14×`{0}`. ✓ (row 4) The semantics of those specifiers are inherited, not verified — row 5. `.bak`/`.bak2` files exist in the folder but are excluded by `sync_mods.sh` and are not live. |
+
+### `scripts/ai/` + `ai-worker/`
+
+| Role | Generate candidate mod content with an LLM, stage it for review. |
+|---|---|
+| Loads | Prompt templates and config from `ai-worker/`. |
+| Owns | `ai-worker/staging/` (gitignored). Nothing writes to `Mods/` without `--auto-apply`. |
+| Calls | An LLM over HTTP. See Notes. |
+| Data | Candidate JSON validated against `ai-worker/schema.json`, effect names restricted by `ai-worker/effect_whitelist.txt`. *unverified* — read once, not exercised. |
+| Notes | **Broken as of row 11.** The client is Ollama-native (`/api/generate`, hardcoded `localhost:11434`), the endpoint is OpenAI-compatible only, and `ai-worker/llm-config.yml` names `gemma2:2b` while the real model is `qwen3.8-flash-next-iq3_s`. The pipeline must parse the response's `content` field and ignore `reasoning_content`. Backlog #5. |
+
+Entry points: `worker.py` (one cycle), `swarm.py` (multi-model),
+`runner.py` (`run_cycle` core), `helpers.py` (transport — the file to
+change), `prompts.py`, `selection.py`, `mining_leveler.py`.
+
+### `scripts/mods/`
+
+Validation, reporting and a few mutating fixers. Full index with
+writes/no-writes classification: `docs/SCRIPTS.md`.
+
+| Role | Inspect and correct authored mod data. |
+|---|---|
+| Notes | Three overlapping localization checkers (`validate.py`, `loc_audit.py`, `check_localization.py`) with different rules — backlog #11. `balance_checker/` holds the real scoring logic; `check_weapons.py`/`check_armor.py`/`check_drives.py` are 6-line shims onto it. |
+
+### Root entry points
+
+| Module | Role | Notes |
+|---|---|---|
+| `config.py` | Central paths | `BASE_DIR` is a hardcoded absolute path (`/home/martin/src/games/terra-invicta`). Not relocatable as-is. |
+| `extraction.py` | Savegame → CSV | Writes `campaign_history.csv`, `space_infrastructure.csv`. Generated files: never hand-edit. |
+| `show-data.py` | Streamlit dashboard | Reads those CSVs. |
+| `runme.sh` | Process supervisor | Manages exactly three names: `extraction`, `cleanup`, `streamlit`. Resolves `BASE_DIR` from env `TERRA_INV_DIR`, then `config.py`, then its own dir. |
+| `sync_mods.sh` | Push to game install | `rsync -a --delete` into `Mods/Enabled/LongWar`, excluding `*.bak*`. |
+
+### `tests/`
+
+| Role | Executable specification. 13 checks, run after any data change. |
+|---|---|
+| Data | Loads the REAL `Mods/` files via fixtures in `tests/conftest.py`. Base-game-dependent fixtures skip cleanly when the symlink is absent. |
+| Notes | Two checks are `xfail(strict=True)` known debt (backlog #16, #17): fixing the bug fails the suite until the marker is removed. The `SKELETON_DRIVES` allowlist is a ratchet that may shrink, never grow. |
+
+## Part 3 — Data shapes (persisted state)
+
+Three kinds of persisted state, with different rules:
+
+1. **Authored** — `Mods/*.json`, `Mods/Localization/en/*.en`. Source of
+   truth. Edited by hand or by scripts; always validated afterwards.
+2. **Generated** — `campaign_history.csv`, `space_infrastructure.csv`,
+   `docs/Projects_Outline.md`, `scripts/one_off/.generate_cache.json`,
+   `.balance_cache.json`. Never hand-edit; rerun the generator.
+   The caches are what make the long generator runs resumable, so
+   deleting them is not free.
+3. **Runtime scratch** — `scripts/storage/` (~4300 raw LLM dumps),
+   `scripts/logs/`, `runme.logs/`, `runme.pids/`, `ai-worker/staging/`.
+   All gitignored. Safe to clear, useful for debugging.
+
+There is no schema version or migration system. The version stamp is
+`VERSION` + `Mods/ModInfo.json`, kept in lockstep by
+`tools/check_structure.sh`.
+
+## Part 4 — Recipe: adding a new project
+
+1. Add the entry to `Mods/TIProjectTemplate.json` with the full field set
+   (row 12 lists it). Every prereq must resolve in the four-part
+   namespace.
+2. Add `TIProjectTemplate.displayName.<dataName>` and
+   `TIProjectTemplate.summary.<dataName>` to
+   `Mods/Localization/en/TIProjectTemplate.en`. No `{N}` placeholders —
+   those are effect-only (row 4).
+3. If it grants an effect, the effect name must already exist in
+   `Mods/TIEffectTemplate.json`, and its description lives in
+   `TIEffectTemplate.en` with the correct specifier.
+4. Run `python3 -m pytest` — the harness asserts namespace resolution,
+   localization coverage, orphan keys and duplicate keys.
+5. `./sync_mods.sh --dry-run`, then `./sync_mods.sh`.
