@@ -29,7 +29,7 @@ is **triaged, not deleted**.
 | 1 | Adopt the `agents-template` workflow: constitution, backlog, evidence log, module docs, changelog, lockstep version gate | wip | Phase 0. Baseline tagged `v1.0.0` at old `main` HEAD `b719afe`. This commit is `v1.1.0`. |
 | 2 | Build a real test harness (`tests/`) with the mutation rule wired in | open | No tests existed before this session; no pytest or flake8 in `.venv`. First checks should cover prerereq namespace (notes 2-3), the 11 skeleton projects (notes 6) and loc key/JSON consistency. |
 | 3 | Verify the localization specifier semantics in-game | open | notes row 5 is inherited and unverified. Load a project whose effect uses `value: 1.12` and read the tooltip: `{8}` must render `+12%`, `{3}` would render `112%`. Blocks nothing, but two docs rest on it. |
-| 4 | Complete or remove the 11 empty drive projects | open | notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. Independently confirmed by `scripts/mods/validate.py` once its own path bug was fixed (notes row 15): every one of its 11 complaints traces to this set, and it finds nothing else wrong with the mod. |
+| 4 | Complete or remove the 11 empty drive projects | done | v1.1.3, Option A. notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. Independently confirmed by `scripts/mods/validate.py` once its own path bug was fixed (notes row 15). **Root cause found, notes row 19**: they were broken partial overrides of real base-game projects, not new content — the mod kept only the three unlock-chance fields and dropped cost/category/prereqs/name. All 11 were rebuilt from their base definitions with only the chances forced to 100, preserving the original intent (a playthrough showed these drives were missable). 56 base-game templates unlock through these projects, so deleting them was never the right call. |
 | 5 | Rewrite `scripts/ai/` against the OpenAI-compatible endpoint | open | notes rows 9-11. Target `https://ai.skytech.dk/v1/chat/completions`, model `qwen3.8-flash-next-iq3_s`, no key. Replace the `/api/generate` client in `helpers.py` and the hardcoded URL in `swarm.py`; parse `content` and ignore `reasoning_content`; drop the dead `ollama run`/`ollama list` CLI paths. |
 | 6 | Reconcile mod docs with measured reality | done | v1.1.2. `MOD_SUMMARY.md`'s "1,128" is correct as *categorized* projects (notes row 12), so it was left alone as a player-facing figure; the 11 skeletons are dev detail tracked in #4. `README.md` rewritten around the real layout and now states plainly that the AI pipeline is broken rather than documenting a model name that cannot be reached. |
 | 7 | Triage `scripts/one_off/` (~5k lines, self-described "may be broken at any time") | open | Decision: triage, **do not delete**. Split read-only analysis from mutating scripts, document each in `docs/MODULES.md`, flag unreferenced ones as deprecated. Note `generate_content.py` (1497 lines) and `balance_prereqs.py` (909) are load-bearing despite living here. |
@@ -41,8 +41,8 @@ is **triaged, not deleted**.
 | 13 | Decide the fate of 33 stale branches | open | Local and remote branches date back a long way; none are merged or tagged. Prune after `v1.0.0` makes `main` a trustworthy baseline. |
 | 14 | Migrate `Mods/ModInfo.json`'s TODO payload out of the mod file | done | v1.1.2. `ModInfo.json` is now Title/Description/Version/Author only. The payload was migrated rather than deleted, because verification contradicted "all added": the guns and the `DONE -` items check out, but **all 12 missile variants are absent** (notes row 16) — now items #20-21. Two `THINGS_TO_CHANGE` asks became #22. |
 | 15 | Give the `scripts/` tree a single documented entry point | open | `runme.sh` supervises three processes by name; the other ~30 scripts each have bespoke flags documented in `README.md`. Needs one convention. `docs/SCRIPTS.md` is the interim index. |
-| 16 | 3 projects grant no effects | open | `Project_MiniatureWaterHeatSink`, `Project_ScrappedAluminiumFoamPlating`, `Project_ScrappedAluminiumFinRadiator` have `effects: null` while being otherwise complete, so researching them does nothing. Found by the new harness on its first run. Marked `xfail(strict=True)` — fixing it fails the suite until the marker is removed. |
-| 17 | Duplicate localization key | open | `TIProjectTemplate.description.Project_PointDefenseArray_T0` is defined twice in `Mods/Localization/en/TIProjectTemplate.en`; the second silently wins. Needs a content decision on which text to keep. Marked `xfail(strict=True)`. |
+| 16 | 3 projects grant no effects | done | v1.1.3. `Project_MiniatureWaterHeatSink`, `Project_ScrappedAluminiumFoamPlating`, `Project_ScrappedAluminiumFinRadiator` have `effects: null` while being otherwise complete, so researching them does nothing. Found by the new harness on its first run. Not a content gap: all three unlock equipment via `requiredProjectName` on the heat-sink/armour/radiator template, which is how the other 117 unlock-by-reference projects work too. They were simply missing `"effects": []`. A test now asserts every project declares the key. |
+| 17 | Duplicate localization key | done | v1.1.3. `TIProjectTemplate.description.Project_PointDefenseArray_T0` is defined twice in `Mods/Localization/en/TIProjectTemplate.en`; the second silently wins. No decision was needed after all: both occurrences held **identical text**, so the second was a pure copy-paste and was deleted. The file has no duplicate keys now. |
 | 19 | Decide what `Mods/longwar.png` is for | open | Untracked, 710KB, and **not** a copy of `assets/longwar.png` (8.7MB) — `cmp` says they differ. `Mods/ModInfo.json` has no image key, so nothing in the repo references it, yet `sync_mods.sh` ships it into the game's mod directory. Either it is the mod manager's preview image (then track it and say so) or it is debris (then remove it). Needs a decision, not a guess. **Deferred by the user 2026-07-24**: their recollection is that the original is ~8.7MB and the mod-manager/Steam side has a size limit, so `Mods/longwar.png` is a downscaled derivative — explicitly a guess, and harmless either way. Revisit when working on the mod files proper. |
 | 18 | Consolidate the docs into the canonical five | done | v1.1.2.  Phase 2. Sources to fold in: `README.md` (script table, superseded by `docs/SCRIPTS.md`), `MOD_SUMMARY.md` (player-facing intro — keep, but fix the 1128/1139 ambiguity per notes row 12), `docs/one_off_docs.md`, `docs/adding_projects.md` (already folded into `docs/MODULES.md` Part 4), `docs/ai_guidelines.md` (describes a `docs/generate_projects_outline.py` that lives at `scripts/tools/generate_outline.py`), `docs/log_errors.txt` (17KB of runtime errors), and `Mods/ModInfo.json`'s TODO payload (item #14). Folded: the field breakdown now sits in `docs/MODULES.md` as a project field reference, the `balance_prereqs`/`generate_content` recipes and the outline-generator description in `docs/SCRIPTS.md`. Deleted: `adding_projects.md`, `ai_guidelines.md`, `one_off_docs.md`, `log_errors.txt`. |
 
@@ -50,6 +50,7 @@ is **triaged, not deleted**.
 | 21 | Add MRK 1-3 variants for the three ETC guns | open | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. |
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
 | 23 | Add the DLC scenario namespaces to the harness | open | Notes row 18: `DLC_Content/DarkSkies/{2003,Broken_Earth}_Scenario/Templates` overlay their own projects and techs (30+16 projects and 3+1 techs not in the StreamingAssets base set). No mod prereq resolves only there today, so nothing is broken — but the four-part namespace is not the full universe. Must skip cleanly when the DLC is absent. |
+| 25 | Verify merge-vs-replace semantics, and stop overriding core content | open | Two linked questions the user raised. **(a)** Does the engine merge a partial template override with the base entry, or replace it outright? Unverified; the user completed a full game with the mod as-is, which suggests merge (notes row 19). **(b)** The mod overrides base data in **four** template files, 17 entries total (notes row 20) — projects, hab modules, regions and one effect. Find a mechanism for extending core content that does not shadow it, and retire these overrides. A harness test currently fails on any NEW override, with the 17 allowlisted, so the inventory cannot grow by accident. |
 | 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
 Item lifecycle:
 - A NEW task starts as the next numbered row, status `open`. The user can
@@ -173,3 +174,39 @@ Item lifecycle:
   keep driving the 1349 lint violations down. Still open for your
   decisions: #4 (11 skeleton drives), #16 (3 effect-less projects),
   #17 (duplicate loc key), #19 (Mods/longwar.png, deferred by you).
+
+2026-07-24 — session on items #4, #16, #17 (the three data questions):
+- Version `v1.1.3`. All three closed, plus two validator fixes found on
+  the way.
+- **#4 was a real bug, not a design question.** The 11 were broken partial
+  overrides of base-game projects (only the three unlock-chance fields
+  kept, 100/100/100 vs base 0/10-100/20-100). Rebuilt from base
+  definitions per the user's Option A, preserving the always-available
+  intent. 56 base-game templates unlock through them (notes row 19).
+  The user's read — "prereqs for much of the new content, added because
+  they were missable in a playthrough" — is what the data shows.
+- **#16 needed no decision**: the 3 projects unlock equipment by
+  `requiredProjectName`, like 117 siblings; they were just missing
+  `"effects": []`. **#17 was a no-op**: both copies of the duplicate key
+  held identical text.
+- **Found 17 overrides across four template files**, not just 11 projects
+  (notes row 20). New item #25 covers both the unverified merge-vs-replace
+  question and the user's request to stop overriding core content.
+  A harness test now fails on any NEW override; the 17 are allowlisted.
+- **`validate.py` was lying**: its default base-game path was
+  `~/Games/TerraInvicta/templates`, which does not exist, so every
+  game-aware check silently no-opped and it reported 1,777 false errors.
+  Now `matched_game: 4`, 0 errors, exit 0 (notes row 21).
+  `loc_audit.py` exempts base-derived dataNames from missing-localization.
+- Correction: the v1.1.2 handover claimed every `validate.py` complaint
+  traced to the 11 skeletons. That was wrong — I had filtered the output
+  and the 1,777 deep errors were below the cut.
+- Verified by execution, output read: `pytest` 17 passed (both `xfail`
+  markers and both allowlists gone); the new guardrail mutation-tested by
+  injecting a base effect as an override and confirming the failure names
+  it; `validate.py` and `loc_audit.py` both exit 0; `check_structure.sh
+  --tag` passing; lint 1349 with `tests/` strict-clean.
+- Next step: Phase 3 (items #11, #15) — three overlapping localization
+  checkers still exist (`validate.py`, `loc_audit.py`,
+  `check_localization.py`), and `scripts/` still has no entry-point
+  convention. Item #25 is the interesting design work when we get to it.

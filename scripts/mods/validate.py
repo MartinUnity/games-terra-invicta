@@ -341,7 +341,12 @@ def main() -> int:
         return 2
 
     # Load built-in game templates (optional)
-    default_game_template = Path.home() / "Games" / "TerraInvicta" / "templates" / "TIProjectTemplate.json"
+    # The base-game templates live behind the repo's Game-ModsDir symlink.
+    # This default used to be ~/Games/TerraInvicta/templates, which does not
+    # exist on this machine, so every game-aware check silently did nothing:
+    # matched_game stayed 0 and the deep check reported thousands of false
+    # "bad prereq" / "bad effect" errors (notes row 21).
+    default_game_template = repo_root / "Game-ModsDir" / "TIProjectTemplate.json"
     game_template_file = args.game_templates or default_game_template
     game_template_names: set = set()
     game_templates_dir: Path | None = None

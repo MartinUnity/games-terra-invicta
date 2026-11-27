@@ -6,6 +6,72 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.1.3 — 2026-07-24
+
+Closes the three data questions, and in doing so found that two of them
+were not design questions at all and one of them was a serious bug.
+
+**The 11 "empty drive projects" were broken overrides of real base-game
+content.** The user's hunch was that these were prereqs for much of the
+new content, added after a playthrough showed the drives were missable.
+The data agrees: all 11 exist *completely* in the base game (500 to
+150,000 research points, SpaceScience/Energy, base localization), and the
+mod re-declared them carrying only `dataName`, `initialUnlockChance`,
+`maxUnlockChance` and `factionAvailableChance` — every one forced to 100.
+The mod's project list otherwise overlaps the base game in *exactly*
+these 11 and nowhere else, so they are deliberate overrides, and the
+intent (always reachable, never RNG-gated away) is unambiguous.
+
+What was missing was everything else: cost, category, prereqs, name. Under
+replace semantics that would have turned a 150,000-point endgame drive into
+a free, prerequisite-less unlock for 56 base-game drives and modules at
+turn one. Per the user's call, they were rebuilt from their base
+definitions with only the three chances changed — correct whichever way
+the engine behaves — and `effects` normalised to `[]`.
+
+Whether the engine merges or replaces is still **unverified**; the user
+completed a full game with the mod in its broken state, which is evidence
+for merge but not proof. Item #25 now tracks both that question and the
+larger one the user raised: stop overriding core content at all. There are
+in fact **17 overrides across four template files** — projects, three hab
+modules, two regions, one effect — not just the 11 projects. A harness test
+fails on any new one.
+
+The other two questions evaporated on inspection:
+
+- **The 3 effect-less projects needed no design decision.** All three
+  unlock equipment through `requiredProjectName` on the heat-sink, armour
+  and radiator templates — which is how 117 of their siblings work too.
+  They were just missing `"effects": []`.
+- **The duplicate localization key was a no-op.** Both copies held
+  byte-identical text; the second was deleted.
+
+**And two validators were lying.** `validate.py` reported 1,777 "bad
+prereq"/"bad effect" errors because its default base-game path was
+`~/Games/TerraInvicta/templates`, which does not exist here — so every
+game-aware check silently no-opped (`matched_game: 0`). With the default
+pointed at the repo's `Game-ModsDir` symlink: `matched_game: 4`, deep
+validation **0 errors**, total issues 0, exit 0. `loc_audit.py` now exempts
+base-derived dataNames from missing-localization (15 exempted), since their
+strings live in the base game — the vanilla text uses the engine token
+`<shipmodule>` for 198 of 754 project summaries, which can only render if
+the base entry is read.
+
+A correction to the previous handover: v1.1.2 claimed `validate.py`'s
+complaints all traced to the 11 skeletons. That was wrong — the output had
+been filtered and the 1,777 deep errors were below the cut. The skeletons
+were only the top of it; the validator itself was the bigger problem.
+
+Verification, output read: `pytest` **17 passed** (was 11 + 2 xfailed; both
+`xfail` markers and both allowlists are gone). The new override guardrail
+was mutation-tested by injecting a base effect as a new mod override — the
+suite failed with the offending name, then passed again after restore.
+`validate.py` exit 0 and `loc_audit.py` exit 0, both fully clean.
+`check_structure.sh --tag` passing. Lint ratchet steady at 1349 with
+`tests/` strict-clean. The project JSON edit was applied via a
+round-trip-verified dump (`indent=2`, byte-identical on unchanged input) so
+the diff touches only the 14 intended entries.
+
 ## v1.1.2 — 2026-07-24
 
 Phase 2: collapse six overlapping docs into the four canonical ones, empty

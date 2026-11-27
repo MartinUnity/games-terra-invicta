@@ -2451,7 +2451,8 @@
     "initialUnlockChance": 12,
     "deltaUnlockChance": 6,
     "maxUnlockChance": 100,
-    "resourcesGranted": []
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_ScrappedAluminiumFoamPlating",
@@ -2471,7 +2472,8 @@
     "initialUnlockChance": 20,
     "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "resourcesGranted": []
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_NeutroniumPlating",
@@ -2533,7 +2535,8 @@
     "initialUnlockChance": 10,
     "deltaUnlockChance": 10,
     "maxUnlockChance": 100,
-    "resourcesGranted": []
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_JunkrakerShip",
@@ -24902,68 +24905,247 @@
   },
   {
     "dataName": "Project_CavityDrive",
+    "friendlyName": "Cavity Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 750,
+    "prereqs": [
+      "Project_VaporCoreFissionReactorI"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_AdvancedCavityDrive",
+    "friendlyName": "Advanced Cavity Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 1500,
+    "prereqs": [
+      "Project_VaporCoreFissionReactorIII",
+      "Project_CavityDrive",
+      "SuperconductingMagnets"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": [],
+    "altPrereq0": "Project_GasCoreFissionReactorII"
   },
   {
     "dataName": "Project_PebbleDrive",
+    "friendlyName": "Pebble Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 1500,
+    "prereqs": [
+      "Project_SolidCoreFissionReactorIX"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 10,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_AntimatterSpiker",
+    "friendlyName": "Antimatter Spiker",
+    "techCategory": "Energy",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 3000,
+    "prereqs": [
+      "OrbitalShipbuilding",
+      "AntimatterContainment"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [
+      {
+        "resource": "Antimatter",
+        "value": 1.8e-10
+      }
+    ],
+    "effects": []
   },
   {
     "dataName": "Project_AntimatterMicrofissionDrive",
+    "friendlyName": "Antimatter Microfission Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 5000,
+    "prereqs": [
+      "AntimatterContainment",
+      "FissionPulseDrives"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [
+      {
+        "resource": "Antimatter",
+        "value": 1.5e-12
+      }
+    ],
+    "effects": []
   },
   {
     "dataName": "Project_AntimatterPlasmaCoreTorch",
+    "friendlyName": "Antimatter Plasma Core Torch",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 50000,
+    "prereqs": [
+      "AntimatterPropulsion",
+      "Project_AntimatterPlasmaCoreReactorII",
+      "Project_AntimatterPulsedPlasmaCoreLantern"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_SuperconductingMassDriver",
+    "friendlyName": "Superconducting Mass Driver",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 500,
+    "prereqs": [
+      "HighEnergyElectromagneticPropulsion",
+      "Project_MassDriver",
+      "SuperconductingMagnets"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_NeutronFluxTorch",
+    "friendlyName": "Neutron Flux Torch",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 150000,
+    "prereqs": [
+      "Project_NeutronFluxLantern",
+      "MagneticNozzles"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_TritonPolywellDrive",
+    "friendlyName": "Triton Polywell Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": false,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 7500,
+    "prereqs": [
+      "MagneticNozzles",
+      "Project_HybridConfinementFusionReactorI"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   },
   {
     "dataName": "Project_PegasusDrive",
+    "friendlyName": "Pegasus Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": true,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 12000,
+    "prereqs": [
+      "Project_FissionSpinnerDrive",
+      "Project_MoltenCoreFissionReactorIII"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": [],
+    "altPrereq0": "Project_TeardropDrive"
   },
   {
     "dataName": "Project_FirestarFissionLantern",
+    "friendlyName": "Firestar Drive",
+    "techCategory": "SpaceScience",
+    "AI_techRole": "SpaceDevelopment",
+    "AI_criticalTech": true,
+    "AI_projectRole": "Propulsion",
+    "researchCost": 20000,
+    "prereqs": [
+      "SuperconductingMagnets",
+      "Superalloys",
+      "Project_GasCoreFissionReactorVI"
+    ],
+    "oneTimeGlobally": false,
+    "repeatable": false,
+    "factionAvailableChance": 100,
     "initialUnlockChance": 100,
+    "deltaUnlockChance": 5,
     "maxUnlockChance": 100,
-    "factionAvailableChance": 100
+    "resourcesGranted": [],
+    "effects": []
   }
 ]

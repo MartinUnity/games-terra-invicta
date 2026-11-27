@@ -9,35 +9,50 @@ from __future__ import annotations
 
 import re
 
-import pytest
+from conftest import BASE, LOC, MODS, REPO, load_json, parse_loc
 
-from conftest import LOC, MODS, REPO, load_json, parse_loc
-
-# --- Known-incomplete data, allowlisted ------------------------------------
+# --- Projects that intentionally override a base-game project --------------
 #
-# 11 project entries are empty skeletons: null researchCost, techCategory,
-# prereqs and effects, and no localization at all (notes row 6). They are
-# a known backlog item (#4: author or delete them). This allowlist is a
-# RATCHET: it may shrink, never grow. A 12th skeleton appearing fails
-# here, which is the whole point -- silent content loss is otherwise
-# invisible.
-SKELETON_DRIVES = frozenset(
-    {
-        "Project_CavityDrive",
-        "Project_AdvancedCavityDrive",
-        "Project_PebbleDrive",
-        "Project_AntimatterSpiker",
-        "Project_AntimatterMicrofissionDrive",
-        "Project_AntimatterPlasmaCoreTorch",
-        "Project_SuperconductingMassDriver",
-        "Project_NeutronFluxTorch",
-        "Project_TritonPolywellDrive",
-        "Project_PegasusDrive",
-        "Project_FirestarFissionLantern",
-    }
-)
+# These 11 are the ONLY place the mod touches existing core content. Each
+# exists fully in the base game; the mod re-declares it to force the
+# unlock chances to 100/100/100 so the drives behind it are always
+# reachable (a playthrough showed they were otherwise missable). All other
+# fields are copied verbatim from the base definition.
+#
+# This list is a RATCHET and a guardrail: a 12th override appearing fails
+# the suite, because overriding core techs is a thing we have decided we
+# do not want to keep doing (backlog #25). Shrink it, never grow it.
+#
+# Overrides exist in four files, not just projects (notes row 20). Every
+# one is grandfathered here pending review in backlog #25 -- this mapping
+# is the guardrail against a NEW accidental override sneaking in.
+ALLOWED_OVERRIDES: dict[str, frozenset] = {
+    "TIEffectTemplate.json": frozenset(
+        {"Effect_ImprovedSpaceCombatDamageControl5"}
+    ),
+    "TIHabModuleTemplate.json": frozenset(
+        {"Battlestations", "LayeredDefenseArray", "PointDefenseArray"}
+    ),
+    "TIRegionTemplate.json": frozenset({"2026_Denmark", "2026_Greenland"}),
+    "TIProjectTemplate.json": frozenset(
+        {
+            "Project_CavityDrive",
+            "Project_AdvancedCavityDrive",
+            "Project_PebbleDrive",
+            "Project_AntimatterSpiker",
+            "Project_AntimatterMicrofissionDrive",
+            "Project_AntimatterPlasmaCoreTorch",
+            "Project_SuperconductingMassDriver",
+            "Project_NeutronFluxTorch",
+            "Project_TritonPolywellDrive",
+            "Project_PegasusDrive",
+            "Project_FirestarFissionLantern",
+        }
+    ),
+}
 
-# Files that legitimately carry {N} placeholders (notes row 4).
+BASE_OVERRIDES = ALLOWED_OVERRIDES["TIProjectTemplate.json"]
+
 EFFECT_LOC = LOC / "TIEffectTemplate.en"
 PLACEHOLDER_RE = re.compile(r"\{\d+\}")
 
@@ -83,8 +98,8 @@ def test_project_only_prereq_view_would_be_a_false_alarm(
     """Documents the trap that almost caused a mass data rewrite.
 
     Viewing prereqs through TIProjectTemplate alone reports a large
-    number of 'dangling' refs. They are not broken: 214 live in the base
-    game and 11 are mod tech gates (notes rows 2-3). If this test starts
+    number of 'dangling' refs. They are not broken: they live in the base
+    game or in the mod's tech gates (notes rows 2-3). If this test starts
     failing because the number moved, re-read those rows before touching
     any prereq -- the narrowing may be the bug, not the data.
     """
@@ -93,30 +108,33 @@ def test_project_only_prereq_view_would_be_a_false_alarm(
     truly_unresolved = refs - prereq_namespace
 
     assert truly_unresolved == set()
-    assert len(project_only_unresolved) == 225, (
+    assert len(project_only_unresolved) == 233, (
         "the project-only false-positive count changed "
         f"({len(project_only_unresolved)}); re-verify notes rows 2-3"
     )
-    # Sanity: those 225 are all genuinely defined somewhere in the union.
+    # Sanity: those 233 are all genuinely defined somewhere in the union.
     assert project_only_unresolved <= prereq_namespace
 
 
-def test_no_new_skeleton_projects(projects):
-    """The skeleton allowlist may shrink, never grow (notes row 6)."""
-    found = {p["dataName"] for p in projects if not p.get("techCategory")}
-    new = sorted(found - SKELETON_DRIVES)
-    assert not new, (
-        f"{len(new)} NEW project(s) have no techCategory: {new}. "
-        "Either fill them in or add to the allowlist with a reason."
+def test_every_project_has_a_tech_category(projects):
+    """No project may be uncategorized.
+
+    11 entries used to be empty shells carrying only unlock chances; they
+    are now full definitions (notes row 19). A new one failing here is
+    silent content loss -- it would show in the tree with no category.
+    """
+    missing = sorted(
+        p["dataName"] for p in projects if not p.get("techCategory")
+    )
+    assert not missing, (
+        f"{len(missing)} project(s) have no techCategory: {missing}"
     )
 
 
-def test_non_skeleton_projects_are_fully_populated(projects):
-    """Anything not on the skeleton list must have cost, category, prereqs."""
+def test_every_project_is_fully_populated(projects):
+    """Cost, category and prereqs are mandatory on every project."""
     problems = []
     for p in projects:
-        if p["dataName"] in SKELETON_DRIVES:
-            continue
         missing = [
             field
             for field in ("researchCost", "techCategory", "prereqs")
@@ -125,69 +143,160 @@ def test_non_skeleton_projects_are_fully_populated(projects):
         if missing:
             problems.append((p["dataName"], missing))
     assert not problems, (
-        f"{len(problems)} populated project(s) missing fields: "
+        f"{len(problems)} project(s) missing mandatory fields: "
         f"{problems[:10]}"
     )
 
 
-# --- Known debt, marked so it clears itself -------------------------------
-#
-# `strict=True` means these FAIL the suite the moment they start passing,
-# which forces the marker to be removed instead of quietly rotting. Each
-# names its backlog item.
+def test_every_project_declares_effects(projects):
+    """`effects` must be present on every project, even when empty.
 
-
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "backlog #16: 3 projects ship with no effects, so researching "
-        "them grants nothing. Found by this harness on first run."
-    ),
-)
-def test_no_project_is_missing_effects(projects):
-    missing = [
-        p["dataName"]
-        for p in projects
-        if p["dataName"] not in SKELETON_DRIVES and p.get("effects") is None
-    ]
+    Equipment unlocks happen through `requiredProjectName` on the
+    equipment template, so an unlock project legitimately has no effects
+    -- but it must still carry `effects: []` explicitly. Three projects
+    omitted the key while 129 siblings had it (notes row 19).
+    """
+    missing = sorted(
+        p["dataName"] for p in projects if p.get("effects") is None
+    )
     assert not missing, (
-        f"{len(missing)} project(s) grant no effects: {missing}"
+        f"{len(missing)} project(s) omit the effects key entirely: {missing}"
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "backlog #17: TIProjectTemplate.description."
-        "Project_PointDefenseArray_T0 is defined twice, so the second "
-        "silently wins. Needs a content decision on which text to keep."
-    ),
-)
-def test_localization_has_no_duplicate_keys():
-    path = LOC / "TIProjectTemplate.en"
-    seen: dict[str, int] = {}
-    dupes: dict[str, int] = {}
-    for raw in path.read_text(encoding="utf-8-sig").splitlines():
-        if not raw or raw.startswith("#") or "=" not in raw:
+def test_equipment_unlock_projects_grant_no_effects(projects):
+    """Projects that exist only to unlock gear should not also buff stats.
+
+    120 projects are referenced by some template's `requiredProjectName`
+    and none of them carries effects -- the unlock is the effect. This
+    guards against drifting both mechanisms into the same project.
+    """
+    unlockers = set()
+    for f in MODS.glob("*.json"):
+        if f.name == "TIProjectTemplate.json":
             continue
-        key = raw.partition("=")[0].strip()
-        seen[key] = seen.get(key, 0) + 1
-        if seen[key] == 2:
-            dupes[key] = seen[key]
-    assert not dupes, f"{len(dupes)} duplicate loc key(s): {list(dupes)[:10]}"
+        try:
+            data = load_json(f)
+        except Exception:
+            continue
+        if not isinstance(data, list):
+            continue
+        for e in data:
+            if isinstance(e, dict) and e.get("requiredProjectName"):
+                unlockers.add(e["requiredProjectName"])
+
+    by_name = {p["dataName"]: p for p in projects}
+    offenders = sorted(
+        n
+        for n in unlockers & set(by_name)
+        if by_name[n].get("effects")
+    )
+    assert not offenders, (
+        f"{len(offenders)} unlock-by-reference project(s) also grant "
+        f"effects: {offenders[:10]}"
+    )
 
 
-def test_project_localization_covers_every_project(projects):
-    """Each real project needs a displayName; missing names ship blank."""
+def test_no_new_overrides_of_base_data(base_projects):
+    """No mod template may re-declare base-game data beyond the allowlist.
+
+    Overriding core content is how you break someone else's game silently,
+    and it is the pattern we want to stop using (backlog #25). This covers
+    every template file, not just projects.
+    """
+    offenders: dict[str, list[str]] = {}
+    inspected = 0
+    for mod_file in sorted(MODS.glob("TI*.json")):
+        base_file = BASE / mod_file.name
+        if not base_file.exists():
+            continue
+        mod_data = load_json(mod_file)
+        base_data = load_json(base_file)
+        if not isinstance(mod_data, list) or not isinstance(base_data, list):
+            continue
+        inspected += 1
+        base_names = {
+            e["dataName"]
+            for e in base_data
+            if isinstance(e, dict) and e.get("dataName")
+        }
+        mod_names = {
+            e["dataName"]
+            for e in mod_data
+            if isinstance(e, dict) and e.get("dataName")
+        }
+        new = sorted(
+            (mod_names & base_names)
+            - ALLOWED_OVERRIDES.get(mod_file.name, frozenset())
+        )
+        if new:
+            offenders[mod_file.name] = new
+
+    assert inspected >= 10, f"only inspected {inspected} templates"
+    assert not offenders, (
+        f"NEW override(s) of base-game data: {offenders}. Either stop "
+        "overriding core content or extend ALLOWED_OVERRIDES with a reason."
+    )
+
+
+def test_no_new_base_project_overrides(projects, base_projects):
+    """The mod must not re-declare base-game projects beyond the known 11.
+
+    Golden Rule territory: overriding core content is how you break someone
+    else's game silently. See BASE_OVERRIDES and backlog #25.
+    """
+    base_names = {p["dataName"] for p in base_projects}
+    overrides = {p["dataName"] for p in projects} & base_names
+    new = sorted(overrides - BASE_OVERRIDES)
+    assert not new, (
+        f"{len(new)} NEW override(s) of base-game projects: {new}. "
+        "Either stop overriding core content or extend BASE_OVERRIDES "
+        "with a reason in docs/notes.md."
+    )
+
+
+def test_base_project_overrides_keep_their_definition(projects, base_projects):
+    """An override may change unlock chances, never cost or category.
+
+    This is what the 11 partial overrides got wrong: they dropped every
+    field except the chances (notes row 19).
+    """
+    base_by_name = {p["dataName"]: p for p in base_projects}
+    problems = []
+    for p in projects:
+        if p["dataName"] not in BASE_OVERRIDES:
+            continue
+        b = base_by_name[p["dataName"]]
+        for field in ("researchCost", "techCategory", "prereqs", "effects"):
+            # `effects: []` and an absent `effects` mean the same thing --
+            # no stat bonus. The override is expected to normalise to []
+            # (see test_every_project_declares_effects).
+            if (p.get(field) or []) != (b.get(field) or []):
+                problems.append((p["dataName"], field))
+    assert not problems, (
+        f"{len(problems)} override field(s) changed beyond unlock chances: "
+        f"{problems[:10]}"
+    )
+
+
+def test_project_localization_covers_every_mod_project(
+    projects, base_projects
+):
+    """Each mod-authored project needs a displayName in the mod's loc file.
+
+    Projects that override a base-game project are exempt: their name and
+    summary come from the base-game localization, which we do not ship.
+    """
+    base_names = {p["dataName"] for p in base_projects}
     loc = parse_loc(LOC / "TIProjectTemplate.en")
     missing = [
         p["dataName"]
         for p in projects
-        if p["dataName"] not in SKELETON_DRIVES
+        if p["dataName"] not in base_names
         and f"TIProjectTemplate.displayName.{p['dataName']}" not in loc
     ]
     assert not missing, (
-        f"{len(missing)} project(s) have no displayName: {missing[:10]}"
+        f"{len(missing)} mod project(s) have no displayName: {missing[:10]}"
     )
 
 
@@ -201,6 +310,21 @@ def test_project_localization_has_no_orphans(projects, project_names):
         if key.startswith(prefix) and key[len(prefix) :] not in project_names
     )
     assert not orphans, f"{len(orphans)} orphan loc key(s): {orphans[:10]}"
+
+
+def test_localization_has_no_duplicate_keys():
+    """A repeated key silently overrides the earlier value at load time."""
+    path = LOC / "TIProjectTemplate.en"
+    seen: dict[str, int] = {}
+    dupes: dict[str, int] = {}
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
+        if not raw or raw.startswith("#") or "=" not in raw:
+            continue
+        key = raw.partition("=")[0].strip()
+        seen[key] = seen.get(key, 0) + 1
+        if seen[key] == 2:
+            dupes[key] = seen[key]
+    assert not dupes, f"{len(dupes)} duplicate loc key(s): {list(dupes)[:10]}"
 
 
 def test_placeholders_appear_only_in_effect_descriptions():
