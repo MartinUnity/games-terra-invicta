@@ -175,6 +175,13 @@ COMMANDS: dict[str, Command] = {
         "heatsink capacity/mass ratio vs base game",
     ),
     # --- writes Mods/ -------------------------------------------------
+    "apply": Command(
+        _py(f"{MODS}/apply_drafts.py"),
+        "write accepted describe drafts into Mods/ localization "
+        "(dry run; --write)",
+        writes=WRITES_MODS,
+        requires_flag="--write",
+    ),
     "descriptions": Command(
         _py(f"{MODS}/update_descriptions.py"),
         "rewrite project summaries with the LLM (ARCHIVE FIRST)",
@@ -258,7 +265,8 @@ GROUPS = [
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
     ]),
     ("Writes Mods/ -- archive first, dry-run first", [
-        "descriptions", "fix-unlocks", "loc-prune", "balance-effects",
+        "apply", "descriptions", "fix-unlocks", "loc-prune",
+        "balance-effects",
         "balance-prereqs", "generate", "ai",
     ]),
     ("Writes reviews/ only -- drafts, never Mods/", ["describe"]),
@@ -313,7 +321,7 @@ def _run(name: str, cmd: Command, rest: list[str]) -> int:
     if cmd.requires_flag and cmd.requires_flag not in rest:
         print(
             f"tiv: {name} refuses to run without {cmd.requires_flag}\n"
-            f"     it deletes data; preview first with "
+            f"     it changes files; preview first with "
             f"`tiv {name}` --help",
             file=sys.stderr,
         )

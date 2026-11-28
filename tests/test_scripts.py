@@ -1108,3 +1108,120 @@ def test_style_allows_acronyms_the_game_itself_uses():
 
     unknown = style.check("Gibraltar QXV Surge", "A one-time lift.", None)
     assert any(p["rule"] == "N5" for p in unknown), unknown
+
+
+APPLY = REPO / "scripts" / "mods" / "apply_drafts.py"
+
+
+@pytest.fixture(scope="module")
+def apply_module():
+    sys.path.insert(0, str(REPO / "scripts" / "ai"))
+    sys.path.insert(0, str(REPO / "scripts" / "analysis"))
+    sys.path.insert(0, str(REPO / "scripts" / "mods"))
+    return _load("apply_under_test", APPLY)
+
+
+def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass"):
+    """A one-entry run on disk, so `apply` reads a real run directory."""
+    run = job.Run.create(
+        ["Project_HidingInPlainSight_Intermediate"],
+        model="test", style_version="test", prompt_sha="0",
+        parent=str(reviews),
+    )
+    run.record("Project_HidingInPlainSight_Intermediate", {
+        "dataName": "Project_HidingInPlainSight_Intermediate",
+        "status": "done" if verdict == "pass" else "failed",
+        "verdict": verdict,
+        "flags": [],
+        "candidate": candidate,
+        "problems": [] if verdict == "pass" else [
+            {"rule": "T2", "message": "states a percentage"}
+        ],
+        "raw": "{}",
+    })
+    return run
+
+
+def test_apply_dry_run_changes_nothing(apply_module, job, mods_copy, tmp_path):
+    """The default must be a preview: this is the step players feel."""
+    reviews = tmp_path / "reviews"
+    _fake_run(job, reviews, {
+        "displayName": "Masked Mission Control - Intermediate",
+        "summary": "We hide command traffic inside ordinary orbital business.",
+        "description": None,
+    })
+    before = snapshot(mods_copy)
+    code = apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(tmp_path / "backup"),
+    ])
+    assert code == 0
+    assert snapshot(mods_copy) == before
+    assert not (tmp_path / "backup").exists(), "a dry run takes no snapshot"
+
+
+def test_apply_writes_name_and_summary_and_drops_the_description(
+    apply_module, job, mods_copy, tmp_path
+):
+    """`D0`: a draft with no description removes the old paragraph."""
+    reviews = tmp_path / "reviews"
+    _fake_run(job, reviews, {
+        "displayName": "Masked Mission Control - Intermediate",
+        "summary": "We hide command traffic inside ordinary orbital business.",
+        "description": None,
+    })
+    code = apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(tmp_path / "backup"), "--write", "--quiet",
+    ])
+    assert code == 0
+    style = _load("style_under_test3", STYLE)
+    loc = style.load_loc(
+        str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
+    )
+    key = "Project_HidingInPlainSight_Intermediate"
+    assert loc[f"TIProjectTemplate.displayName.{key}"] == \
+        "Masked Mission Control - Intermediate"
+    assert loc[f"TIProjectTemplate.summary.{key}"].startswith("We hide")
+    assert f"TIProjectTemplate.description.{key}" not in loc, \
+        "the description line should be gone, not left stale"
+
+
+def test_apply_snapshots_mods_before_writing(apply_module, job, mods_copy,
+                                             tmp_path):
+    """A rewrite that goes wrong has to be recoverable from `backup/`."""
+    reviews = tmp_path / "reviews"
+    _fake_run(job, reviews, {
+        "displayName": "Masked Mission Control - Intermediate",
+        "summary": "We hide command traffic inside ordinary orbital business.",
+        "description": None,
+    })
+    backup = tmp_path / "backup"
+    apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(backup), "--write", "--quiet",
+    ])
+    archives = list(backup.glob("data-*.tar.gz"))
+    assert len(archives) == 1
+    import tarfile
+    with tarfile.open(archives[0]) as archive:
+        names = archive.getnames()
+    assert any(name.endswith("TIProjectTemplate.en") for name in names), \
+        "the snapshot must contain the file that was rewritten"
+
+
+def test_apply_refuses_a_failed_draft(apply_module, job, mods_copy, tmp_path):
+    """A gate failure is a decision for a human, not a line to write."""
+    reviews = tmp_path / "reviews"
+    _fake_run(job, reviews, {
+        "displayName": "Masking",
+        "summary": "We mask.",
+        "description": None,
+    }, verdict="fail")
+    before = snapshot(mods_copy)
+    code = apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(tmp_path / "backup"), "--write", "--quiet",
+    ])
+    assert code == 1
+    assert snapshot(mods_copy) == before

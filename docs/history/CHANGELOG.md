@@ -1,3 +1,33 @@
+## v2.12.0 — 2026-11-28
+
+The step where drafted text becomes the mod's text.
+
+**`tiv apply` closes the loop.** `describe` writes to `reviews/` and nothing
+else; this is the one command that changes what players read. It reads a run's
+accepted entries, plans an exact line edit per field, and prints the plan — old
+line, new line — before anything exists on disk. `--write` is required (the
+command table refuses to run it without the flag), and the first write of the
+day takes `backup/data-<date>.tar.gz` first, which is the name
+`backup/README.md` allows and `tiv backup` audits. A per-run archive directory
+would look tidier and would fail that check on the next sync.
+
+**A missing description is a decision, not an omission.** The base game
+describes 59 of 754 projects; the mod describes all 1128 with one boilerplate
+paragraph each. So when a draft returns no description (`D0`), apply *removes*
+the line instead of leaving the old text in place — otherwise the rewrite
+would silently keep exactly the prose it is meant to replace.
+
+**A gate failure is refused by name.** Applying a run that is still running is
+normal, so entries with no recorded attempt are skipped quietly; entries that
+recorded a failure are printed with their rules and left alone. Writing one
+needs `--force`, which exists for a human override and not for a loop.
+
+Four tests hold the guarantees: a dry run changes no byte and takes no
+snapshot; a write replaces name and summary and deletes an emptied
+description; the snapshot contains the file that was rewritten; a failed draft
+leaves `Mods/` untouched. Item #30's handover is refreshed with the state of
+the bulk runs.
+
 ## v2.11.0 — 2026-11-28
 
 A redo that knows what it got wrong.
