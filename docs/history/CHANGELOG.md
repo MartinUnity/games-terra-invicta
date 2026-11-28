@@ -6,6 +6,38 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.9.1 — 2026-11-28
+
+`{18}` is settled: it renders the inverse, and the game's own comment about it
+is wrong.
+
+The user read two tooltips of the mod's MC-masking line, which is the one string
+in the project that carries all three disputed specifiers
+(`...presence in space by {18} ... (+{3}/{8} MC usage)`):
+
+| Effect | value | in-game reading |
+|---|---|---|
+| Mission Control Usage Masked - Basic | 0.85 | `18%` / `+85%` / `-15%` |
+| Mission Control Usage Masked - Intermediate | 0.77 | `30%` / `+77%` / `-23%` |
+
+`(1/0.85 − 1) × 100 = 17.6` and `(1/0.77 − 1) × 100 = 29.9`, so `{18}` is the
+inverse multiplicative form `(1/value − 1) × 100` — the reading the table has
+carried since before this repo was restructured, and the opposite of what the
+vanilla annotation `// 18: value as percentage increase` implies (that would
+have printed `85%` and `77%`, wrong by 67 and 47 points). `{3}` and `{8}` are
+confirmed by the same two reads.
+
+Why this mattered enough for its own entry: eight mod effects use `{18}`, all
+MC-usage and freighter multipliers between 0.5 and 0.875. If the vanilla comment
+had been right, all eight would have needed rewriting to `{3}`. Instead the data
+is correct as authored — its `_comment_calc_percentage` notes already spelled out
+the inverse formula — and the documentation was the only thing at risk. Golden
+rule 3 now states the formula and says explicitly that the vanilla comment is
+misleading, so a future maintainer cannot "fix" those eight effects back into
+agreement with it.
+
+Notes row 39; backlog item #3 closed. Item #28 remains the last open one.
+
 ## v1.9.0 — 2026-11-28
 
 A tool for the question "why can I not find this project in the game?", and

@@ -31,8 +31,11 @@ else lives in the docs index at the bottom — read those on demand.
    `Mods/Localization/en/TIEffectTemplate.en` (73×`{3}`, 28×`{8}`,
    8×`{18}`, 14×`{0}`); the other 15 `.en` files contain zero (notes
    row 4). Multiplicative effects (`value: 1.12`) need `{8}`, not
-   `{3}`, or the game renders `112%` (notes row 5). Do not add
-   placeholders to project/weapon/drive summary text.
+   `{3}`, or the game renders `112%` (notes row 5). `{18}` is the
+   inverse form `(1/value − 1) × 100`, verified in game against two
+   effects (0.85 → `18%`, 0.77 → `30%`; notes row 39) — the vanilla
+   `// 18:` comment says "value as percentage increase" and is wrong.
+   Do not add placeholders to project/weapon/drive summary text.
 
 4. **`Mods/` is the only writable mod location.** `Game-ModsDir` and
    `Game-ModsDir-Localization` are symlinks into the game's
