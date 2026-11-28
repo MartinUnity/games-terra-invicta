@@ -1,3 +1,25 @@
+## v2.27.0 — 2026-11-28
+
+The ladders needed a number, and the tier rule had taken it away.
+
+**Twelve of twenty-two failures in the first 424 entries were `N9`, and they
+were one shape**: `Project_FissilesHarvesterOptimization_L2` through `L6` all
+came back as "Heuristic Fissile Optimization". The bundle lists those siblings,
+so the model could see the conflict — but the only thing telling the six steps
+apart was the `L` number, which an earlier rule forbids translating into a name
+("a T3 suffix is a tier marker: never put it in the display name"). The rule was
+right about `Tier 3` and wrong about the need to distinguish steps at all.
+
+**Measured**: 106 projects sit in 21 ladders of six steps. The base game's own
+way of numbering successive models is `Mk1`/`Mk2` (48 of 70 magnetic gun names),
+which the gate already treats as a designation rather than a statistic. So the
+prompt now says: keep the core name and add `Mk2`, `Mk3`, …; never "Tier 3",
+never a bare "L3"; and if the family block shows a sibling already carrying the
+name you were about to write, that difference is the one to show. Re-running the
+failures: **4 of 4 pass**, as "Heuristic Fissile Optimization Mk3" and "Mk4".
+
+Notes row 63.
+
 ## v2.26.0 — 2026-11-28
 
 One word boundary, and the gate stops failing correct prose.

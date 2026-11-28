@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v17"
+STYLE_VERSION = "style-v18"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -99,6 +99,13 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   the prose. "The salvo is 16 shots, with a magazine of 12000 rounds" failed
   eleven entries in a row -- the game prints those numbers itself, one line
   below your paragraph.
+- LADDERS: 106 entries in this mod are six steps of one line (the "family"
+  block lists them, and the dataName ends in L2/lvl3/T4). The steps must be
+  tellable apart, and the base game's way of telling models apart is a number:
+  "Heavy Railgun Battery Mk2". So keep the core name and add Mk2, Mk3, ... in
+  that style. Never write "Tier 3", never a bare "L3"/"T4", and never give two
+  entries the same name -- if the family block shows a sibling already called
+  what you were about to write, that is the difference you must show.
 - A suffix like "T3" or "T6" in the dataName is a tier marker, and a
   "Mk_II" on a project is a model number: both are bookkeeping. Never
   translate them into the name -- "Cascade Extraction: Water Tier V" fails
