@@ -50,6 +50,9 @@ def drift(items: list[dict]) -> dict:
     names = sum(
         1 for i in items if "name_unchanged" in (i.get("flags") or [])
     )
+    decided = sum(
+        1 for i in items if "name_from_rule" in (i.get("flags") or [])
+    )
     lengths = [
         len((i.get("candidate") or {}).get("description") or "")
         for i in items
@@ -59,6 +62,7 @@ def drift(items: list[dict]) -> dict:
         "entries": len(items),
         "passed": sum(1 for i in items if i.get("verdict") == "pass"),
         "names_unchanged": names,
+        "names_decided_by_data": decided,
         "openings": dict(openings),
         "description_lengths": {
             "n": len(lengths),
@@ -74,7 +78,10 @@ def render_markdown(items: list[dict], stats: dict, title: str) -> str:
     lines.append(
         f"- entries: {stats['entries']} (passed {stats['passed']})"
     )
-    lines.append(f"- names unchanged: {stats['names_unchanged']}")
+    lines.append(
+        f"- names unchanged by the model: {stats['names_unchanged']} "
+        f"(plus {stats['names_decided_by_data']} decided by data)"
+    )
     lines.append(f"- summary openings: {stats['openings']}")
     lines.append(f"- description lengths: {stats['description_lengths']}")
     lines.append("")
@@ -141,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     run_id = run.manifest.get("run_id")
     print(f"run {run_id}  ({stats['entries']} entries, "
           f"{stats['passed']} passed)")
-    print(f"  names unchanged: {stats['names_unchanged']}   "
+    print(f"  model kept the name: {stats['names_unchanged']}   "
+          f"data decided it: {stats['names_decided_by_data']}   "
           f"openings: {stats['openings']}")
     print(f"  description lengths: {stats['description_lengths']}")
     for item in items:

@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v9"
+STYLE_VERSION = "style-v10"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -72,8 +72,10 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   This is what the research list shows. Do not open with a task verb
   ("Develop...", "Improve...", "Automate..."): use a noun phrase ("A bridge
   from Europe to Africa."), first person ("We track signs of alien
-  activity."), or an in-world statement. Vary the opening between entries;
-  a list of "We ..." lines reads like one author on one afternoon.
+  activity."), or an in-world statement. Vary the opening between entries:
+  the base game is roughly a quarter first-person and the rest noun phrases and
+  in-world statements. A batch that is uniformly "We ..." -- or uniformly noun
+  phrases -- reads like one author on one afternoon (notes row 46).
 - description: 2-3 paragraphs of 250-1200 characters total, separated by the
   literal token <br/><br/>. Sober in-world engineering prose, first person
   plural. Explain what the work achieves and why it matters.
@@ -87,6 +89,10 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   with a description or stats, THAT is what the project delivers. Describe the
   hardware and what it lets us do, using its own words where they help. Its
   stats are the only numbers you may repeat, and only exactly as given.
+- A name is a LABEL, not a sentence: no qualifiers, no "only for ...", no
+  "for use in ...", no trailing clause. "Automated Point Defense Array" is a
+  name; "Automated Point Defense Array - only for small autonomous bases or
+  platforms." is a description that lost its way (notes row 46).
 - "current.summary" and "current.description" are the text we are REPLACING,
   written by a model that had no facts. Do not inherit their claims: after the
   name rule renamed the 25mm autocannon correctly, the prose still repeated the
@@ -101,7 +107,9 @@ HOUSE STYLE (measured from the base game, follow it exactly):
 
 Return ONLY this JSON, nothing else:
 {"displayName": "...", "summary": "...", "description": "..."}
-If the bundle marks description_needed false, return "" for description.
+If the bundle marks description_needed false AND its kind is "project", return
+"" for description. A technology (kind "tech") always gets one: it is a named
+concept in the tree, so an empty description leaves a blank panel.
 """
 
 # Two base-game entries as few-shot exemplars of the target voice: one project
@@ -259,8 +267,14 @@ def process_one(
     )
     flags = []
     current_name = (bundle.get("current") or {}).get("displayName") or ""
-    if current_name and (answer.get("displayName") or "").strip() == \
-            current_name.strip():
+    rule = (bundle.get("name_rule") or {}).get("kind")
+    unchanged = current_name and (
+        (answer.get("displayName") or "").strip() == current_name.strip()
+    )
+    if unchanged and rule == "hardware":
+        # Keeping the name here is correct: the data decided it.
+        flags.append("name_from_rule")
+    elif unchanged:
         flags.append("name_unchanged")
     if style_module.opening_kind(answer.get("summary")) == "first_person":
         flags.append("we_opening")

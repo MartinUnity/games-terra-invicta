@@ -6,6 +6,35 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.7.0 — 2026-11-28
+
+Three regressions the second batch introduced, fixed at the prompt rather than
+the gate.
+
+Comparing the same 16 entries under `style-v6` and `style-v9` (new `tiv
+compare`) showed the task-verb rule working and overshooting: openings went from
+6 noun-phrase / 3 task-verb / 7 first-person to **16 noun-phrase**, against a
+base-game mix of roughly a quarter first-person. Uniform noun phrases are as
+homogeneous as uniform "We …" — the rule now asks for a *mix*, not a
+replacement.
+
+Two failures came from a contradiction between prompt and gate: the prompt said
+"return an empty description when `description_needed` is false" while the gate
+requires one for `kind: tech`, so both technologies failed `D1` with a blank
+panel as the player-facing result. The prompt now says a technology always gets
+a description, which is what the gate already enforced.
+
+The third was a name written as a sentence — "Automated Point Defense Array -
+only for small autonomous bases or platforms." (77 characters, trailing full
+stop). Nothing had said a name is a label rather than a clause; now something
+does.
+
+`tiv review` also stops conflating two different things: "the model kept the
+name" and "the data decided the name" are reported separately, because 11 of 16
+unchanged names in that batch was mostly the `name_rule` working correctly.
+
+Notes rows 46-47.
+
 ## v2.6.0 — 2026-11-28
 
 Operational hardening, learned by running 16 entries for real.
