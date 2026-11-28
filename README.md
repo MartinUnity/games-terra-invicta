@@ -22,12 +22,13 @@ scripts/
   analysis/               read-only balance reports (tiv analyze-*)
   content/                bulk content generation and balancing (writes Mods/)
   deprecated/             finished scripts, kept for reference only
-  tools/                  small helpers (outline generator, lists)
+  tools/                  small helpers (outline generator, backup audit)
 data/                     generated CSVs and effect-tracking input lists
 assets/                   images
 docs/                     evidence log, module contracts, script index, history
 tools/                    version gate, lint ratchet, backup, git hooks
 tests/                    the harness
+backup/                   local snapshots + git bundles (gitignored, see its README)
 ```
 
 Two symlinks point into the game install and are read-only from our side:

@@ -321,6 +321,52 @@ def test_deprecated_scripts_still_parse():
 # A log shaped like the real one, trimmed to the lines this tool reads. The
 # live file is machine state (it changes every launch), so the parser is
 # pinned against this and the real path is exercised only when present.
+BACKUP_AUDIT = REPO / "scripts" / "tools" / "backup_audit.py"
+
+
+def test_backup_dir_holds_only_approved_artefacts():
+    """`backup/` is gitignored, so the harness is the only thing watching it.
+
+    Nothing else reviews that directory: it is invisible to `git status`, to
+    a diff, and to code review. A stray file there is future archaeology, which
+    is why only date-stamped recovery artefacts are allowed (backup/README.md).
+    """
+    proc = subprocess.run(
+        [sys.executable, str(BACKUP_AUDIT), "--strict"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 0, (
+        "backup/ contains files that are not approved snapshots:\n"
+        f"{proc.stdout}\n{proc.stderr}"
+    )
+
+
+def test_backup_audit_flags_a_stray_file(tmp_path):
+    """The rule has to bite: an unexpected name is reported, not tolerated.
+
+    Mutation of the check above, on a throwaway directory so the real one is
+    never touched.
+    """
+    (tmp_path / "README.md").write_text("ok\n", encoding="utf-8")
+    (tmp_path / "refs-20260101.bundle").write_text("ok\n", encoding="utf-8")
+    (tmp_path / "notes.json").write_text("{}\n", encoding="utf-8")
+
+    proc = subprocess.run(
+        [sys.executable, str(BACKUP_AUDIT), "--dir", str(tmp_path),
+         "--strict"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 1, proc.stdout
+    assert "notes.json" in proc.stderr
+    assert "refs-20260101.bundle" in proc.stdout
+
+
 SYNTHETIC_LOG = """Mono path[0] = 'S:/steamapps/common/Terra Invicta/x'
 Initialize engine version: 2020.3.49f1 (18249dd5551b)
 Adding Enabled Mod Directory: Mods/Enabled/LongWar

@@ -34,6 +34,13 @@ if [[ ! -d "$DEST_DIR" ]]; then
   mkdir -p "$DEST_DIR"
 fi
 
+# The backup/ directory is gitignored, so nothing else will ever notice a file
+# left in there. Warn (never block): a stray snapshot is housekeeping debt, not
+# a reason to refuse a sync. See backup/README.md.
+if [[ -f "$SCRIPT_DIR/scripts/tools/backup_audit.py" ]]; then
+  python3 "$SCRIPT_DIR/scripts/tools/backup_audit.py" --quiet || true
+fi
+
 if [[ "${1:-}" == "--dry-run" ]]; then
   echo "Dry run - would sync:"
   echo "  $MODS_DIR/  ->  $DEST_DIR"

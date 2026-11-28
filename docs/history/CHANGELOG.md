@@ -6,6 +6,49 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.8.0 — 2026-11-28
+
+A place for recovery artefacts, and a rule that keeps it from becoming the
+next junk drawer.
+
+**`backup/` exists, and is gitignored except its README.** The v1.7.0 ref
+bundle had been written next to the repo rather than inside it — the user went
+looking for it and could not find it, which is exactly what happens to
+anything parked outside a project. Recovery material now lives at
+`backup/<kind>-<YYYYMMDD>.<ext>`: `refs-*.bundle` for `git bundle` snapshots
+and `data-*.tar.gz` for `Mods/` snapshots. The README says why nothing here is
+part of the mod: the source of truth is the data in `Mods/` plus the tooling,
+and the tooling can regenerate everything else.
+
+The directory needed a guard precisely because it is invisible: gitignored
+means no diff, no review, and no `git status` entry. So the rule is
+executable rather than aspirational:
+
+- `scripts/tools/backup_audit.py` (`tiv backup`) checks names against the
+  approved patterns and exits 1 on anything else under `--strict`.
+- `tiv sync` runs it warn-only before syncing, so a stray file is mentioned at
+  the moment the user is already thinking about file placement.
+- `test_backup_dir_holds_only_approved_artefacts` fails the harness on a
+  stray, and a second test proves the check bites on a throwaway directory.
+
+`backup/refs-20261128.bundle` (24 MB, `git bundle verify`: "records a complete
+history") holds every ref as it stood at v1.7.0, immediately before the stale
+branches were pruned. Item #13 is closed on the local side: 34 stale local
+branches are gone, `main` and `refactor-repo-surface` remain.
+
+**The remote prune is filed as item #27, not silently skipped.** The user
+authorised it, conditioned on the bundle being in place and verified, and that
+condition is met — but this environment cannot push: `~/.ssh` has no key,
+`ssh-add -l` finds no agent, and `git` additionally trips over
+`/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` being owned by
+`nobody:nogroup` instead of root (notes row 35). The exact command is recorded
+in the backlog row, deriving the branch list so it cannot go stale.
+
+Verification, output read: `pytest` 62 passed 1 skipped; `lint --strict` clean
+on `tests/` with the ratchet held at 1298; `tiv backup --strict` exits 0 on the
+real directory and 1 on a directory containing a stray; `tiv sync` prints the
+warning without blocking; `tiv validate`/`loc` exit 0; `check_structure` green.
+
 ## v1.7.0 — 2026-11-28
 
 The last three tractable open items, and the scope decision that makes

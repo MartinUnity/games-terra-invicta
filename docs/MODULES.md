@@ -255,6 +255,15 @@ Three kinds of persisted state, with different rules:
 3. **Runtime scratch** — `scripts/storage/` (~4300 raw LLM dumps),
    `scripts/logs/`, `runme.logs/`, `runme.pids/`, `scripts/ai/staging/`.
    All gitignored. Safe to clear, useful for debugging.
+4. **Recovery artefacts** — `backup/`, gitignored except its own README.
+   Date-stamped `git bundle`s of every ref, and `Mods/` snapshots taken
+   before a bulk rewrite. Not part of the project and not needed to rebuild
+   it: the source of truth is `Mods/` plus `scripts/`, and the tooling can
+   regenerate everything else. The directory is the one place nothing else
+   reviews, so its rules are executable —
+   `scripts/tools/backup_audit.py` (`tiv backup`) enforces the name patterns,
+   `tiv sync` prints warnings for strays, and
+   `test_backup_dir_holds_only_approved_artefacts` fails on one.
 
 There is no schema version or migration system. The version stamp is
 `VERSION` + `Mods/ModInfo.json`, kept in lockstep by
