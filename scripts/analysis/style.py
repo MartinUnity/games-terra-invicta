@@ -241,13 +241,17 @@ def _check_text(fields: tuple, facts: str, fail,
         bare = DESIGNATION.sub("", value)
         if own_name and field != "displayName":
             # An entry repeating its own name is not quoting a statistic:
-            # "Micro Missile Bay MRK1" carries a digit that is a designation,
-            # and the gate cannot tell it from a salvo size unless it is told
-            # the name (notes row 53). Short tokens are skipped: "Tier 0"
-            # would otherwise license every zero in the paragraph.
+            # "Micro Missile Bay MRK1" and "Prototype Plasma Cannon - Model
+            # 01" both carry a digit that is a designation, and the gate
+            # cannot tell it from a salvo size unless it is told the name
+            # (notes rows 53, 54). The boundary guard is what makes a short
+            # token safe: stripping "0" as a bare substring would eat the
+            # zero in "0.6" and hide a real statistic.
             for token in own_name.split():
-                if len(token) >= 3 and re.search(r"\d", token):
-                    bare = bare.replace(token, " ")
+                if re.search(r"\d", token):
+                    bare = re.sub(
+                        rf"(?<![\w.]){re.escape(token)}(?![\w.])", " ", bare
+                    )
         if field != "displayName" and re.search(r"\d", bare):
             fail(
                 "T4",

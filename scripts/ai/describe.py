@@ -386,6 +386,41 @@ def render_status(run: job_module.Run) -> str:
     )
 
 
+def resolve_model(args, reviews: str) -> str | None:
+    """Flag, then the run being read, then None (the caller's default).
+
+    Inheritance matters: a repair is a second attempt at the same text, and
+    the endpoint serves one model at a time. Repairing an Inkling run against
+    whatever the default alias happens to be returned HTTP 500 thirteen times
+    in a row (notes row 54).
+    """
+    if args.model:
+        return args.model
+    if not (args.repair or args.run):
+        return None
+    peek = (
+        job_module.Run.open(args.run) if args.run
+        else job_module.Run.latest(reviews)
+    )
+    return peek.manifest.get("model") if peek else None
+
+
+def plan_repair(source, context, limit: int) -> tuple[list[str], dict]:
+    """What a repair pass would attempt, and what to tell the model about it.
+
+    The complaints are re-graded rather than read from the run: a draft that
+    passed `style-v12` can fail `style-v14`, and handing the model yesterday's
+    verdict wastes the call.
+    """
+    rejected = rejected_items(source, context)[: max(limit, 0)]
+    previous_map = {}
+    for name in rejected:
+        previous = dict(source.result(name))
+        previous["problems"] = context.recheck(previous)
+        previous_map[name] = previous
+    return rejected, previous_map
+
+
 def main(
     argv: list[str] | None = None,
     chat=None,
@@ -440,8 +475,10 @@ def main(
     context = bundle_module.Context()
     chat_fn = chat or ai_client.chat
 
-    # Flags win, then the model's profile, then the built-in default.
-    profile = ai_client.profile_for(args.model)
+    # Flags win, then the run being read, then the model's profile, then the
+    # built-in default.
+    model = resolve_model(args, reviews)
+    profile = ai_client.profile_for(model)
     context_chars = args.context_chars or profile.get("context_chars") or 24000
     timeout = args.timeout or profile.get("timeout") or 900
     reasoning_effort = (
@@ -460,17 +497,11 @@ def main(
         if source is None:
             parser.error("no run to repair")
         rejected_all = rejected_items(source, context)
-        rejected = rejected_all[: max(args.limit, 0)]
-        if not rejected:
+        names, previous_map = plan_repair(source, context, args.limit)
+        if not names:
             print(f"nothing to repair in {os.path.basename(source.root)}")
             return 0
-        previous_map = {}
-        for name in rejected:
-            previous = dict(source.result(name))
-            # Hand the model today's complaints, not the ones its run
-            # recorded: a draft that passed `style-v12` may fail `style-v14`.
-            previous["problems"] = context.recheck(previous)
-            previous_map[name] = previous
+        rejected = names
         if args.dry_run:
             for name in rejected:
                 rules = [p["rule"] for p in previous_map[name]["problems"]]
@@ -480,7 +511,7 @@ def main(
         names = rejected
         run = job_module.Run.create(
             names,
-            model=args.model or ai_client.resolve_model(),
+            model=model or ai_client.resolve_model(),
             style_version=STYLE_VERSION,
             prompt_sha=PROMPT_SHA,
             parent=reviews,
@@ -504,7 +535,7 @@ def main(
             return 0
         run = job_module.Run.create(
             names,
-            model=args.model or ai_client.resolve_model(),
+            model=model or ai_client.resolve_model(),
             style_version=STYLE_VERSION,
             prompt_sha=PROMPT_SHA,
             parent=reviews,

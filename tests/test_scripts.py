@@ -1299,6 +1299,30 @@ def test_t4_ignores_a_digit_that_is_the_entry_s_own_name():
     ]
 
 
+def test_t4_strips_a_two_character_designation_but_not_a_decimal():
+    """"Model 01" is a name; "0.6 GW" is a statistic, and both contain digits.
+
+    The first allowance used a length guard, which missed "01" and left one
+    repaired entry failing for its own name (v2.16.0). A boundary guard is
+    what makes a short token safe: replacing "0" as a bare substring would eat
+    the zero in "0.6" and hide the statistic the rule exists to catch.
+    """
+    style = _load("style_under_test7", STYLE)
+    prose = (
+        "Model 01 is the opening step in that effort: a controlled approach "
+        "to plasma cannon development rather than a finished weapon."
+    )
+    problems = style.check("Prototype Plasma Cannon - Model 01",
+                           "A first step toward plasma cannons.", prose,
+                           facts="")
+    assert not [p for p in problems if p["rule"] == "T4"], problems
+    leaked = prose + " It draws 0.6 GW at peak and holds a charge for 400 s."
+    assert "T4" in [
+        p["rule"] for p in style.check("Prototype Plasma Cannon - Model 01",
+                                       "A first step.", leaked, facts="")
+    ]
+
+
 @pytest.fixture(scope="module")
 def context():
     """One merged `Context` for the tests that need real data."""

@@ -1,3 +1,32 @@
+## v2.16.0 — 2026-11-28
+
+The repair pass, and the bug that made its first attempt look like a server
+outage.
+
+**Thirteen calls returned HTTP 500 in 0.0 s, and the cause was our own
+default.** `--repair` resolved its model from `--model` or the fallback alias
+(`qwen3.8-flash-next-iq3_s`, a proxy name the backend does not serve), not from
+the run being repaired. So a repair of an Inkling run asked for a model that is
+not installed, thirteen times, and the recorded error was "model call failed".
+`resolve_model()` now prefers the source run's model; the flag still wins, and
+the profile (thinking level, timeout, context budget) follows the resolved id.
+
+**Repaired: 13 of 13, twelve on the first attempt.** The one holdout failed
+`T4` for its own name — "Model 01" in the prose — which the `T4` allowance
+missed because it used a length guard. It now uses a boundary guard: a
+name token containing digits is stripped wherever it stands alone, so "Model
+01" passes while "0.6 GW" in the same paragraph still fails. That is the whole
+difference between a rule that protects prose and a rule that rubber-stamps it.
+
+**The sweep result on 69 entries: 69 pass.** 14 names changed, 13 were decided
+by the hardware rule, 42 kept their existing name — and reading those 42, most
+are fine ("Academia Prime", "Bastion Protocols", "Asteroid Resonance"). The
+naming complaint is real but it is concentrated: 33 `Tier` names, 4 names ending
+in "Technology", a handful of odd keeps like "Certified 'Gigantuan' Siege
+Optics". That is a targeted fix, not a reason to rename everything.
+
+Notes row 54.
+
 ## v2.15.0 — 2026-11-28
 
 The gate moved, so the queue is re-graded instead of remembered.
