@@ -16,9 +16,23 @@ import sys
 from datetime import datetime, timezone
 from typing import Any, Optional, cast, Dict, List
 
-# compute repo root and ai-worker dir relative to this file
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-AI_DIR = os.path.join(ROOT, "ai-worker")
+# Repo root is TWO levels up from scripts/ai/. This previously read
+# three, making ROOT the repo's parent directory, so neither the
+# Mods/ templates nor the AI config could be found (notes row 13).
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+AI_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Running this file as a script puts its own directory on sys.path, not the
+# repo root, so `import scripts.ai.*` below would fail -- which is exactly how
+# `tiv ai` crashed before v1.5.0 (ModuleNotFoundError: No module named
+# 'scripts', then ImportError on the relative-import fallback). Bootstrap the
+# repo root first; keep this above the import block.
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
 
 # import helpers (try short path first)
 try:
@@ -78,8 +92,15 @@ def run_cycle(args) -> dict:
     mod_projects: List[Any] = []
     requirements_md = load_text(os.path.join(AI_DIR, "prompts.md"))
     prompt_template = load_text(os.path.join(AI_DIR, "prompts.md"))
-    project_template_path = "/home/martin/Games/TerraInvicta/templates/TIProjectTemplate.json"
-    tieffect_path = "/home/martin/Games/TerraInvicta/templates/TIEffectTemplate.json"
+    # The base game lives behind the repo's Game-ModsDir symlink. This used
+    # to be an absolute /home/martin/Games/... path that does not exist, and
+    # `load_project_templates` returns [] for a missing file -- so the pipeline
+    # silently ran with no base-game names at all (notes row 32).
+    base_templates = os.path.join(ROOT, "Game-ModsDir")
+    project_template_path = os.path.join(
+        base_templates, "TIProjectTemplate.json"
+    )
+    tieffect_path = os.path.join(base_templates, "TIEffectTemplate.json")
     projects = load_project_templates(project_template_path)
     tieffects_map = collect_tieffects(tieffect_path)
     # Prefer an explicit whitelist file to avoid parsing unrelated lines in prompts.md.
@@ -153,18 +174,16 @@ def run_cycle(args) -> dict:
         prompt = build_prompt(requirements_md, prompt_template)
         print("Calling model", args.model)
         try:
-            probe_wait = getattr(args, "probe_wait", 6.0)
             retry_sleep_base = getattr(args, "retry_sleep_base", 0.25)
             out, candidate = generate_and_extract(
                 args.model,
                 prompt,
                 temperature=args.temperature,
-                ollama_url=getattr(args, "ollama_url", None),
+                base_url=getattr(args, "base_url", None),
                 attempts=2,
                 simplified_prompt=None,
                 ai_dir=AI_DIR,
                 debug=getattr(args, "debug", False),
-                probe_wait=probe_wait,
                 retry_sleep_base=retry_sleep_base,
             )
         except Exception:
@@ -274,19 +293,17 @@ def run_cycle(args) -> dict:
             simplified = build_simplified_fill_prompt(chosen_effect, target_cost)
 
         try:
-            # pass probe_wait and retry_sleep_base from CLI args if provided
-            probe_wait = getattr(args, "probe_wait", 6.0)
+            # retry_sleep_base comes from the CLI when given
             retry_sleep_base = getattr(args, "retry_sleep_base", 0.25)
             out, small = generate_and_extract(
                 args.model,
                 small_prompt,
                 temperature=args.temperature,
-                ollama_url=getattr(args, "ollama_url", None),
+                base_url=getattr(args, "base_url", None),
                 attempts=2,
                 simplified_prompt=simplified,
                 ai_dir=AI_DIR,
                 debug=getattr(args, "debug", False),
-                probe_wait=probe_wait,
                 retry_sleep_base=retry_sleep_base,
             )
         except Exception:
@@ -511,12 +528,11 @@ def run_cycle(args) -> dict:
                         args.model,
                         loc_prompt,
                         temperature=args.temperature,
-                        ollama_url=getattr(args, "ollama_url", None),
+                        base_url=getattr(args, "base_url", None),
                         attempts=1,
                         simplified_prompt=simplified_loc,
                         ai_dir=AI_DIR,
                         debug=getattr(args, "debug", False),
-                        probe_wait=getattr(args, "probe_wait", 6.0),
                         retry_sleep_base=getattr(args, "retry_sleep_base", 0.25),
                     )
                 except Exception:

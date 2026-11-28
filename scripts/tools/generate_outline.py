@@ -3,7 +3,7 @@
 Generate docs/Projects_Outline.md with a mermaid dependency map.
 
 Usage: run from repository root:
-    python3 docs/generate_projects_outline.py
+    python3 scripts/tools/generate_outline.py
 
 This script reads `Mods/TIProjectTemplate.json` and scans `Mods/*.json`
 for `requiredProjectName` references, then writes `docs/Projects_Outline.md`.
@@ -14,7 +14,8 @@ import os
 import pathlib
 from collections import OrderedDict
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Two levels up: scripts/tools/generate_outline.py -> repo root.
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODS = ROOT / "Mods"
 PROJECTS_FILE = MODS / "TIProjectTemplate.json"
 EFFECTS_FILE = MODS / "TIEffectTemplate.json"

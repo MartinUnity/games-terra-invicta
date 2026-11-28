@@ -162,7 +162,7 @@ def call_ollama(
     storage_service: Optional[str] = None,
     storage_run_dir: Optional[str] = None,
     max_extraction_size: int = 200000,
-): 
+):
     """Try Ollama HTTP API first (if available) then fall back to CLI.
 
     Returns the response text from Ollama.

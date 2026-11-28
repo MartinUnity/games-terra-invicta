@@ -1,6 +1,9 @@
 #!/bin/bash
 
-TIEFFECT_FILE="../../Mods/TIEffectTemplate.json"
+# Resolve against this script's directory so the caller's CWD does
+# not matter.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TIEFFECT_FILE="$SCRIPT_DIR/../../Mods/TIEffectTemplate.json"
 
 MINING_TYPES=(
     "MiningWaterBonus"

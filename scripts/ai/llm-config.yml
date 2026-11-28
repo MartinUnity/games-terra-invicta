@@ -1,0 +1,14 @@
+# Endpoint configuration for the AI pipeline, read by scripts/ai/client.py.
+#
+# Before v1.5.0 nothing opened this file: it named `gemma2:2b` on a local
+# Ollama server that the project cannot reach (notes rows 9-11). It is now
+# the third rung of the precedence chain --
+#
+#   explicit argument > environment (TI_AI_BASE_URL / TI_AI_MODEL) >
+#   this file > built-in default
+#
+# Everything else the pipeline needs is a CLI flag on scripts/ai/worker.py
+# (--dry-run, --interval, --staging-dir, --backup-dir, --attempts).
+
+base_url: https://ai.skytech.dk
+model: qwen3.8-flash-next-iq3_s

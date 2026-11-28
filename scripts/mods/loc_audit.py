@@ -176,9 +176,41 @@ def load_loc_keys(path: Path) -> Dict[str, Set[str]]:
     return load_loc_entries(path)
 
 
+_BASE_NAMES_CACHE: Dict[str, set] = {}
+
+
+def load_base_names(stem: str) -> set:
+    """dataNames the BASE GAME defines for this template, if installed.
+
+    A mod entry that overrides a base-game project inherits the base-game
+    localization, so it is not "missing" from our .en file. Evidence: the
+    vanilla data uses engine tokens such as `<shipmodule>` for 198 of 754
+    project summaries, which can only render if the base entry is the one
+    being read. Returns an empty set when the game is not installed, in
+    which case nothing is exempt.
+    """
+    if stem in _BASE_NAMES_CACHE:
+        return _BASE_NAMES_CACHE[stem]
+    repo_root = Path(__file__).resolve().parents[2]
+    fp = repo_root / "Game-ModsDir" / f"{stem}.json"
+    names: set = set()
+    if fp.exists():
+        try:
+            obj = load_json(fp)
+        except Exception:
+            obj = None
+        if isinstance(obj, list):
+            for itm in obj:
+                if isinstance(itm, dict) and itm.get("dataName"):
+                    names.add(itm["dataName"])
+    _BASE_NAMES_CACHE[stem] = names
+    return names
+
+
 def audit_file(
     fp: Path,
     mods_dir: Path,
+    base_names: set = frozenset(),
 ) -> List[Tuple[str, str, str]]:
     """Return list of (issue_type, dataName, detail) tuples."""
     base = fp.stem
@@ -215,14 +247,16 @@ def audit_file(
         keys_present = ", ".join(sorted(loc_entries[dn]))
         issues.append(("orphan_loc", dn, f"loc keys: {keys_present}"))
 
-    # Missing localization: in .json but not in .en at all
-    for dn in sorted(template_names - loc_names):
+    # Missing localization: in .json but not in .en at all.
+    # Base-derived projects are exempt: their names live in the base game.
+    for dn in sorted((template_names - loc_names) - set(base_names)):
         issues.append(("missing_loc", dn,
                        f"no localization entries (need: "
                        f"{', '.join(required_keys)})"))
 
-    # Partial localization: dataName exists but not all required keys
-    for dn in sorted(template_names & loc_names):
+    # Partial localization: dataName exists but not all required keys.
+    # Base-derived projects are exempt (the base game fills the gaps).
+    for dn in sorted((template_names & loc_names) - set(base_names)):
         has = loc_entries[dn]
         for req in required_keys:
             if req not in has:
@@ -308,7 +342,8 @@ def main() -> int:
     for fp in sorted(mods_dir.glob("TI*.json")):
         if fp.name in OMIT_FILES:
             continue
-        issues = audit_file(fp, mods_dir)
+        issues = audit_file(fp, mods_dir,
+                            base_names=load_base_names(fp.stem))
         if issues:
             for issue in issues:
                 all_issues.append((fp.name, issue[0], issue))
@@ -325,6 +360,22 @@ def main() -> int:
     print(f"  Missing localization (template exists, no loc): {missing_count}")
     print(f"  Partial localization (incomplete keys): {partial_count}")
     print(f"  Invalid placeholder specifier: {placeholder_count}")
+    exempt_total = 0
+    for fp in sorted(mods_dir.glob("TI*.json")):
+        if fp.name in OMIT_FILES:
+            continue
+        base_ns = load_base_names(fp.stem)
+        if not base_ns:
+            continue
+        try:
+            templ = {itm["dataName"] for itm in load_json(fp)
+                     if isinstance(itm, dict) and itm.get("dataName")}
+        except Exception:
+            templ = set()
+        exempt_total += len(templ & base_ns)
+    if exempt_total:
+        print(f"  (exempt: {exempt_total} base-derived dataName(s) inherit "
+              f"base-game localization)")
     if error_count:
         print(f"  Parse errors: {error_count}")
 

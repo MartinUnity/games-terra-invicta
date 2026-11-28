@@ -1274,18 +1274,6 @@
     ]
   },
   {
-    "dataName": "Effect_ImprovedSpaceCombatDamageControl5",
-    "operation": "Multiplicative",
-    "value": 1.05,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "Combat_ShipRepairSpeed"
-    ]
-  },
-  {
     "dataName": "Effect_SpaceMineFreebies12",
     "operation": "Additive",
     "value": 12,

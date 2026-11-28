@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prototype AI worker that calls a local Ollama model and writes a staged candidate.
+"""AI worker: asks the project's model endpoint for a candidate and stages it.
 
 Usage examples:
   python3 scripts/ai_worker.py --once --dry-run
-  python3 scripts/ai_worker.py --once --model gemma2:2b
+  python3 scripts/ai/worker.py --once --dry-run
 
 This is a safe prototype: by default it writes output into `ai-worker/staging/<ts>/candidate.json`
 and does not touch `Mods/`.
@@ -23,6 +23,18 @@ import jsonschema
 import requests
 from jsonschema import Draft7Validator
 
+# Running this file as a script puts its own directory on sys.path, not the
+# repo root, so `import scripts.ai.*` below would fail -- which is exactly how
+# `tiv ai` crashed before v1.5.0 (ModuleNotFoundError: No module named
+# 'scripts', then ImportError on the relative-import fallback). Bootstrap the
+# repo root first; keep this above the import block.
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+
 # local helpers (refactored)
 try:
     # Running as module from repo root
@@ -33,6 +45,7 @@ try:
         build_prompt as helpers_build_prompt,
     )
     from scripts.ai.helpers import call_model as helpers_call_model, generate_and_extract as helpers_generate_and_extract
+    from scripts.ai import client as helpers_client
 except Exception:
     # Running from scripts/ai/ directly
     from .helpers import extract_json as helpers_extract_json, load_text as helpers_load_text
@@ -42,6 +55,7 @@ except Exception:
         build_prompt as helpers_build_prompt,
     )
     from .helpers import call_model as helpers_call_model, generate_and_extract as helpers_generate_and_extract
+    from . import client as helpers_client
 
 
 def load_effect_whitelist(path: str):
@@ -59,7 +73,8 @@ def load_effect_whitelist(path: str):
 
 
 def get_effect_whitelist():
-    # prefer explicit whitelist file in ai-worker; return empty list if missing
+    # prefer an explicit whitelist file beside this module; return empty
+    # list if it is missing.
     wl_file = os.path.join(AI_DIR, "effect_whitelist.txt")
     if os.path.exists(wl_file):
         return load_effect_whitelist(wl_file)
@@ -86,9 +101,11 @@ def is_penalty_effect(name: str) -> bool:
 # Pydantic removed: we prefer JSON Schema validation (schema.json)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-AI_DIR = os.path.join(ROOT, "ai-worker")
-DEFAULT_CONFIG = os.path.join(AI_DIR, "llm-config.yml")
-PROMPTS_MD = os.path.join(AI_DIR, "prompts.md")
+AI_DIR = os.path.dirname(os.path.abspath(__file__))
+# No DEFAULT_CONFIG / PROMPTS_MD constants: nothing read them. The config
+# file is owned by scripts/ai/client.py (CONFIG_PATH) and the prompt text
+# is addressed directly by runner.py, so a second copy of either path was
+# just a way for the two to disagree.
 
 
 def load_text(path):
@@ -96,9 +113,9 @@ def load_text(path):
     return helpers_load_text(path)
 
 
-def call_model(model: str, prompt: str, temperature: float = 0.5, timeout: int = 300, ollama_url: str | None = None):
-    """Delegate to refactored call_model helper (supports HTTP then CLI)."""
-    return helpers_call_model(model, prompt, temperature=temperature, timeout=timeout, ollama_url=ollama_url)
+def call_model(model: str, prompt: str, temperature: float = 0.5, timeout: int = 300, base_url: str | None = None):
+    """Delegate to the one transport in `client.py`."""
+    return helpers_call_model(model, prompt, temperature=temperature, timeout=timeout, base_url=base_url)
 
 
 def extract_json(text: str):
@@ -339,7 +356,11 @@ def parse_args():
         help="When used with --once, run this many cycles sequentially (default 1).",
     )
     p.add_argument("--dry-run", action="store_true", help="Do not auto-apply; write staged output only")
-    p.add_argument("--model", default="gemma2:2b")
+    p.add_argument(
+        "--model",
+        default=helpers_client.DEFAULT_MODEL,
+        help=f"Model id on the endpoint (default {helpers_client.DEFAULT_MODEL})",
+    )
     p.add_argument("--temperature", type=float, default=0.5)
     p.add_argument("--interval", type=int, default=12, help="Interval hours between runs when running continuously")
     p.add_argument("--staging-dir", default=os.path.join(AI_DIR, "staging"))
@@ -349,9 +370,13 @@ def parse_args():
     )
     p.add_argument("--category", type=str, default=None, help="Optional techCategory to restrict template selection")
     p.add_argument(
-        "--ollama-url",
-        default=os.environ.get("OLLAMA_URL", None),
-        help="Base URL for Ollama HTTP API, e.g. http://host:11434",
+        "--base-url",
+        default=None,
+        help=(
+            "OpenAI-compatible base URL (host, /v1 root, or full "
+            f"chat/completions URL). Default {helpers_client.DEFAULT_BASE_URL}, "
+            f"or ${helpers_client.ENV_BASE_URL}."
+        ),
     )
     p.add_argument(
         "--generate-localization", action="store_true", help="Generate localization snippet for valid candidate"
@@ -370,12 +395,6 @@ def parse_args():
         help="When used with --dry-run, also print the generated candidate and localization to the console",
     )
     p.add_argument("--debug", action="store_true", help="Enable debug logging of raw model outputs and extraction attempts")
-    p.add_argument(
-        "--probe-wait",
-        type=float,
-        default=6.0,
-        help="Seconds to probe Ollama for model readiness before HTTP call (default 6.0)",
-    )
     p.add_argument(
         "--retry-sleep-base",
         type=float,

@@ -1,0 +1,26 @@
+[tool.pytest.ini_options]
+# Run from the repo root: python3 -m pytest
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers"
+markers = [
+    "requires_game: needs the Terra Invicta install behind Game-ModsDir",
+    "requires_llm: needs the local model endpoint (set TI_AI_LIVE=1)",
+]
+
+[tool.black]
+line-length = 79
+target-version = ["py310"]
+extend-exclude = '''
+/(
+    \.venv
+  | \.venv-old
+  | archive
+  | scripts/(logs|storage)
+  | ai-worker/staging
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 79

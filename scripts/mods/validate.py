@@ -37,7 +37,18 @@ def load_json(path: Path) -> Any:
         return json.load(f)
 
 
-def gather_template_issues(templates: List[Dict]) -> Tuple[set, List[Tuple[str, str]]]:
+def gather_template_issues(
+    templates: List[Dict], game_names: set | None = None
+) -> Tuple[set, List[Tuple[str, str]]]:
+    """Collect dataNames and per-entry field problems.
+
+    An entry whose `dataName` also exists in the base game is an *override*,
+    and an override is deliberately partial: the engine merges it into the
+    base entry, so `friendlyName` and the `AI_*` fields are inherited rather
+    than copied (notes rows 24, 26). Requiring them here would force every
+    override to duplicate base data and freeze it against game patches.
+    """
+    game_names = game_names or set()
     names = set()
     issues: List[Tuple[str, str]] = []
     for idx, entry in enumerate(templates):
@@ -53,6 +64,9 @@ def gather_template_issues(templates: List[Dict]) -> Tuple[set, List[Tuple[str, 
             issues.append((ctx, "missing dataName"))
         else:
             names.add(dn)
+
+        if dn and dn in game_names:
+            continue
 
         if not fn:
             issues.append((ctx, "missing friendlyName"))
@@ -90,6 +104,23 @@ def check_file(
 
     base = fp.stem
 
+    # The base game's file of the same name tells us which of our dataNames are
+    # overrides. Needed before the item loop: an override is partial by design.
+    game_specific_names: set = set()
+    if game_templates_dir:
+        gs = game_templates_dir / fp.name
+        if gs.exists():
+            try:
+                gobj = load_json(gs)
+                if isinstance(gobj, list):
+                    game_specific_names = {
+                        t.get("dataName")
+                        for t in gobj
+                        if isinstance(t, dict) and t.get("dataName")
+                    }
+            except Exception as e:
+                msgs.append(f"Failed to read game template file {gs}: {e}")
+
     def check_item(item: Any, ctx: str = "") -> None:
         nonlocal matched_local, matched_game, unmatched
         if not isinstance(item, dict):
@@ -97,8 +128,14 @@ def check_file(
             return
         if "dataName" not in item:
             msgs.append(f"{ctx}missing dataName")
-        # TIEffectTemplate entries don't have friendlyName
-        if base != "TIEffectTemplate" and "friendlyName" not in item:
+        # TIEffectTemplate entries don't have friendlyName, and neither do
+        # partial overrides -- those inherit it from the base entry (notes 26).
+        is_override = item.get("dataName") in game_specific_names
+        if (
+            base != "TIEffectTemplate"
+            and "friendlyName" not in item
+            and not is_override
+        ):
             msgs.append(f"{ctx}missing friendlyName")
         req = item.get("requiredProjectName")
         if req:
@@ -160,18 +197,6 @@ def check_file(
     elif isinstance(obj, dict):
         if obj.get("dataName"):
             data_names.append(obj.get("dataName"))
-
-    # try to load a game-specific template file matching this filename (e.g. TIHabModuleTemplate.json)
-    game_specific_names: set = set()
-    if game_templates_dir:
-        gs = game_templates_dir / fp.name
-        if gs.exists():
-            try:
-                gobj = load_json(gs)
-                if isinstance(gobj, list):
-                    game_specific_names = {t.get("dataName") for t in gobj if isinstance(t, dict) and t.get("dataName")}
-            except Exception as e:
-                msgs.append(f"Failed to read localization file {loc_file}: {e}")
 
     loc_missing_examples: List[str] = []
     for dn in data_names:
@@ -317,7 +342,8 @@ def main() -> int:
     )
     args = p.parse_args()
 
-    repo_root = Path(__file__).resolve().parents[1]
+    # Two levels up: scripts/mods/validate.py -> repo root.
+    repo_root = Path(__file__).resolve().parents[2]
     mods_dir = args.mods_dir or (repo_root / "Mods")
     template_file = args.templates or (mods_dir / "TIProjectTemplate.json")
 
@@ -340,7 +366,12 @@ def main() -> int:
         return 2
 
     # Load built-in game templates (optional)
-    default_game_template = Path.home() / "Games" / "TerraInvicta" / "templates" / "TIProjectTemplate.json"
+    # The base-game templates live behind the repo's Game-ModsDir symlink.
+    # This default used to be ~/Games/TerraInvicta/templates, which does not
+    # exist on this machine, so every game-aware check silently did nothing:
+    # matched_game stayed 0 and the deep check reported thousands of false
+    # "bad prereq" / "bad effect" errors (notes row 21).
+    default_game_template = repo_root / "Game-ModsDir" / "TIProjectTemplate.json"
     game_template_file = args.game_templates or default_game_template
     game_template_names: set = set()
     game_templates_dir: Path | None = None
@@ -369,7 +400,9 @@ def main() -> int:
     elif game_loc_dir is not None and not game_loc_dir.exists():
         game_loc_dir = None
 
-    template_names, template_issues = gather_template_issues(templates)
+    template_names, template_issues = gather_template_issues(
+        templates, game_template_names
+    )
 
     results: List[Tuple[str, bool, List[str]]] = []
 

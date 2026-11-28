@@ -1,0 +1,20 @@
+#!/usr/bin/env sh
+# Sample pre-commit hook: runs the lockstep gate in default mode.
+#
+# Install:  cp tools/hooks/pre-commit .git/hooks/pre-commit
+#           chmod +x .git/hooks/pre-commit
+#
+# Pre-commit runs BEFORE the version's tag exists, so this mode checks
+# the internal consistency (version file <-> changelog); the
+# tag-agreement half of the gate runs in CI or manually via
+# `tools/check_structure.sh --tag` after tagging. Note hooks are
+# skippable with --no-verify -- keep CI running the gate too.
+
+# Git runs hooks from the repo root, but $0 is .git/hooks/pre-commit,
+# so resolve the repo root instead of relying on the hook's own path.
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo .)
+if [ ! -x "$ROOT/tools/check_structure.sh" ]; then
+    echo "pre-commit: WARNING: tools/check_structure.sh missing or not executable"
+    exit 0
+fi
+exec "$ROOT/tools/check_structure.sh"

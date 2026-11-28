@@ -1,0 +1,859 @@
+# CHANGELOG
+
+One entry per version, NEWEST FIRST. Written for future maintainers: why
+the change exists, the user's actual ask (verbatim when it proves why),
+what the change does, what alternatives were rejected and why, what
+verification shipped with it. Not a diff summary — git already knows the
+diff.
+
+## v2.0.0 — 2026-11-28
+
+The structural-integrity gate. Nothing in this release changes how the mod
+plays; everything in it is the reason the last 14 point releases were safe to
+make.
+
+**What the gate means.** v2.0.0 was defined by a rule, not a date: it ships when
+the repo layout, the test harness, the docs and the tooling are trustworthy, and
+when every base-game override in `Mods/` is a *partial* override that the engine
+merges rather than a full definition that replaces the base entry. That is now
+true and it is checked, not asserted:
+
+- **`Mods/` is data; tooling is replaceable.** All 14 overrides were rewritten to
+  ship only the fields they change (v1.3.0), because the engine merges them — a
+  fact confirmed three ways: a deliberate in-game probe (notes rows 24-25), the
+  game's own log line `Successfully Merged Mod Template:` per template per
+  scenario load, and `Previous launch failed due to bad mod templates: False`
+  (row 34, readable at any time with `tiv game-log`).
+- **Every claim has a probe behind it.** The specifier table is now verified in
+  game rather than inherited: `{3}` = value×100, `{8}` = (value−1)×100 and
+  `{18}` = (1/value−1)×100, read off two tooltips that carry all three at once
+  (row 39). The vanilla `// 18:` annotation disagrees and is wrong; golden rule 3
+  says so, so the 8 effects using `{18}` are not "fixed" back.
+- **One entry point and a ratchet.** Every script is a `tiv` command
+  (`scripts/tiv.py`), grouped by whether it writes; 15 `one_off/` scripts were
+  triaged into `analysis/`, `content/` and `deprecated/` (row 33); the three that
+  had already produced the current data were retired rather than left looking
+  runnable. Lint is a ratchet at 1298 violations that may only fall, and
+  `tests/` is strict-clean.
+- **Behaviour is tested, and the tests are mutation-tested.** 64 tests: every
+  script parses, every write command refuses a bare run *and* leaves `Mods/`
+  byte-identical, `sync` defaults to a dry run and preserves the Steam Workshop
+  metadata on apply, and the release gate itself is asserted.
+- **Nothing is lost.** Recovery material lives in the gitignored `backup/`
+  (audited by `tiv backup`), including a full bundle of the 34 pruned branches;
+  `sync_mods.sh` is relocatable and warns about strays.
+
+**What is deliberately not in it.** #20 (12 missile variants), #21 (ETC gun MRK
+tiers) and #22 (moving projects into their own tech trees) all change the
+research tree a player is already part-way through, so they wait for v2.1. The
+user's ruling, made when the content items were first scoped: "v2.0.0 should
+only be structural integrity for the mod, all content changes should be saved
+for v2+."
+
+**The one item left open is #28**, and it is documentation of a real quirk
+rather than a gate: 81 of 1139 projects render under a `displayName` that differs
+from their `friendlyName` field, which is why `tiv find` searches all three names
+and why golden rule 2 exists. Deciding whether `friendlyName` should be generated
+from `displayName` or dropped touches data, so it belongs with the content work.
+
+Verified at the cut: `pytest` 64 passed / 1 skipped, `tools/lint.sh --strict`
+clean, `tools/lint.sh` at baseline 1298, `tiv validate` and `tiv loc` exit 0,
+`tools/check_structure.sh --tag` green against `v2.0.0`, and the synced install
+in the game's `Mods/Enabled/LongWar` matches `Mods/`.
+
+## v1.9.1 — 2026-11-28
+
+`{18}` is settled: it renders the inverse, and the game's own comment about it
+is wrong.
+
+The user read two tooltips of the mod's MC-masking line, which is the one string
+in the project that carries all three disputed specifiers
+(`...presence in space by {18} ... (+{3}/{8} MC usage)`):
+
+| Effect | value | in-game reading |
+|---|---|---|
+| Mission Control Usage Masked - Basic | 0.85 | `18%` / `+85%` / `-15%` |
+| Mission Control Usage Masked - Intermediate | 0.77 | `30%` / `+77%` / `-23%` |
+
+`(1/0.85 − 1) × 100 = 17.6` and `(1/0.77 − 1) × 100 = 29.9`, so `{18}` is the
+inverse multiplicative form `(1/value − 1) × 100` — the reading the table has
+carried since before this repo was restructured, and the opposite of what the
+vanilla annotation `// 18: value as percentage increase` implies (that would
+have printed `85%` and `77%`, wrong by 67 and 47 points). `{3}` and `{8}` are
+confirmed by the same two reads.
+
+Why this mattered enough for its own entry: eight mod effects use `{18}`, all
+MC-usage and freighter multipliers between 0.5 and 0.875. If the vanilla comment
+had been right, all eight would have needed rewriting to `{3}`. Instead the data
+is correct as authored — its `_comment_calc_percentage` notes already spelled out
+the inverse formula — and the documentation was the only thing at risk. Golden
+rule 3 now states the formula and says explicitly that the vanilla comment is
+misleading, so a future maintainer cannot "fix" those eight effects back into
+agreement with it.
+
+Notes row 39; backlog item #3 closed. Item #28 remains the last open one.
+
+## v1.9.0 — 2026-11-28
+
+A tool for the question "why can I not find this project in the game?", and
+the reason the answer was not obvious.
+
+**The game shows `displayName`, not `friendlyName`.** The user searched the
+in-game research list for "Hiding" and "plain" and found nothing, although
+`Project_HidingInPlainSight_Beginner` exists in the data. It exists under a
+third name: `TIProjectTemplate.displayName.<dataName>` renders it as "Mission
+Control Usage Masked - Basic". `friendlyName` is a JSON field that scripts use
+and the game never displays. Comparing the two across the template: 1047 of
+1139 projects agree, **81 differ**, and 11 have no mod `displayName` at all
+because those are the base-derived drive overrides that inherit theirs. Most
+differences are cosmetic; some are substantive — `Project_25mmAutocannon` is
+"25mm Light Rapid Autocannon" in JSON and "25mm Light Rapid **ETC** Autocannon"
+in game. Whether `friendlyName` should be generated from `displayName` or
+dropped is item #28, deliberately not decided here.
+
+`tiv find <pattern>` (`scripts/analysis/find_project.py`) searches all three
+names, prints the in-game name beside each match, marks `[name mismatch]` where
+the JSON and the game disagree, and on no match suggests the near misses —
+`tiv find SpacTugs` now points at `Project_SpaceTugs -> Space Tugs` instead of
+returning nothing. Two tests cover the matching and the suggestion. The rule
+"the game shows `displayName`, never `friendlyName`" was promoted to golden rule
+2 in `AGENTS.md`, because "the project does not exist" is a wrong answer that
+costs a session.
+
+Also in this release: notes row 37 records that the vanilla `.en` files
+annotate their own `{N}` specifiers, corroborating golden rule 3 for every
+specifier except `{18}`, where the vanilla comment ("value as percentage
+increase") and our inherited table (inverse multiplicative) disagree by a
+factor of two at `value: 0.5`. That is item #3 and needs an in-game reading,
+not another document.
+
+## v1.8.0 — 2026-11-28
+
+A place for recovery artefacts, and a rule that keeps it from becoming the
+next junk drawer.
+
+**`backup/` exists, and is gitignored except its README.** The v1.7.0 ref
+bundle had been written next to the repo rather than inside it — the user went
+looking for it and could not find it, which is exactly what happens to
+anything parked outside a project. Recovery material now lives at
+`backup/<kind>-<YYYYMMDD>.<ext>`: `refs-*.bundle` for `git bundle` snapshots
+and `data-*.tar.gz` for `Mods/` snapshots. The README says why nothing here is
+part of the mod: the source of truth is the data in `Mods/` plus the tooling,
+and the tooling can regenerate everything else.
+
+The directory needed a guard precisely because it is invisible: gitignored
+means no diff, no review, and no `git status` entry. So the rule is
+executable rather than aspirational:
+
+- `scripts/tools/backup_audit.py` (`tiv backup`) checks names against the
+  approved patterns and exits 1 on anything else under `--strict`.
+- `tiv sync` runs it warn-only before syncing, so a stray file is mentioned at
+  the moment the user is already thinking about file placement.
+- `test_backup_dir_holds_only_approved_artefacts` fails the harness on a
+  stray, and a second test proves the check bites on a throwaway directory.
+
+`backup/refs-20261128.bundle` (24 MB, `git bundle verify`: "records a complete
+history") holds every ref as it stood at v1.7.0, immediately before the stale
+branches were pruned. Item #13 is closed on the local side: 34 stale local
+branches are gone, `main` and `refactor-repo-surface` remain.
+
+**The remote prune is filed as item #27, not silently skipped.** The user
+authorised it, conditioned on the bundle being in place and verified, and that
+condition is met — but this environment cannot push: `~/.ssh` has no key,
+`ssh-add -l` finds no agent, and `git` additionally trips over
+`/etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf` being owned by
+`nobody:nogroup` instead of root (notes row 35). The exact command is recorded
+in the backlog row, deriving the branch list so it cannot go stale.
+
+Verification, output read: `pytest` 62 passed 1 skipped; `lint --strict` clean
+on `tests/` with the ratchet held at 1298; `tiv backup --strict` exits 0 on the
+real directory and 1 on a directory containing a stray; `tiv sync` prints the
+warning without blocking; `tiv validate`/`loc` exit 0; `check_structure` green.
+
+## v1.7.0 — 2026-11-28
+
+The last three tractable open items, and the scope decision that makes
+v2.0.0 well-defined.
+
+**#24 — read the live log instead of a pasted copy.** `GameLog.log` in the
+repo root has always been a symlink to the running game's `Player.log`; the
+analysis it used to feed ran off `log_errors.txt`, a hand-pasted excerpt that
+was six builds and one DLC stale. `scripts/analysis/game_log.py` (`tiv
+game-log`) now reads the symlink (falling back to the Proton path, and
+`--path` for anything else) and reports what the game actually loaded from the
+mod, which templates it merged, its error lines with two lines of context, and
+its own verdict on the previous launch.
+
+That last part produced a finding worth more than the tool: the log says, per
+template, `Successfully Merged Mod Template: <path>`, and says once per
+scenario load `Previous launch failed due to bad mod templates: False`. So the
+engine has been confirming merge semantics in plain text on every launch since
+the mod was installed — v1.2.1's deliberate in-game probe need never have been
+necessary to know it (notes row 34). The tool also flags a log that predates a
+change to `Mods/`, because a stale verdict is exactly the failure the pasted
+log caused.
+
+**#13 — stale branches pruned.** User's call: "kill the stale branches; they'll
+be hopelessly outdated no matter what." All 34 local branches except `main` and
+`refactor-repo-surface` were deleted — February to July 2026 work, none merged
+or tagged. A `git bundle` of every ref was written and verified first
+(`/home/martin/src/games/terra-invicta-refs-20261128.bundle`, 24 MB, "records a
+complete history"), so the deletion is reversible and the recovery path is
+recorded in the backlog row. **Remote branches are untouched**: `origin` still
+carries 32 refs, and removing those means pushing deletions to GitHub — a
+shared-system action that deserves its own decision rather than riding along.
+
+**#3 stays open.** The localization specifier table (`{8}` vs `{3}`) is still
+inherited rather than measured; the user is checking it in game. Nothing in
+this release depends on it.
+
+## Scope for v2.0.0, set now
+
+v2.0.0 is the **structural-integrity gate**: it ships when item #3 closes and
+not before, with the repo layout, harness, docs and tooling trustworthy and
+every base-game override partial. Content that changes how an existing
+campaign plays waits for v2+:
+
+- #20 (12 missile variants) and #21 (gun MRK tiers) are **additive** — new
+  equipment, no existing project moves — so they are v2.0.0 work.
+- #22's tech-tree migration is **v2+**: it moves projects players are already
+  researching, which changes the game under them and needs to be announced as
+  a content release rather than a tidy-up.
+
+Verification, output read: `pytest` 60 passed 1 skipped; `lint --strict` clean
+on `tests/` with the ratchet held at 1298; `tiv validate` and `tiv loc` exit 0;
+`check_structure` green; `tiv game-log` reports the real session (33,140 bytes,
+618 lines, 52 merge confirmations, verdict `False` in 8 scenario loads).
+
+## v1.6.0 — 2026-11-28
+
+Item #7: `scripts/one_off/` is triaged. It was never one thing — 15 scripts
+had accumulated under a name that meant "we are not sure about these" —
+so it became three directories that say what they are:
+
+| Directory | Contents | Reachable from `tiv` |
+|---|---|---|
+| `scripts/analysis/` | 6 reports + 1 validator, all read-only | `analyze-*`, `exotic` |
+| `scripts/content/` | 3 writers, all `--dry-run`/`--apply` | `balance-effects`, `balance-prereqs`, `generate` |
+| `scripts/deprecated/` | 5 finished or unsafe scripts + a README | nothing, by design |
+
+Two subagents audited every file (flags, paths, idempotency, what each would
+do to today's data) before anything moved. The verdict was not the reputation:
+**12 of the 15 were still useful**, and only 5 were dead, each for a measured
+reason — `consolidate_mc_hl` and `consolidate_military` have already produced
+the current data and would duplicate 7 and 2 effect definitions
+(`consolidate_military` is also destructive: its keep-set shrinks, so a rerun
+deletes 12 of the 40 correct projects and drops MilitaryPriority from 400% to
+220%); `generate_funding_effects` was never applied and blind-appends 45
+entries; `reduce_effects` has 0 deletions left behind a frozen whitelist;
+`update_research_costs` has 0 targets left and rewrites the template with
+unrelated `random.randint` costs.
+
+**The real defect was paths, not logic.** Ten code sites used
+`/home/martin/Games/TerraInvicta/templates`, which does not exist on this
+machine. Three reports therefore crashed on every invocation. Three more
+degraded *silently*, because their loaders return `[]` for a missing file:
+`ai/runner.py` had been running the whole generation pipeline with no
+base-game project or effect names, `content/generate_content.py` treated all
+750 base-game projects as available names, and `mods/scan_effects.py` quietly
+skipped its context section. All now resolve through the repo's `Game-ModsDir`
+symlinks (notes row 32).
+
+Repointing exposed a second bug underneath: the three comparison reports
+priced only `Mods/` projects, so every base-game row read cost 0 and the
+averages they printed were meaningless. `scripts/analysis/common.py` now
+builds the merged base+mod cost table (notes row 24) and treats the game's
+`researchCost: -1` "not researchable" sentinel as unknown instead of dividing
+by it. `analyze_heatsink_balance` went from `FileNotFoundError` to
+`cap/cost=0.5950` where it had printed `0.0000`.
+
+`balance_effects.py` was repaired rather than retired: it had no flags at all,
+just an `input("Apply changes? [y/N] ")` that `tiv --dry-run` could not
+satisfy (EOFError in a pipe), and it rewrote the 670 KB template even when the
+plan was zero changes. It now takes `--dry-run`/`--apply`, backs up before
+writing, and leaves the file alone when there is nothing to do.
+
+`tiv` gained `analyze-priority` for the one report nothing referenced, lost
+`research-costs`, `consolidate-mc-hl` and `consolidate-military` (their
+scripts are now deprecated), and re-pointed the remaining ten. Both hidden
+caches moved with their scripts, so the 93 KB balance cache and the 60 KB
+generate cache still resolve — deleting them would cost hours of regeneration.
+
+Three new harness guards came out of this, all mutation-tested: no script may
+reference a dead home path; `scripts/deprecated/` must be referenced by
+nothing (not by `tiv`, not by `runme.sh`/`sync_mods.sh`); and every read-only
+analysis command must exit 0 against the shipped data. Before this phase,
+three of those seven commands exited 1 on every run and no test noticed.
+
+Verification, output read: `pytest` 57 passed 1 skipped; `lint --strict`
+clean on `tests/` with the ratchet lowered 1306 → 1298; `tiv validate` and
+`tiv loc` exit 0; `check_structure` green.
+
+## v1.5.0 — 2026-11-28
+
+Phase 5: the AI pipeline answers. `scripts/ai/client.py` is now the only
+transport — OpenAI chat-completions against the project's endpoint — and the
+Ollama layer that made every call fail is gone.
+
+The client resolves the endpoint and model in a fixed order: argument, then
+`TI_AI_BASE_URL`/`TI_AI_MODEL`, then `scripts/ai/llm-config.yml`, then the
+default (`https://ai.skytech.dk`, `qwen3.8-flash-next-iq3_s`). That file had
+never been opened by any code and named `gemma2:2b` on a local Ollama that
+has no models pulled, so it told anyone reading it to target a model that
+cannot answer. It is real config now, and a test asserts it names the live
+endpoint rather than drifting back.
+
+The response rule is the part worth protecting. `choices[0].message.content`
+is the answer; `choices[0].message.reasoning_content` is the model's chain of
+thought. The client reads only `content` and **raises** when it is empty
+instead of falling back, because concatenating or falling back feeds the JSON
+extractor the answer twice, once inside its own working-out (notes row 10).
+
+Removed with the Ollama layer: `/api/generate`, `ollama run`, the
+`ollama list` probe, `call_model_via_cli`, `call_model_via_http`, the
+`--probe-wait` flag, and `swarm.py`'s two `qwen2.5-coder` model names (the
+endpoint serves one usable model). `--ollama-url`, `--brain-ollama-url` and
+`--worker-ollama-url` became `--base-url`, `--brain-base-url` and
+`--worker-base-url` in all three CLIs.
+
+**The pipeline had a second, earlier failure nobody had measured.**
+`python scripts/ai/worker.py` — which is exactly how `tiv ai` runs it — puts
+`scripts/ai` on `sys.path`, so `import scripts.ai.helpers` failed with
+`No module named 'scripts'` and the relative-import fallback failed too.
+The script died on line 29 and never reached a model, which means the
+transport had been getting the blame for a layer below it (notes row 31).
+Fixed with a repo-root bootstrap above the import block in `worker.py`,
+`runner.py` and `swarm.py`; `test_ai_entry_points_start` runs `--help` on the
+argparse entry points so it cannot silently regress.
+
+Verification against the real server, not a mock: `/v1/models` still lists
+`qwen3.8-flash-next-iq3_s`; a single chat call returns `{"ok":true}` in
+`content` with 112 chars in `reasoning_content`; `tiv ai --dry-run --once`
+completed a full cycle and staged a schema-shaped candidate
+(`Project_EconomicStabilization_I`, one whitelisted effect) with its raw
+output and metadata; the opt-in live test passes under `TI_AI_LIVE=1`.
+`pytest` 47 passed 1 skipped, `lint --strict` clean on `tests/`,
+`tiv validate` and `tiv loc` exit 0.
+
+Unrelated but settled in the same pass: `Mods/longwar.png` (845×461, 710 KB)
+is the Steam-sized derivative of `assets/longwar.png` (2816×1536, 8.7 MB) —
+the original exceeds what the Workshop accepts for a preview, so it was
+scaled down rather than replaced. The shipped copy is tracked in git for the
+first time; before this, a fresh clone plus `tiv sync` would have pushed a
+mod with no preview image.
+
+## v1.4.0 — 2026-11-28
+
+Phase 4: the harness now covers the tooling, not just the data — and the
+first test written against `scripts/` found a live hazard in it.
+
+**New module, `tests/test_scripts.py` (12 checks).** `test_mod_integrity.py`
+could prove the data is coherent while every script around it was free to
+misbehave; a green suite that never runs a command cannot notice that the
+command's *default* is destructive. The new checks run the real entry point:
+every script must parse; `tiv`'s usage listing must cover its own command
+table; every write command must refuse a bare run and leave `Mods/`
+byte-identical; `sync` must preview by default; `validate` must accept the
+partial overrides and still reject a mod-authored entry missing fields; `loc`
+must flag an orphaned key; the release gate and the lint ratchet must pass.
+
+**The hazard it found.** `test_every_writing_command_refuses_a_bare_run`
+iterates every command whose `writes` is not `reads` and runs it with no
+flags, expecting exit 2. `cleanup-saves` writes the **save directory**, the
+guard's condition was `cmd.writes == WRITES_MODS`, and its no-argument mode
+is documented as "run continuously every 5 minutes" — archiving older saves
+and deleting beyond 50 per type, through a `terra-invicta-save/` symlink that
+points into the real Proton save directory. The test hung instead of failing,
+which is how it surfaced in a 120-second timeout. **No saves moved**: both
+logs from the runs are 0 bytes, and `tiv cleanup-saves --dry-run --once`
+afterwards reports "Would move 0 files into archive, delete 0 files". Fixed
+by guarding every write target, not just `Mods/`, and by giving every
+subprocess call in the tests a short timeout so a hanging command fails the
+suite rather than stalling it.
+
+**Item #23, DLC namespaces.** The four-part prereq namespace (notes row 3) is
+the *base* game. DarkSkies overlays a further 46 projects and 4 techs that
+exist nowhere in `StreamingAssets` (notes row 18). The harness now finds those
+scenario directories and asserts the mod's own prereqs never resolve only
+there — such a prereq is invisible to every player without the DLC, so the
+mod must stay playable on a vanilla install. It skips cleanly when no DLC is
+present. Getting there needed `.resolve()` on the `Game-ModsDir` symlink:
+`Path.parents` of the unresolved link path walks the repo, so `DLC_Content`
+looked absent and the test skipped on a machine that has the DLC (notes row
+29). A check that silently does nothing had produced a green suite.
+
+`sync_mods.sh` also stopped hardcoding `$HOME/src/games/terra-invicta` — the
+notes-row-13 bug class, which resolves somewhere else the moment the repo
+moves — and derives both sides from its own location, with `SYNC_SRC`/
+`SYNC_DEST` overrides. That is what lets the two sync checks exercise a real
+`rsync --delete` apply, and prove notes row 22 (workshop metadata survives),
+without touching the installation.
+
+Every new assertion was mutation-tested: injecting a DarkSkies-only prereq,
+removing `validate.py`'s override exemption, and emptying `EXCLUDES` each
+turned exactly the intended test red, and restoring the code turned it green.
+
+Verification, output read: `pytest` 33 passed, 0 skipped; `lint --strict`
+clean on `tests/`, ratchet held at 1319; `check_structure` green;
+`tiv validate` and `tiv loc` exit 0 on the shipped data.
+
+## v1.3.0 — 2026-11-28
+
+Item #25(b): every override of base-game content is now **partial**, and the
+harness validates the **merged** view the engine actually uses. No gameplay
+value changed; what changed is what the mod pins down.
+
+v1.2.1 proved the engine merges a partial override into the base entry. That
+made the full-object form the *riskier* one: a full override silently freezes
+every base field it copies — `researchCost`, `prereqs`, `deltaUnlockChance` —
+so a future game patch to those projects would be overwritten by our stale
+copy with nothing to show for it. The user's call was "All overrides partial",
+on the reasoning that an override should say only what it changes.
+
+Inventory went **17 overrides across 4 template files → 14 across 2**:
+
+- `TIProjectTemplate.json` — the 11 drive overrides reduced to
+  `{dataName, initialUnlockChance: 100, maxUnlockChance: 100,
+  factionAvailableChance: 100}`. Category, prereqs and cost now come from base.
+- `TIHabModuleTemplate.json` — the 3 base-module overrides (`Battlestations`
+  +20%, `LayeredDefenseArray` +14%, `PointDefenseArray` +7% and its
+  `upgradesFromName`) reduced to the fields they set.
+- `TIEffectTemplate.json` — `Effect_ImprovedSpaceCombatDamageControl5`
+  removed (116 → 115). It was byte-identical to the base entry, so the
+  override did nothing.
+- `TIRegionTemplate.json` — **deleted**. Its only content was two forgotten
+  test overrides (Denmark, Greenland); the user confirmed "the region changes
+  were tests I forgot about". Base regions are untouched again.
+
+Removing that effect override exposed a second, invisible override: our
+`Localization/en/TIEffectTemplate.en` still carried the key, and it did not
+match the base text (`-Improved Space Combat Damage Control by {8}` vs base
+`-Our damage control teams conduct repairs {8} faster`). A localization key
+survives the removal of its template entry and keeps overriding the base
+wording, so the line was deleted too. The file is now exactly 1:1 with the
+115 effects the mod defines.
+
+**Correction to my own v1.1.x report.** I had recorded the two region
+overrides as having "nulled" `localizationAlias`/`referenceAlias`. They had
+not: the keys were *absent*, and I read them with a `.get()` that cannot tell
+missing from null. There was never an alias bug — only a script that printed
+one. The region overrides are reverted on their merits, not because of a
+defect that did not exist.
+
+The harness had to follow the data. `tests/conftest.py` gained a
+`merged_projects` fixture (base first, mod `.update()`d over it) and the
+completeness, category and prereq checks moved onto it — checking raw mod
+entries would now report all 14 overrides as broken, which is the exact false
+alarm to avoid. Two checks are deliberately base-exempt: `effects` (480 of the
+750 base projects omit the key) and `prereqs` (14 base roots have none). The
+project-only prereq false-alarm constant moved 233 → 532 on the merged view,
+and the override allowlist shrank to one file pair with a
+`PERMITTED_OVERRIDE_FIELDS` guard that fails if an override starts carrying a
+field it does not change.
+
+`scripts/mods/validate.py` needed the same lesson, and only `pytest` passing
+hid it: `tiv validate` began exiting **1** with `ERROR: TIProjectTemplate.json`
+/ `ERROR: TIHabModuleTemplate.json` because it demanded `friendlyName`,
+`AI_techRole` and `AI_criticalTech` on every entry. Those fields are now
+inherited, so a `dataName` that also exists in the base game is exempt from
+them; mod-authored entries still must supply them, which was proven by
+appending a bare `{"dataName": "Project_ZzBogusNew"}` to a copy of `Mods/` and
+watching the same two errors come back, exit 1.
+
+Verification, output read: `pytest` 20 passed; `lint --strict` clean on
+`tests/`, ratchet **lowered 1323 → 1319** (the deleted long lines); `tiv
+validate` exits 0 with "All templates match localization. Clean." and `tiv loc`
+likewise; `tiv sync` dry run announced exactly one deletion
+(`TIRegionTemplate.json`) before `--apply`, and the installed copy was
+inspected directly — `Project_CavityDrive` present as the 4-field partial
+object, `WorkshopItemInfo.xml` and `ItemData.txt` survived.
+
+## v1.2.1 — 2026-07-24
+
+Answered item #25(a) in game rather than by argument, and reverted the
+probe afterwards. No shipped data changed: this version is the evidence.
+
+The question was whether a partial template override is **merged** with
+the base entry or **replaces** it. It matters because the mod's 11 drive
+overrides all reuse base-game `dataName`s, and if the engine replaced, a
+partial object would have stripped a 150,000-point project down to nothing.
+
+The probe: `Project_CavityDrive` was reduced to the original broken shape
+plus `researchCost: 4242`. The marker was the point — without it, "merged"
+and "our override was ignored entirely" would look identical at the base
+value of 750. Three outcomes were separable and only one survived the
+playtest:
+
+> "Cost: 4242, Prereq: Vapor Core Fission Reactor, Category: SpaceScience"
+
+Cost came from our entry; the prereq and the category were fields the probe
+never supplied. **Merged.** (notes row 24)
+
+Three consequences:
+
+- The 11 partial overrides were never harming the game. The "make these
+  drives always reachable" intent genuinely worked, and v1.1.3's warning
+  about a free endgame drive was a hypothetical under replace semantics
+  that did not obtain. v1.1.3's rebuild is still correct, just less urgent
+  than it was written.
+- The same playtest confirmed the unlock-chance overrides actually fire:
+  the Unlocks panel showed `Advanced Cavity Drive (100%)` where vanilla
+  caps at 20%, `Quantum Flux Accelerator Mk III (100%)`, and
+  `CP Integrity Enhancer (52%)` sitting between its 19 initial and 63 cap.
+  (notes row 25)
+- Because merging works, a **partial** override is now the *lighter and
+  safer* form: a full object pins base fields (cost, prereqs,
+  `deltaUnlockChance`) that a future game patch would then be unable to
+  change. That reopens the full-vs-partial choice from v1.1.3 as item
+  #25(b)(i) — deliberately not actioned here, since it reverses a decision
+  made with less evidence.
+
+Verification, output read: probe synced to the live game install, observed
+in game, then reverted — installed `Project_CavityDrive` back to cost 750 /
+SpaceScience, 1139 entries intact, `WorkshopItemInfo.xml` and
+`ItemData.txt` still present (the v1.2.0 `EXCLUDES` fix proven against a
+real sync, not just a dry run). Working tree back to the v1.2.0 data with
+`pytest` 19 passed and the lockstep gate green. Branch
+`test-override-semantics` is obsolete and must never be merged.
+
+## v1.2.0 — 2026-07-24
+
+Phase 3: one entry point for ~30 scripts, one rule set for localization,
+and the first real cut into the lint debt.
+
+**`./scripts/tiv.py`** is now the front door. It holds a single command
+table covering every tool, grouped by whether the command reads or writes,
+and dispatches by subprocess so each script stays the only source of truth
+for its own rules — the dispatcher reimplements no checks. `tiv` with no
+arguments lists everything; an unknown name gets a "did you mean".
+
+Two safety behaviours, aimed at the two ways this repo can hurt itself:
+
+- `tiv sync` silently adds `--dry-run` unless you pass `--apply`. It is the
+  only command that writes into the game installation.
+- any command that rewrites `Mods/` **exits 2** unless you passed the
+  script's own `--dry-run` or `--apply`. It cannot be run bare by accident,
+  which matters because several of them rewrite hundreds of entries.
+
+`runme.sh` survives as the daemon supervisor; `tiv start|stop|status`
+delegates to it. The division is now documented: `tiv` = one-shot commands,
+`runme.sh` = long-running processes.
+
+**Four entry points deleted.** `check_localization.py` was a strict subset
+of `loc_audit.py` — displayName+summary for one template, hardcoded prefix
+— and had become actively wrong, since it knew nothing about projects that
+inherit base-game localization. The three `check_{weapons,armor,drives}.py`
+shims existed only because `balance_checker/` uses relative imports and so
+can only run as `-m`; `tiv` dispatches it that way directly. Localization
+rules now live in exactly one file, with `validate.py` delegating.
+
+**A live hazard found by running the dry-run.** `sync_mods.sh --dry-run`
+revealed that a plain sync would delete `WorkshopItemInfo.xml` and
+`ItemData.txt` from the installed mod: both exist only on the destination
+side, so `rsync --delete` removes them, taking the Steam Workshop item
+metadata with them. The two rsync invocations had also duplicated their
+exclude list, which is how it drifted. One shared `EXCLUDES` array now
+serves both, and dry-run deletions went 2 → 0. What those two files
+actually are is still unknown (item #26).
+
+Lint: 1349 → **1327** by clearing every zero-risk category — 16 f-strings
+without placeholders, and the trailing-whitespace/EOF family. The
+placeholder fix was not blind: each rewritten literal was `eval`-compared
+against the original, which matters because one of them
+(`swarm.py:411`) used escaped `{{braces}}` and naively dropping the `f`
+would have changed its output. All 10 touched modules were then imported to
+prove they still load. The remaining 1,189-odd `E501` long lines are
+untouched deliberately: at 100 columns 505 violations remain, so there is
+no cheap lever, and a `black` reformat would touch nearly every file in one
+unreviewable diff. That is a decision, not an oversight.
+
+Verification, output read: `pytest` **19 passed** — the two new tests are a
+drift guard (every `tiv` command must point at a file that exists) and a
+safety-net test (a bare `generate` must exit 2 *and leave the data
+byte-identical*). The drift guard was mutation-tested by pointing
+`validate` at a nonexistent file — it failed naming the command, then
+passed on restore. `validate.py`, `loc_audit.py`, `tiv weapons` all exit 0
+from the new entry point; `tiv sync` defaults to dry-run; `check_structure
+--tag` passing; lint ratchet lowered to 1327 with `tests/` strict-clean.
+
+## v1.1.3 — 2026-07-24
+
+Closes the three data questions, and in doing so found that two of them
+were not design questions at all and one of them was a serious bug.
+
+**The 11 "empty drive projects" were broken overrides of real base-game
+content.** The user's hunch was that these were prereqs for much of the
+new content, added after a playthrough showed the drives were missable.
+The data agrees: all 11 exist *completely* in the base game (500 to
+150,000 research points, SpaceScience/Energy, base localization), and the
+mod re-declared them carrying only `dataName`, `initialUnlockChance`,
+`maxUnlockChance` and `factionAvailableChance` — every one forced to 100.
+The mod's project list otherwise overlaps the base game in *exactly*
+these 11 and nowhere else, so they are deliberate overrides, and the
+intent (always reachable, never RNG-gated away) is unambiguous.
+
+What was missing was everything else: cost, category, prereqs, name. Under
+replace semantics that would have turned a 150,000-point endgame drive into
+a free, prerequisite-less unlock for 56 base-game drives and modules at
+turn one. Per the user's call, they were rebuilt from their base
+definitions with only the three chances changed — correct whichever way
+the engine behaves — and `effects` normalised to `[]`.
+
+Whether the engine merges or replaces is still **unverified**; the user
+completed a full game with the mod in its broken state, which is evidence
+for merge but not proof. Item #25 now tracks both that question and the
+larger one the user raised: stop overriding core content at all. There are
+in fact **17 overrides across four template files** — projects, three hab
+modules, two regions, one effect — not just the 11 projects. A harness test
+fails on any new one.
+
+The other two questions evaporated on inspection:
+
+- **The 3 effect-less projects needed no design decision.** All three
+  unlock equipment through `requiredProjectName` on the heat-sink, armour
+  and radiator templates — which is how 117 of their siblings work too.
+  They were just missing `"effects": []`.
+- **The duplicate localization key was a no-op.** Both copies held
+  byte-identical text; the second was deleted.
+
+**And two validators were lying.** `validate.py` reported 1,777 "bad
+prereq"/"bad effect" errors because its default base-game path was
+`~/Games/TerraInvicta/templates`, which does not exist here — so every
+game-aware check silently no-opped (`matched_game: 0`). With the default
+pointed at the repo's `Game-ModsDir` symlink: `matched_game: 4`, deep
+validation **0 errors**, total issues 0, exit 0. `loc_audit.py` now exempts
+base-derived dataNames from missing-localization (15 exempted), since their
+strings live in the base game — the vanilla text uses the engine token
+`<shipmodule>` for 198 of 754 project summaries, which can only render if
+the base entry is read.
+
+A correction to the previous handover: v1.1.2 claimed `validate.py`'s
+complaints all traced to the 11 skeletons. That was wrong — the output had
+been filtered and the 1,777 deep errors were below the cut. The skeletons
+were only the top of it; the validator itself was the bigger problem.
+
+Verification, output read: `pytest` **17 passed** (was 11 + 2 xfailed; both
+`xfail` markers and both allowlists are gone). The new override guardrail
+was mutation-tested by injecting a base effect as a new mod override — the
+suite failed with the offending name, then passed again after restore.
+`validate.py` exit 0 and `loc_audit.py` exit 0, both fully clean.
+`check_structure.sh --tag` passing. Lint ratchet steady at 1349 with
+`tests/` strict-clean. The project JSON edit was applied via a
+round-trip-verified dump (`indent=2`, byte-identical on unchanged input) so
+the diff touches only the 14 intended entries.
+
+## v1.1.2 — 2026-07-24
+
+Phase 2: collapse six overlapping docs into the four canonical ones, empty
+the backlog out of the mod's metadata file, and fix the two scripts that
+the doc merge proved were broken.
+
+Decisions taken by the user, and why they hold up:
+
+- **`docs/log_errors.txt` deleted.** The reasoning was that the game has
+  had several updates plus DLC, so error reporting must be rebuilt on
+  current facts rather than a paste. Probing confirmed it emphatically: the
+  deleted excerpt began `[INFO ] TerraInvicta v1.0.32`, the live
+  `Player.log` says **v1.0.65** and logs `Adding DLC Directory:
+  DLC_Content/DarkSkies` (notes row 17). `GameLog.log` already symlinks to
+  the live log, so the replacement is a reader over that symlink, never
+  another copy (item #24).
+- **`Mods/ModInfo.json` TODO payload removed.** The user believed all the
+  items had been added. Verification agreed for the guns and the
+  `DONE -` claims, and **disagreed for the missiles**: the mod ships exactly
+  one missile (`MicroMissileBayMRK1`) and none of the 12 listed variants
+  exists anywhere except in the TODO list itself (notes row 16). So the
+  payload was migrated into items #20-22 instead of dropped — the metadata
+  file is clean, and no real work is lost.
+- **`Mods/longwar.png` left alone.** The user's recollection is a
+  mod-manager size limit with the 710KB file being a downscaled derivative
+  of the 8.7MB original — explicitly a guess. Recorded as item #19 with
+  that hypothesis and deferred, since nothing depends on it.
+
+Docs: `adding_projects.md`'s field breakdown became a project field
+reference in `MODULES.md`; `one_off_docs.md`'s recipes and
+`ai_guidelines.md`'s outline-generator description became sections of
+`SCRIPTS.md`. `README.md` was rewritten from scratch as a developer front
+door — the old one carried a hand-maintained copy of the script table that
+`SCRIPTS.md` now owns, and documented `gemma3:12b` for a pipeline that
+cannot reach any model at all.
+
+**Two more path bugs, same family as v1.1.1's, and one of them mattered:**
+
+1. `scripts/mods/validate.py` used `parents[1]`, resolving to `scripts/`
+   instead of the repo root — so `mods_dir` became `scripts/Mods` and the
+   validator exited 2 with "Mods directory not found" on a healthy repo.
+   This is the script `AGENTS.md` tells agents to run first. The bug
+   arrived when files were filed into subdirectories: `parents[1]` was
+   correct at `scripts/validate.py`, wrong at `scripts/mods/validate.py`.
+2. `scripts/tools/generate_outline.py` had the identical mistake and
+   raised. `scripts/tools/mining_bonus.sh` also used a CWD-relative
+   `../../Mods/...` and now resolves against its own directory.
+   Rather than fix these one at a time, every `parents[N]` and
+   `dirname(__file__), ".."` expression in the repo was audited at once;
+   exactly these two resolved to a directory with no `Mods/` (notes row 15).
+
+A bonus discovery worth recording: the `DarkSkies` DLC ships per-scenario
+template overlays including `TIProjectTemplate.json` and
+`TITechTemplate.json`, at `<game>/DLC_Content/DarkSkies/<Scenario>/`. The
+`2003_Scenario` set alone adds 30 projects and 3 techs absent from the
+`StreamingAssets` base data. No mod prereq resolves only in DLC data, so
+the four-part namespace still validates cleanly — but it is not the whole
+universe, and items #23 records that (notes row 18).
+
+Verification, output read: `pytest` 11 passed / 2 xfailed; lint ratchet
+steady at 1349 with `tests/` still strict-clean; `validate.py` now runs and
+its 11 complaints all trace to the known skeletons, finding nothing else
+wrong with the mod; `generate_outline.py` writes
+`docs/Projects_Outline.md` (604,793 bytes, gitignored); lockstep gate
+passing in `--tag` mode.
+
+## v1.1.1 — 2026-07-24
+
+Phase 1 of the tidy-up: give the repo a defensible surface, and kill one
+subsystem's worth of duplicated location.
+
+The ask was simply "go ahead" on the plan recorded in `BACKLOG.md`. No new
+mod content — the whole change is about where things live.
+
+Layout before: 19 loose files at the root, savegame tooling mixed in with
+docs, the LLM subsystem split across two top-level directories
+(`ai-worker/` config + `scripts/ai/` code), and one dead directory
+(`scripts/utils/`) holding only stale bytecode.
+
+Layout after:
+
+```
+scripts/data/   extraction.py, show-data.py, config.py, cleanup_saves.py
+scripts/ai/     worker, runner, swarm, helpers, + its config/schema/prompts/staging
+data/           campaign_history.csv, space_infrastructure.csv,
+                project_effects.txt, update_effects.txt, dashboard_state.json
+assets/         longwar.png
+```
+
+The root is down to 11 files: the constitution, backlog, README, mod
+summary, version, packaging/lint config, the two shell entry points and
+the workspace file.
+
+Deletions, all reversible via git: `ai-worker/README.md` documented
+`scripts/ai_worker.py` and `ai-worker/config.yml`, neither of which has
+existed for some time; `ai-worker/requirements.txt` listed three
+dependencies already in the root `requirements.txt`.
+
+**Three real bugs were found and fixed while doing this**, all of the same
+family — a path that pointed somewhere plausible but wrong:
+
+1. `scripts/ai/runner.py` computed `ROOT` with three `..` segments
+   instead of two, so it resolved to the repo's *parent* and `AI_DIR` to a
+   directory that does not exist. The runner could never load its prompts,
+   config or the `Mods/` templates. `worker.py` had two `..` and worked —
+   which is exactly why the bug survived (notes row 13).
+2. `scripts/tools/project_list.sh` read
+   `/home/martin/Games/TerraInvicta/templates/TIProjectTemplate.json`,
+   which does not exist on this machine; the real location is the repo's
+   `Game-ModsDir` symlink (notes row 14).
+3. `show-data.py` looked for `dashboard_state.json` relative to the
+   *current working directory*, so the dashboard's preferences silently
+   reset whenever streamlit was launched from anywhere else. Now derived
+   from `config.py`.
+
+`config.py`'s `BASE_DIR` is no longer a hardcoded absolute path — it is
+derived from the file's own location, so the checkout is relocatable.
+
+Verification, output read: `python3 -m pytest` → 11 passed, 2 xfailed
+after the moves; both AI modules imported and their resolved paths
+printed (`runner.ROOT` = repo root, `AI_DIR` = `scripts/ai`, all five
+config files present); `scripts/data/config.py` imported with every path
+constant checked against the filesystem; `cleanup_saves.py --help` and
+`extraction.py` (import, since it has no argparse and `--help` starts the
+watchdog) run clean; streamlit served **HTTP 200** from
+`scripts/data/show-data.py` on a scratch port, then was stopped and the
+port confirmed free; `runme.sh status` still reports all three processes;
+lint ratchet 1353 → **1349** (config.py got shorter); every remaining
+reference to a moved path in README, AGENTS.md, `docs/SCRIPTS.md`,
+`docs/MODULES.md` and `tests/AGENTS.md` updated and re-grepped.
+
+## v1.1.0 — 2026-07-24
+
+Adopt the `agents-template` workflow: a project constitution, a backlog,
+an evidence log, module docs, and a version/tag/changelog lockstep gate.
+
+The ask: *"I have a pretty massive tasks lined up for today… I've pulled
+in a git clone of my preferred working habits into the folder
+github-agents-template/; if you could start there and get a feeling for
+how we can hopefully run this."* The template's premise is that the
+process should live in versioned files a harness must read plus
+executable checks it cannot argue with, so it survives changes of model
+and harness — which is exactly the problem here: several thousand lines
+of Python, no docs, no tests, and an LLM integration that only worked
+while a particular local Ollama happened to be running.
+
+What this version does:
+
+- **Replaces `AGENTS.md`.** The old file was actively misleading: it
+  documented `pip install -e .` when the repo has no packaging file, and
+  listed `pytest`/`flake8` commands that were not installed. It also
+  carried the `{N}` localization specifier table, which is project
+  *state* and belongs in the evidence log. The new constitution is short,
+  contains only rules true in every session, and every Golden Rule cites
+  the probe that earned it.
+- **Seeds the corpus.** `BACKLOG.md` (15 numbered items plus this
+  handover), `docs/notes.md` (11 evidence rows), `docs/history/CHANGELOG.md`,
+  `docs/MODULES.md`, `tests/AGENTS.md`.
+- **Installs the lockstep gate.** `tools/check_structure.sh` enforces
+  `VERSION` == `Mods/ModInfo.json` == changelog head, and `--tag` mode
+  additionally requires the newest git tag. Deviation from the template:
+  the version lives in its own `VERSION` file rather than being scraped
+  from `ModInfo.json`, because that file stores `"1.0"` (two parts, notes
+  row 8) and grep-scraping a player-visible metadata file is fragile.
+  A project-specific check asserts the two agree.
+- **Tags the baseline.** `v1.0.0` is an annotated tag on the old `main`
+  HEAD (`b719afe`), so the 189 commits of history before the workflow
+  existed have a named boundary.
+
+The most valuable thing this version produced was not code but
+correction. Probing the data before writing rules changed two intended
+rules and caught a would-be catastrophic "fix":
+
+- A prereq check against `TIProjectTemplate.json` alone reports **225**
+  dangling references. All 225 are false positives: 214 are base-game
+  techs/projects and 11 are mod tech gates (notes rows 2-3). Acting on
+  that report would have rewritten prereqs across most of the mod.
+- The old `AGENTS.md` implied `{N}` placeholders were a localization-wide
+  convention. They appear in exactly one file — `TIEffectTemplate.en` —
+  and in none of the other 15 (notes row 4).
+- 11 project entries are empty skeletons with null cost, category,
+  prereqs, effects and no localization at all (notes row 6). The old docs
+  claim 1,128 projects; the real count is 1,139.
+
+Alternatives rejected: copying the template verbatim (its commands do not
+exist here — a bad rule is worse than no rule); leaving the template
+folder in the repo as untracked debris (moved to
+`../agents-template-reference/`, history intact); starting versions at
+`v0.1.0` (players already see "1.0" in the mod manager, so the count
+continues from there).
+
+Verification shipped: `tools/check_structure.sh` run and its output read,
+then mutation-tested by desyncing `ModInfo.json` and `VERSION` separately
+(both correctly FAIL, exit 1); `python3 -m pytest` → 11 passed, 2 xfailed,
+then mutation-tested by injecting a bogus prereq and a null
+`techCategory` (4 tests correctly fail); `tools/lint.sh` → at baseline
+1358, and a deliberately bad file correctly trips it. The harness found
+two real data bugs on its first run, recorded as items #16 and #17 and
+marked `xfail(strict=True)` rather than fixed — both need content
+decisions. Lint debt was **not** cleared: 1358 pre-existing violations
+remain, under a ratchet. Full details in the v1.1.0 handover in
+`BACKLOG.md`.
+
+## v1.0.0 — 2026-07-24
+
+Baseline, tagged retrospectively. LongWar as it stood at commit `b719afe`
+(`Merge pull request #44 from MartinUnity/fix-techs-01`), immediately
+before the agents-template workflow was adopted.
+
+This entry exists so the lockstep gate has a starting point: it describes
+no new work, and the tag is placed on a commit whose own message predates
+this file. Contents at this point: 1,139 research projects, 25 tech gates,
+plus new weapons, drives, power plants, armor, hulls and hab modules, with
+~15.6k lines of Python for generation, validation and balancing, and no
+tests.
