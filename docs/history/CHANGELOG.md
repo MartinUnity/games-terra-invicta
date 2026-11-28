@@ -1,3 +1,24 @@
+## v2.22.0 — 2026-11-28
+
+`apply` learns to read a chain, and to check the set it is about to write.
+
+**A finished batch is not one run.** The sample, its repair, the rename pass and
+its two repairs are five runs, and the final text for one entry can live in any
+of them. `apply --run A --run B` now merges them: the newest accepted draft
+wins, and a newer *failure* never erases an older pass (the model's second
+attempt is not always its better one).
+
+**Grading by the recorded verdict was wrong in both directions.** The first dry
+run refused `ProtoPlasmaCannon_Model01` for a `T4` that today's gate no longer
+raises, and refused four `QuantumCascadeDrive` renames for "colliding" with
+siblings that are being renamed in the same write. `apply` now grades with
+today's rules, ignores `N9` — which it replaces — and checks uniqueness over the
+whole write with `duplicate_drafts`: exactly one row may take a name, the later
+collision is refused by name, and the rest still lands.
+
+With that, the day's work is 112 entries: 12 new lines, 277 replaced, 47
+unchanged, no collisions. Notes row 58.
+
 ## v2.21.0 — 2026-11-28
 
 The repair queue could not see the collisions the gate was making.

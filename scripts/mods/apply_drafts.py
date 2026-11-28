@@ -44,6 +44,7 @@ for _extra in (
 
 import bundle as bundle_module  # noqa: E402
 import job as job_module  # noqa: E402
+import style as style_module  # noqa: E402
 
 MODS = os.path.join(REPO_ROOT, "Mods")
 BACKUP = os.path.join(REPO_ROOT, "backup")
@@ -164,33 +165,106 @@ def snapshot(mods: str, backup: str = BACKUP) -> str:
     return target
 
 
-def select(run, only: list[str] | None, force: bool) -> tuple[list, list]:
-    """Split the finished entries into (eligible, refused).
+def merge_runs(runs: list) -> tuple[dict[str, dict], dict[str, dict]]:
+    """The newest passing draft per entry, across a chain of runs.
 
-    An entry with no recorded attempt is still queued, which is not a refusal:
-    a run is applied while it is still running more often than not, and
-    listing sixty-six pending names would bury the two that matter.
+    A bulk run, then its repair, then the repair of the repair: the final text
+    for one entry can live in any of them, and the newest accepted draft is the
+    one that should ship. Entries that only ever failed come back separately so
+    they can be refused by name with the rule that rejected them, rather than
+    disappearing into "nothing to apply".
     """
-    names = only or list(run.manifest["items"])
-    eligible, refused = [], []
-    for name in names:
-        item = run.result(name)
-        if item is None:
+    accepted: dict[str, dict] = {}
+    rejected: dict[str, dict] = {}
+    for run in runs:
+        for name in run.manifest["items"]:
+            item = run.result(name)
+            if not item:
+                continue
+            if item.get("verdict") == "pass":
+                accepted[name] = item
+                rejected.pop(name, None)
+            elif name not in accepted:
+                rejected[name] = item
+    return accepted, rejected
+
+
+def duplicate_drafts(entries: dict[str, dict],
+                     mods_loc: dict[str, str]) -> dict[str, str]:
+    """`{dataName: why}` for drafts that would put one name on two rows.
+
+    The live gate compares drafts inside one run, and `recheck` compares
+    against what is shipped; neither sees a chain where run A's final name
+    equals run B's. The door is the only place that sees the finished set, so
+    it checks the whole write before writing it (notes row 58).
+    """
+    clashes: dict[str, str] = {}
+    owner: dict[str, str] = {}
+    for name in sorted(entries):
+        shown = (entries[name].get("candidate") or {}).get("displayName")
+        folded = style_module.fold_name(shown or "")
+        if not folded:
             continue
-        if item.get("verdict") != "pass" and not force:
-            rules = ", ".join(p["rule"] for p in item.get("problems") or [])
-            refused.append((name, f"gate said no ({rules or 'error'})"))
+        if folded in owner and owner[folded] != name:
+            clashes[name] = f"{shown!r} is also used by {owner[folded]}"
         else:
-            eligible.append(item)
-    return eligible, refused
+            owner[folded] = name
+    shipped: dict[str, str] = {}
+    for key, value in mods_loc.items():
+        shipped.setdefault(style_module.fold_name(value),
+                           key.rsplit(".", 1)[-1])
+    for name in entries:
+        if name in clashes:
+            continue
+        shown = (entries[name].get("candidate") or {}).get("displayName")
+        folded = style_module.fold_name(shown or "")
+        other = shipped.get(folded)
+        if folded and other and other not in entries:
+            clashes[name] = f"{shown!r} is also used by {other}"
+    return clashes
+
+
+def grade(context, item: dict) -> list[dict]:
+    """Today's rules, minus the collision check this command owns.
+
+    `recheck` flags a name against what is *shipped*, and a rename pass changes
+    several of those shipped names at once -- so a draft taking a sibling's
+    current name is not a defect once that sibling changes too. Uniqueness of
+    the finished set is `duplicate_drafts`, which sees the whole write.
+    """
+    return [p for p in context.recheck(item) if p["rule"] != "N9"]
+
+
+def without_collisions(eligible: list[dict],
+                       args) -> tuple[list[dict], list[tuple[str, str]]]:
+    """Drop drafts whose name another row would already carry."""
+    if args.allow_duplicates:
+        return eligible, []
+    shipped = {}
+    for template in TEMPLATES.values():
+        shipped.update({
+            key: value for key, value in style_module.load_loc(
+                loc_path(template, args.mods)
+            ).items() if ".displayName." in key
+        })
+    clashes = duplicate_drafts({i["dataName"]: i for i in eligible}, shipped)
+    kept, dropped = [], []
+    for item in eligible:
+        why = clashes.get(item["dataName"])
+        if why:
+            dropped.append((item["dataName"], f"name collides: {why}"))
+        else:
+            kept.append(item)
+    return kept, dropped
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="write accepted describe drafts into Mods/ localization",
     )
-    parser.add_argument("--run",
-                        help="run id under reviews/ (default: newest)")
+    parser.add_argument("--run", action="append", default=None,
+                        help="run id under reviews/ (default: newest); repeat "
+                             "to merge a chain, newest last")
     parser.add_argument("--reviews", default=None, help="reviews directory")
     parser.add_argument("--mods", default=MODS, help="Mods directory")
     parser.add_argument("--backup", default=BACKUP,
@@ -201,25 +275,56 @@ def main(argv: list[str] | None = None) -> int:
                         help="actually write (default is a dry run)")
     parser.add_argument("--force", action="store_true",
                         help="also write drafts the gate rejected")
+    parser.add_argument("--allow-duplicates", action="store_true",
+                        help="write names that collide with another entry")
     parser.add_argument("--quiet", action="store_true",
                         help="counts only, no per-line detail")
     args = parser.parse_args(argv)
 
     reviews = args.reviews or os.path.join(REPO_ROOT, "reviews")
-    run = (
-        job_module.Run.open(os.path.join(reviews, args.run))
-        if args.run else job_module.Run.latest(reviews)
+    runs = (
+        [job_module.Run.open(os.path.join(reviews, path)) for path in args.run]
+        if args.run else [job_module.Run.latest(reviews)]
     )
-    if run is None:
+    if not runs or runs[0] is None:
         parser.error(f"no runs under {reviews}")
 
     context = bundle_module.Context()
-    eligible, refused = select(run, args.only, args.force)
+    merged, failed = merge_runs(runs)
+    eligible, refused = [], []
+    for name in args.only or sorted(set(merged) | set(failed)):
+        if name in merged:
+            item = merged[name]
+            # Grade with today's rules, not the verdict the run recorded: a
+            # draft can pass `style-v12` and fail `style-v14`, and the reverse
+            # happens too -- a `T4` false positive from this morning's gate is
+            # a pass today (notes rows 54, 58).
+            problems = grade(context, item)
+            if problems and not args.force:
+                rules = ", ".join(p["rule"] for p in problems)
+                refused.append((name, f"fails today's gate ({rules})"))
+            else:
+                eligible.append(item)
+            continue
+        item = failed.get(name)
+        if item is None:
+            refused.append((name, "no recorded draft"))
+            continue
+        problems = grade(context, item)
+        if problems and not args.force:
+            rules = ", ".join(p["rule"] for p in problems)
+            refused.append((name, f"fails today's gate ({rules})"))
+        else:
+            eligible.append(item)
     for name, why in refused:
         print(f"refused {name}: {why}")
     if not eligible:
         print("nothing to apply")
         return 1 if refused else 0
+
+    eligible, duplicates = without_collisions(eligible, args)
+    for name, why in duplicates:
+        refused.append((name, why))
 
     by_template: dict[str, list[dict]] = {}
     for item in eligible:

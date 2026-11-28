@@ -1133,6 +1133,11 @@ def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass"):
         "status": "done" if verdict == "pass" else "failed",
         "verdict": verdict,
         "flags": [],
+        "bundle": {
+            "kind": "project", "description_needed": False,
+            "prereqs": [], "unlocks": [], "effects": [],
+            "in_game_name": "Mission Control Usage Masked - Intermediate",
+        },
         "candidate": candidate,
         "problems": [] if verdict == "pass" else [
             {"rule": "T2", "message": "states a percentage"}
@@ -1456,3 +1461,90 @@ def test_n9_refuses_a_name_another_entry_already_uses(describe, context):
 
 def style_fold(name: str) -> str:
     return _load("style_under_test8", STYLE).fold_name(name)
+
+
+def test_apply_merges_a_chain_of_runs(apply_module, job, mods_copy, tmp_path):
+    """The final text for one entry can live in any run of the chain.
+
+    A bulk run, then its repair, then the repair of the repair: reading only
+    the newest run would ship nothing for entries that passed on the first
+    attempt, and reading only the oldest would ship text the gate has since
+    rejected.
+    """
+    reviews = tmp_path / "reviews"
+    first = _fake_run(job, reviews, {
+        "displayName": "Masked Mission Control - Intermediate",
+        "summary": "We hide command traffic inside ordinary orbital business.",
+        "description": None,
+    })
+    second = _fake_run(job, reviews, {
+        "displayName": "Mission Control Masking - Intermediate",
+        "summary": "We spread command traffic to read as ordinary traffic.",
+        "description": None,
+    })
+    merged, failed = apply_module.merge_runs([first, second])
+    entry = merged["Project_HidingInPlainSight_Intermediate"]
+    assert entry["candidate"]["displayName"].startswith("Mission Control"), \
+        "the newest accepted draft wins"
+    assert not failed
+
+    older_pass = _fake_run(job, reviews, {
+        "displayName": "Third Try", "summary": "A third summary of the work.",
+        "description": None,
+    })
+    broken = _fake_run(job, reviews, {
+        "displayName": "Masking", "summary": "We mask.", "description": None,
+    }, verdict="fail")
+    merged, failed = apply_module.merge_runs([older_pass, broken])
+    assert merged["Project_HidingInPlainSight_Intermediate"]["verdict"] == \
+        "pass", "a newer failure must not erase an accepted draft"
+    assert not failed
+
+
+def test_apply_refuses_a_duplicate_name(apply_module, job, mods_copy,
+                                        tmp_path):
+    """Two rows with one name is what the players complained about.
+
+    The gate compares drafts inside a run and `recheck` compares against the
+    shipped text, so a chain where run A's final name equals run B's slips
+    through both. The door checks the finished set (notes row 58).
+    """
+    reviews = tmp_path / "reviews"
+    run = job.Run.create(
+        ["Project_HidingInPlainSight_Intermediate", "Project_Accordance"],
+        model="test", style_version="test", prompt_sha="0",
+        parent=str(reviews),
+    )
+    shared = "Masked Mission Control"
+    for name in run.manifest["items"]:
+        run.record(name, {
+            "dataName": name, "status": "done", "verdict": "pass",
+            "flags": [], "problems": [],
+            "bundle": {"kind": "project", "description_needed": False,
+                       "prereqs": [], "unlocks": [], "effects": [],
+                       "in_game_name": shared},
+            "candidate": {
+                "displayName": shared,
+                "summary": "We hide command traffic in plain sight.",
+                "description": None,
+            },
+        })
+    before = snapshot(mods_copy)
+    code = apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(tmp_path / "backup"), "--write", "--quiet",
+    ])
+    assert code == 0, "the first of a colliding pair is written"
+    style = _load("style_under_test9", STYLE)
+    loc = style.load_loc(
+        str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
+    )
+    claimed = [
+        key for key, value in loc.items()
+        if value == shared and key.split(".")[-1] in run.manifest["items"]
+    ]
+    assert len(claimed) == 1, (
+        "exactly one row may take the shared name; the other was refused, "
+        f"not silently duplicated ({claimed})"
+    )
+    assert snapshot(mods_copy) != before, "the accepted draft is written"
