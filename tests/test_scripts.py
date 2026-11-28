@@ -968,3 +968,38 @@ def test_describe_survives_an_endpoint_error(describe, job, tmp_path):
     assert errored["verdict"] == "error"
     assert "read timed out" in errored["error"]
     assert counts["pending"] == 1, "a failed call stays retryable"
+
+
+def test_style_rejects_stat_sheets_but_allows_designations():
+    """A calibre is a name; a salvo size is a statistic.
+
+    Inkling wrote "fires a salvo of 8 shots with a 4 s cooldown, drawing from a
+    magazine of 8000 ... The weapon itself comes in at 2 tons". Every one of
+    those numbers was in the bundle, so the old rule (numbers must appear in
+    the facts) allowed the whole spec sheet through (v2.8.0).
+    """
+    style = _load("style_under_test", STYLE)
+    facts = "25mm Light Rapid Autocannon TIGunTemplate"
+    clean_text = (
+        "We fit a 25mm autocannon to our hulls, trading magazine depth for "
+        "reach on the hulls that can carry it.<br/><br/>The weapon suits "
+        "commanders who expect to close with the enemy rather than trade fire "
+        "across a system, and it keeps our screening ships useful long after "
+        "the first exchange."
+    )
+    clean = style.check(
+        "25mm Light Rapid Autocannon",
+        "A 25mm autocannon for hull mounts.",
+        clean_text,
+        facts=facts,
+    )
+    assert clean == [], clean
+
+    statsheet = style.check(
+        "25mm Light Rapid Autocannon",
+        "A 25mm autocannon for hull mounts.",
+        clean_text + "<br/><br/>It fires a salvo of 8 shots with a 4 s "
+        "cooldown from a magazine of 8000, and the weapon weighs 2 tons.",
+        facts=facts + " 8 4 8000 2",
+    )
+    assert any(p["rule"] == "T4" for p in statsheet), statsheet

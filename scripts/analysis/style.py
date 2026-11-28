@@ -75,6 +75,14 @@ TASK_VERBS = (
     "Create", "Creates", "Enable", "Enables", "Expand", "Expands",
 )
 
+# A number that is part of a designation ("25mm", "155mm", "4GW") is a name,
+# not a statistic. Everything else numeric in prose is a spec sheet: "a salvo
+# of 8 shots", "4 s cooldown", "magazine of 8000", "tier 1", "2 tons"
+# (notes row 48).
+DESIGNATION = re.compile(
+    r"\d+(?:mm|cm|km|m|MW|GW|kW|MJ|GJ|kg|kps|tons)\b", re.IGNORECASE
+)
+
 # Acronyms the mod legitimately uses; everything else shouted is a defect.
 ALLOWED_ACRONYMS = {
     "ETC", "MC", "EMP", "EW", "AI", "NATO", "UN", "USA", "US", "UK", "EU",
@@ -210,6 +218,13 @@ def _check_text(fields: tuple, facts: str, fail) -> None:
             )
         if "  " in value:
             fail("T3", f"{field} contains a double space")
+        bare = DESIGNATION.sub("", value)
+        if field != "displayName" and re.search(r"\d", bare):
+            fail(
+                "T4",
+                f"{field} states a statistic; the effect and stat lines print "
+                "numbers, prose does not",
+            )
 
 
 def opening_kind(summary: str | None) -> str:

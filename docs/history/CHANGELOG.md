@@ -6,6 +6,33 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.8.0 — 2026-11-28
+
+A statistic is not a name: rule `T4`.
+
+The first Inkling samples are accurate and unreadable, and the gate approved
+them: "It fires a salvo of 8 shots with a 4 s cooldown, drawing from a magazine
+of 8000 at a muzzle velocity of 3.4 kps, with ammo mass of 6.5 kg. The weapon
+itself comes in at 2 tons and needs a crew of one."
+
+Every one of those numbers is real. Every one is already on the weapon's own
+stat line, which is where a player reads it. `T2` allowed them because it only
+asked whether a number appeared in the bundle — a rule written for percentages,
+which the model was inventing, and now doing duty against spec dumps it is not
+suited to.
+
+`T4` narrows it: in `summary` and `description`, a number may appear only as
+part of a designation (`25mm`, `155mm`, `4GW`). Anything else numeric is a
+statistic and fails. Re-gating the finished Inkling entries flips the 25mm
+autocannon from pass to `T4`, and the point-defence entry now carries `T4` on
+top of `N4`/`N6`.
+
+Worth recording: under the same prompt, Qwen did not write spec sheets. That is
+a real capability difference between the two models, and exactly the kind of
+thing the three-way comparison exists to find.
+
+Notes row 48.
+
 ## v2.7.0 — 2026-11-28
 
 Three regressions the second batch introduced, fixed at the prompt rather than

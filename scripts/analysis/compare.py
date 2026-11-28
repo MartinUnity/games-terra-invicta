@@ -83,11 +83,18 @@ def summarise(run: job_module.Run) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Compare two describe runs.")
+    parser = argparse.ArgumentParser(
+        description="Compare describe runs: two, or as many as you pass."
+    )
     parser.add_argument("--a", metavar="DIR", help="first run (older)")
     parser.add_argument("--b", metavar="DIR", help="second run (newer)")
+    parser.add_argument("--run", action="append", default=[], metavar="DIR",
+                        help="add a run to a multi-run table (repeatable)")
     parser.add_argument("--md", action="store_true", help="markdown output")
     args = parser.parse_args(argv)
+
+    if args.run:
+        return multi_run(args.run, markdown=args.md)
 
     run_b = load_run(args.b)
     run_a = load_run(args.a)
@@ -148,6 +155,59 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"    desc chars A={left_desc} B={right_desc} | "
               f"verdict A={left.get('verdict')} B={right.get('verdict')}")
+    return 0
+
+
+def multi_run(paths: list[str], markdown: bool = False) -> int:
+    """One table for N runs -- the shape a model comparison actually needs."""
+    runs = [job_module.Run.open(path) for path in paths]
+    summaries = [summarise(run) for run in runs]
+    labels = [
+        f"{s['model']} ({s['style']})" for s in summaries
+    ]
+
+    def row(label: str, values: list) -> str:
+        cells = " | ".join(str(v) for v in values)
+        return f"| {label} | {cells} |"
+
+    if markdown:
+        print("| measure | " + " | ".join(labels) + " |")
+        print("|---" * (len(labels) + 1) + "|")
+        for key, label in (
+            ("entries", "entries"),
+            ("passed", "passed"),
+            ("renamed", "names changed"),
+            ("length_median", "description median"),
+            ("latency_median", "latency median (s)"),
+        ):
+            print(row(label, [s[key] for s in summaries]))
+        print(row("openings", [s["openings"] for s in summaries]))
+        return 0
+
+    for summary, label in zip(summaries, labels):
+        print(f"\n{label}  [{summary['run']}]")
+        print(f"  entries {summary['entries']}  passed {summary['passed']}  "
+              f"names changed {summary['renamed']}")
+        print(f"  description median {summary['length_median']} "
+              f"({summary['length_min']}-{summary['length_max']})  "
+              f"latency median {summary['latency_median']}s")
+        print(f"  openings {summary['openings']}")
+
+    names = sorted(set().union(*[
+        set(run.manifest["items"]) for run in runs
+    ]))
+    print("\nper entry:")
+    for name in names:
+        cells = []
+        for run in runs:
+            result = run.result(name) or {}
+            candidate = result.get("candidate") or {}
+            cells.append(
+                f"{(result.get('verdict') or '-'):4s} "
+                f"{len(candidate.get('description') or ''):>4d}c "
+                f"{(candidate.get('displayName') or '-')[:34]}"
+            )
+        print(f"  {name[:40]:40s} " + " | ".join(cells))
     return 0
 
 
