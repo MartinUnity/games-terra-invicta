@@ -145,7 +145,7 @@ git remote operation, so it is a rule rather than a footnote (notes row 36):
 `main` is release-only. Every change surfaces through a pull request, even a
 one-line one, so the history answers "why" without archaeology.
 
-- **Branch per task**, named `<type>/<topic>`: `refactor-repo-surface`,
+- **Branch per task**, named `<type>-<topic>`: `refactor-repo-surface`,
   `fix-techs-01`, `feat-missiles`. Cut it from an up-to-date `main`; never
   commit to `main` directly.
 - **One PR, one purpose.** The body names the backlog item, says what was
@@ -189,6 +189,7 @@ one-line one, so the history answers "why" without archaeology.
 | `docs/notes.md` | before trusting recall about game-engine behavior or data shapes |
 | `docs/MODULES.md` | before touching a script — what it owns, what it may write |
 | `docs/SCRIPTS.md` | choosing which script to run for a job |
+| `docs/CONTENT_PLAN.md` | before any content work — the v2.x programme and its decisions |
 | `docs/history/CHANGELOG.md` | when asking "why does this rule exist" |
 
 ## Session protocol

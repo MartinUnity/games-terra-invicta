@@ -6,6 +6,47 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.0.1 — 2026-11-28
+
+The content programme, written down before any of it is built.
+
+`docs/CONTENT_PLAN.md` now states what Phase A (names, summaries, descriptions)
+and Phase B (peer-level balance audit) consist of, in what order, and how each
+step is verified. Three decisions were taken by the user and are recorded there
+with their reasons: regenerate **all** 1128 display names rather than fixing
+families piecemeal; rename **all** `dataName`s in a single migration, accepting
+one deliberate save break; and write descriptions at **vanilla depth** — 2-3
+paragraphs joined by `<br/><br/>`, no numbers.
+
+The plan is evidence-first, because the numbers changed its shape:
+
+- `summary` is identical to `description` on **1122 of 1139** projects, so the
+  same sentence renders twice on screen. Mean description length is 108
+  characters against base-game prose of several hundred. The naming problem is
+  the visible symptom; the prose is the bigger gap.
+- **"Tier" is not a field.** Over `Mods/` alone, 968 of 1164 nodes look like
+  tier 1 because their prereqs are base-game nodes; over the merged graph (2052
+  nodes, base depth 14, mod content spread 0-16) the real progression appears.
+  Any balance judgement must use the merged graph, which is why the graph layer
+  is step A1 and shared with Phase B.
+- **192 unlock links live outside `prereqs`**, in `requiredProjectName` across 13
+  templates (102 drives, 21 plasma, 17 guns, …). Context gathering that reads
+  only `prereqs` writes descriptions for a project without knowing it unlocks
+  the 155mm gun.
+
+The local model was rated on the real job rather than assumed: five live calls
+produced valid JSON and factually faithful text — correct prereq names, and
+percentages correctly derived from effect values — but it restates numbers in
+prose, leaks internal vocabulary ("alien hate", "0.85 multiplier") and writes
+one fifth of vanilla length. So it drafts, deterministic gates decide, and a
+human approves. Measured throughput is ~90 s per project (~3 h at 8 workers),
+which makes review, not generation, the bottleneck; the plan is built around
+that.
+
+New backlog items #29-#33. Nothing in `Mods/` changed in this release; the
+`dataName` migration (#31) is the only step that will break existing saves, and
+it ships as its own version with release notes.
+
 ## v2.0.0 — 2026-11-28
 
 The structural-integrity gate. Nothing in this release changes how the mod

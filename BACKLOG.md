@@ -16,7 +16,7 @@ a phase before the previous one is verified.
 | 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | **done** (v1.2.0, items #11, #15) |
 | 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | **done** (v1.4.0, items #2, #12, #23) |
 | 5 | LLM layer: OpenAI-compatible client against the live endpoint, config reconciled | **done** (v1.5.0, items #5, #6) |
-| 6 | Mod content work | not started |
+| 6 | Mod content work — see `docs/CONTENT_PLAN.md` | in progress |
 
 Decisions taken when the plan was agreed: version baseline `v1.0.0` at old
 `main` HEAD; local LLMs are re-aligned now rather than parked; `one_off/`
@@ -65,6 +65,11 @@ when the user ruled that v2.0.0 stays content-free.
 | 24 | Replace pasted error logs with a live Player.log reader | done | v1.7.0. `scripts/analysis/game_log.py` reads the live log through the `GameLog.log` symlink (falling back to the Proton `Player.log` path, and `--path` for anything else) and never writes. It reports what the game actually loaded from the mod, which templates it merged, its error lines with context, and the engine's own `bad mod templates` verdict. Notes row 34 records what the log turned out to contain — including per-file confirmation of merge semantics and a stale-log warning when the log predates a change to `Mods/`. |
 | 27 | Delete the 30 stale remote branches on `origin` | done | Done by the user on GitHub; verified from here with `git ls-remote --heads`: `origin` now carries exactly one branch, `main`. The blocker recorded on this row was environmental, not political — no ssh key or agent in the sandbox — and it is resolved by using HTTPS, which the repo remote now points at (`git remote set-url origin https://...`). `git push --dry-run` confirms authenticated write access. Notes row 36; rule in `AGENTS.md`. |
 
+| 29 | **Build the graph layer** (merged mod+base, depth, unlocks incl. `requiredProjectName`, cost-to-reach, peers) | open | Phase A1 of `docs/CONTENT_PLAN.md`, and the prerequisite for everything else. Measured need: mod-only graph collapses 968 of 1164 nodes to depth 1, so "tier" is invisible without the base game merged in; and 192 unlock links live in 13 non-project templates behind `requiredProjectName`, not in `prereqs`. Guard: golden rule 1 (four-part namespace). |
+| 30 | **Regenerate all display names, summaries and descriptions** (1128 projects + 25 techs) via the local model, gated and reviewed | open | Phase A2-A6. User's call: regenerate everything, not surgical fixes; descriptions at vanilla depth (2-3 paragraphs, `<br/><br/>`, no numbers). Measured: `summary` == `description` on 1122 of 1139, mean length 108 chars vs vanilla's several hundred; 129 JSON-vs-in-game name mismatches. Model verdict (5 live calls): valid JSON and factually faithful, but leaks percentages and internal vocabulary, so it drafts and the gates decide. Throughput ~90 s/project, ~3 h with 8 workers. |
+| 31 | **One-shot `dataName` migration** for all 1128 + 25 entries | open | Phase A5, after the names are final. Renaming `prereqs`, `requiredProjectName` in 13 templates and every `.en` key; the 11 base overrides must either gain an explicit `displayName` or be recorded as inherited. **Breaks every existing save** — user accepted this as a one-time v2 cost; it ships as its own version with release notes. Rename map committed as the audit trail. |
+| 32 | **Peer-level balance audit** (`tiv audit`) | open | Phase B. Tier is emergent, so use merged-graph depth + cost-to-reach; compare only inside an effect's context family (24 exist), multiplicative as % delta, additive as points; flag `<p10`/`>p90` against peers at depth ±1 and cost band ±50%. Folds the four existing analysers into one report with `--json` and a checked-in baseline ratchet. |
+| 33 | Decide whether the mod's own `.en` should carry explicit `displayName` for the 11 inherited overrides | open | Raised by #31: those 11 inherit their name from the base game, so a rename can silently desync them. Cheap to settle during the migration. |
 | 28 | Reconcile `friendlyName` with the in-game `displayName` | open | 81 of 1139 mod projects name themselves differently in JSON and in game (notes row 38), which is why searching the research list for the name in the data fails. Nothing is broken for players — the game only shows `displayName` — so this is a maintainability and navigation problem, with two decisions: (a) whether `friendlyName` should mirror `displayName` and be generated from it, or be dropped; (b) whether the substantive mismatches (`Project_25mmAutocannon` says "Light Rapid Autocannon" in JSON and "Light Rapid ETC Autocannon" in game) are stale names or wrong display names. Blocked on the v2.0.0 gate only in the sense that it touches data; `tiv find` covers the immediate need. |
 
 Item lifecycle:
@@ -511,3 +516,19 @@ What this settles, and what it does not:
   template folder itself was folded away during the phase-1 declutter, so the
   rules had to stop living in a git clone and start living in the constitution.
 - From here: `main` is release-only, every change arrives by PR.
+
+2026-11-28 — content programme planned (Phase A naming, Phase B balance):
+- `docs/CONTENT_PLAN.md` written and agreed: decisions taken were **regenerate
+  all 1128 display names**, **rename all dataNames in one migration** (saves
+  break once, knowingly) and **descriptions at vanilla depth**.
+- Measured before planning, not after: 1484 mod-added entries across 16
+  templates; 1122 of 1139 projects have `summary` identical to `description`;
+  mean description 108 chars; 129 JSON-vs-in-game name mismatches; 132 projects
+  with zero effects; "tier" is not a field, and the merged graph (2052 nodes,
+  base depth 14, mod spread 0-16) is the only place it is visible; 192 unlocks
+  hide behind `requiredProjectName` in 13 other templates.
+- Model rated on the real job, not on vibes: 5 live calls produced valid JSON
+  and factually correct numbers, but leaked percentages/internal vocabulary.
+  Verdict: drafts with gates, never unsupervised. ~90 s per project.
+- New backlog items #29-#33 (graph layer, regeneration, migration, balance
+  audit, inherited-override names). Next: A1, the graph layer.
