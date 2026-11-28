@@ -41,11 +41,65 @@ REPO_ROOT = graph_module.REPO_ROOT
 MODS = graph_module.MODS
 BASE = graph_module.BASE
 
-PROJECT_LOC = os.path.join("Localization", "en", "TIProjectTemplate.en")
-TECH_LOC = os.path.join("Localization", "en", "TITechTemplate.en")
-EFFECT_LOC = os.path.join("Localization", "en", "TIEffectTemplate.en")
-
 SPECIFIER = re.compile(r"\{(\d+)\}")
+
+# The fields a writer needs from each hardware template: what it costs to run,
+# what it is for, and how strong it is. Everything else in those files is
+# plumbing (icons, models, sounds) and only costs prompt room.
+SIGNATURE_FIELDS = {
+    "TIHabModuleTemplate": (
+        "tier", "power", "crew", "specialRules", "specialRulesValue",
+        "miningModifier", "baseMass_tons", "buildTime_Days",
+    ),
+    "TIGunTemplate": (
+        "mount", "crew", "attackMode", "cooldown_s", "salvo_shots",
+        "magazine", "ammoMass_kg", "muzzleVelocity_kps",
+        "baseWeaponMass_tons",
+    ),
+    "TILaserWeaponTemplate": (
+        "mount", "crew", "shotPower_MJ", "wavelength_nm", "cooldown_s",
+        "baseWeaponMass_tons", "attackMode",
+    ),
+    "TIParticleWeaponTemplate": (
+        "mount", "crew", "shotPower_MJ", "cooldown_s", "heatFraction",
+        "baseWeaponMass_tons", "attackMode",
+    ),
+    "TIPlasmaWeaponTemplate": (
+        "mount", "crew", "chargingEnergy_GJ", "cooldown_s", "magazine",
+        "baseWeaponMass_tons", "attackMode",
+    ),
+    "TIMagneticGunTemplate": (
+        "mount", "crew", "cooldown_s", "muzzleVelocity_kps", "magazine",
+        "baseWeaponMass_tons", "attackMode",
+    ),
+    "TIMissileTemplate": (
+        "mount", "crew", "deltaV_kps", "acceleration_g", "warheadClass",
+        "salvo_shots", "baseWeaponMass_tons", "attackMode",
+    ),
+    "TIDriveTemplate": (
+        "driveClassification", "thrust_N", "EV_kps", "efficiency",
+        "flatMass_tons", "requiredPowerPlant",
+    ),
+    "TIPowerPlantTemplate": (
+        "powerPlantClass", "maxOutput_GW", "efficiency", "crew",
+    ),
+    "TIShipArmorTemplate": (
+        "density_kgm3", "xRayHalfValue_cm", "baryonicHalfValue_cm",
+        "specialties",
+    ),
+    "TIShipHullTemplate": (
+        "consTier", "length_m", "mass_tons", "crew", "noseHardpoints",
+        "hullHardpoints", "internalModules", "maxOfficers",
+        "structuralIntegrity",
+    ),
+    "TIRadiatorTemplate": (
+        "radiatorType", "operatingTemp_K", "emissivity", "vulnerability",
+    ),
+    "TIHeatSinkTemplate": ("heatCapacity_GJ", "mass_tons", "crew"),
+}
+
+# Templates that are not entries to rename; they are context for one.
+CONTEXT_TEMPLATES = tuple(SIGNATURE_FIELDS)
 
 # A progression larger than this is not a progression (see `family`).
 FAMILY_LIMIT = 25
@@ -82,6 +136,7 @@ class Context:
             )
         }
         self.loc = self._loc_map()
+        self._hardware: dict[tuple[str, str], dict] = {}
 
     # -- loading -------------------------------------------------------
     @staticmethod
@@ -101,15 +156,74 @@ class Context:
         return entries
 
     def _loc_map(self) -> dict[str, str]:
+        """Every `.en` in both localization trees, base first.
+
+        Not just projects/techs/effects: the hardware templates carry the
+        descriptions that explain what an unlocked module or weapon is for.
+        Missing them is what let "feedstock handling" stand in for a module
+        that reduces build cost (notes row 42).
+        """
         out: dict[str, str] = {}
         for directory in (os.path.join(REPO_ROOT, "Game-ModsDir-Localization"),
                           os.path.join(MODS, "Localization", "en")):
-            for filename in (PROJECT_LOC, TECH_LOC, EFFECT_LOC):
-                path = os.path.join(directory, os.path.basename(filename))
-                out.update(style_module.load_loc(path))
+            if not os.path.isdir(directory):
+                continue
+            for filename in sorted(os.listdir(directory)):
+                if not filename.endswith(".en"):
+                    continue
+                out.update(
+                    style_module.load_loc(os.path.join(directory, filename))
+                )
         return out
 
     # -- names ---------------------------------------------------------
+    def hardware(self) -> dict[tuple[str, str], dict]:
+        """`{(template, dataName): entry}` for unlocked hardware."""
+        if not self._hardware:
+            for template in CONTEXT_TEMPLATES:
+                filename = f"{template}.json"
+                for directory in (BASE, MODS):
+                    for entry in self._entries(
+                        os.path.join(directory, filename)
+                    ):
+                        name = entry.get("dataName")
+                        if name:
+                            key = (template, name)
+                            self._hardware.setdefault(key, {}).update(entry)
+        return self._hardware
+
+    def hardware_detail(self, template: str, name: str) -> dict:
+        """What the unlocked hardware is, in the game's own words and numbers.
+
+        This is the half the first bundle was missing: a project that unlocks
+        the Automated Refinery module had nothing to say about it, so the
+        model invented "feedstock handling" for a module that actually reduces
+        the build cost of the hab's other modules (notes row 42).
+        """
+        entry = self.hardware().get((template, name), {})
+        display = (
+            self.loc.get(f"{template}.displayName.{name}")
+            or entry.get("friendlyName")
+            or entry.get("displayName")
+            or name
+        )
+        description = self.loc.get(f"{template}.description.{name}")
+        summary = self.loc.get(f"{template}.summary.{name}")
+        stats = {}
+        for field in SIGNATURE_FIELDS.get(template, ()):
+            if field in entry:
+                value = entry[field]
+                if isinstance(value, (str, int, float, list)) and value != "":
+                    stats[field] = value
+        detail = {"template": template, "dataName": name, "name": display}
+        if summary:
+            detail["summary"] = summary
+        if description:
+            detail["description"] = description
+        if stats:
+            detail["stats"] = stats
+        return detail
+
     def mod_names(self) -> list[str]:
         """Every entry the mod itself defines, projects then techs."""
         return sorted(self.mod_projects) + sorted(self.mod_techs)
@@ -160,7 +274,12 @@ class Context:
                 return "<target nation>"
             if code == 7:
                 return "<months>"
-            return match.group(0)
+            if code == 13:
+                return "<region>"
+            # Anything else is a specifier we have not verified. Never leak a
+            # raw placeholder into a prompt: the model would treat "{13}" as
+            # content and the reviewer would have to notice it (notes row 42).
+            return "<value>"
 
         return SPECIFIER.sub(one, template or "")
 
@@ -173,12 +292,22 @@ class Context:
         text = re.sub(r"^[-–]\s*", "", text).strip()
         operation = entry.get("operation", "?")
         value = entry.get("value")
-        contexts = ", ".join(entry.get("contexts") or [])
         head = f"{operation}"
         if isinstance(value, (int, float)):
             head += f" {value:g}"
-        tail = f" (contexts: {contexts})" if contexts else ""
-        return f"[{head}] {text or 'no description'}{tail}"
+        return f"[{head}] {text or 'no description'}"
+
+    @staticmethod
+    def humanise(token: str) -> str:
+        """`MiningNoblesBonus` -> `mining nobles bonus`.
+
+        Contexts are how the engine routes an effect. They are useful context
+        and terrible prose: one draft listed seven of them in a row, because
+        they looked like ordinary words ("volatile extraction, military
+        production, metals optimization" -- notes row 42).
+        """
+        spaced = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", token or "")
+        return spaced.replace("_", " ").lower().strip()
 
     # -- structure -----------------------------------------------------
     def family(self, name: str) -> list[str]:
@@ -218,6 +347,7 @@ class Context:
             {
                 "name": self.in_game_name(p) or p,
                 "kind": self.kind(p) or "unknown",
+                "summary": self._summary_of(p),
             }
             for p in entry.get("prereqs") or []
         ]
@@ -225,13 +355,27 @@ class Context:
         for successor in graph.unlocks(name):
             if "." in successor:  # TI<X>Template.<dataName>
                 template, entry_name = successor.split(".", 1)
-                unlocks.append({"kind": template, "name": entry_name})
+                unlocks.append(self.hardware_detail(template, entry_name))
             else:
-                unlocks.append({
+                entry_out = {
                     "kind": self.kind(successor) or "unknown",
                     "name": self.in_game_name(successor) or successor,
-                })
+                }
+                # A summary per successor is context, but a project that
+                # unlocks thirty region programmes turns that context into a
+                # list the model will happily recite ("diamond exploitation,
+                # ecosystem adaptation, ..." -- notes row 42). Only a short
+                # successor list gets prose; a long one gets names.
+                if len(graph.unlocks(name)) <= 3:
+                    entry_out["summary"] = self._summary_of(successor)
+                unlocks.append(entry_out)
         effects = [self.describe_effect(e) for e in entry.get("effects") or []]
+        affects = sorted({
+            self.humanise(context)
+            for effect in entry.get("effects") or []
+            for context in (self.effects.get(effect) or {}).get(
+                "contexts") or []
+        })
         return {
             "dataName": name,
             "known": True,
@@ -244,9 +388,11 @@ class Context:
             "prereqs": prereqs,
             "unlocks": unlocks,
             "effects": effects,
+            "affects": affects,
             "family": [
                 {"name": self.in_game_name(sibling) or sibling,
-                 "depth": graph.depth(sibling)}
+                 "depth": graph.depth(sibling),
+                 "summary": self._summary_of(sibling)}
                 for sibling in self.family(name)
             ],
             "description_needed": style_module.description_needed(
@@ -254,6 +400,16 @@ class Context:
             ),
             "current": self._current(name),
         }
+
+    def _summary_of(self, name: str) -> str | None:
+        """What a related entry is, one line, for context not copy."""
+        template = "TITechTemplate" if self.kind(name) == "tech" \
+            else "TIProjectTemplate"
+        text = self.loc.get(f"{template}.summary.{name}")
+        if not text:
+            return None
+        text = text.strip()
+        return text if len(text) <= 220 else text[:217] + "..."
 
     def _current(self, name: str) -> dict:
         """What ships today. Techs use their own template's keys."""
@@ -275,7 +431,12 @@ class Context:
             str(bundle.get("cost_to_reach") or ""),
         ]
         parts += [f"{p['name']} {p['kind']}" for p in bundle["prereqs"]]
-        parts += [f"{u['kind']} {u['name']}" for u in bundle["unlocks"]]
+        for unlock in bundle["unlocks"]:
+            parts.append(f"{unlock.get('kind')} {unlock.get('name')}")
+            parts.append(unlock.get("summary") or "")
+            parts.append(unlock.get("description") or "")
+            for value in (unlock.get("stats") or {}).values():
+                parts.append(f"{value}")
         parts += list(bundle["effects"])
         parts.append(bundle.get("in_game_name") or "")
         return " ".join(parts)

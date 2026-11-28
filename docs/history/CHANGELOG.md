@@ -6,6 +6,55 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.3.0 — 2026-11-28
+
+The bundle now carries what the thing *is*, not just its name.
+
+A 16-entry review sample made the flaw obvious: `Project_AutomatedRefinery`
+produced prose about "feedstock handling, separation and output routing" for a
+module whose actual purpose was already written in another file —
+`TIHabModuleTemplate.description.AutomatedRefinery` says it "enhance[s] mining
+and refining operations at outposts, improving resource extraction and
+processing efficiency by 30%", with `specialRules: ["Efficiency"]` at 0.3,
+5 power draw, no crew. The bundle had told the model one thing: that it unlocks
+`AutomatedRefinery (TIHabModuleTemplate)`, and nothing about it.
+
+So the context package grew, deliberately and measurably:
+
+- **Every `.en` in both localization trees** is loaded, not just projects,
+  techs and effects. The hardware descriptions were the missing half.
+- **Unlocked hardware carries its own payload**: in-game name, its description
+  and summary, and a curated `stats` set per template — hab modules (tier,
+  power, crew, specialRules, mining modifier, build time), guns, laser /
+  particle / plasma / magnetic / missile weapons, drives, power plants, armour,
+  hulls, radiators, heat sinks.
+- **Prereqs and short unlock lists carry a one-line summary**, so the work is
+  situated in what led to it.
+- **Effect contexts became a separate `affects` field**, humanised
+  (`MiningNoblesBonus` → "mining nobles bonus") instead of trailing inside the
+  effect sentence.
+- **Two base-game entries are quoted as few-shot exemplars** of the voice, read
+  from the game's own files at run time.
+
+Re-running the same project produced "Automated Mining & Refining Module" and
+prose about mining at outposts. A second run produced, for Bastion Protocols,
+"This is not a machine but a discipline" — much closer to how the base game
+writes.
+
+Two failure modes surfaced during the same work and are closed in the same
+release, both from watching what the model did with new context rather than
+from theory: it **recited** a long successor list as prose ("diamond
+exploitation, ecosystem adaptation, volatile extraction, …"), so successors get
+summaries only when there are three or fewer; and an unmapped specifier `{13}`
+reached the prompt verbatim, so unknown specifiers now render as `<value>`
+instead of leaking.
+
+Cost: 762 → ~1,240 prompt tokens per entry and 165–291 s per entry. That is the
+right trade for the user's stated preference — "I'd rather it takes longer and
+we do it properly" — especially since the run state is resumable.
+
+Notes row 42.
+
 ## v2.2.1 — 2026-11-28
 
 `tiv describe --all` would have rewritten the base game.

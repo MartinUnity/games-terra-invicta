@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v1"
+STYLE_VERSION = "style-v5"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -70,11 +70,44 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   "alien hate", "dataName", "techCategory". Write about the world, not the
   data model.
 - Do not invent mechanics that are not in the bundle.
+- When "unlocks" contains hardware (a hab module, a weapon, a drive, a hull)
+  with a description or stats, THAT is what the project delivers. Describe the
+  hardware and what it lets us do, using its own words where they help. Its
+  stats are the only numbers you may repeat, and only exactly as given.
+- Never guess at engineering detail the bundle does not contain: no feedstock,
+  no catalysts, no specific machinery that is not in the hardware description.
+- Never enumerate what the project unlocks, or the "affects" list. The game
+  already shows unlocks in its own panel; repeating them is a table, not prose.
+- "affects" says which game systems an effect touches. Use it to understand the
+  work. NEVER list it in prose: no "improves mining, welfare, military
+  production and resource distribution" -- that is a table, not a sentence.
 
 Return ONLY this JSON, nothing else:
 {"displayName": "...", "summary": "...", "description": "..."}
 If the bundle marks description_needed false, return "" for description.
 """
+
+# Two base-game entries as few-shot exemplars of the target voice: one project
+# with real prose, one hab module (short, factual). Measured, not invented --
+# they are quoted from Game-ModsDir-Localization at run time, so if the game's
+# own text changes the exemplars change with it.
+EXEMPLARS = (
+    ("TIProjectTemplate", "Project_TheirSignatures"),
+    ("TIHabModuleTemplate", "AdministrationNode"),
+)
+
+
+def exemplar_block(context) -> str:
+    lines = ["\nEXAMPLES of the house voice (base game, do not copy content):"]
+    for template, name in EXEMPLARS:
+        text = context.loc.get(f"{template}.description.{name}")
+        summary = context.loc.get(f"{template}.summary.{name}")
+        if not text:
+            continue
+        lines.append(f"- {name.replace('Project_', '')}: {summary or ''}")
+        lines.append(f"  {text.strip()[:600]}")
+    return "\n".join(lines) + "\n"
+
 
 PROMPT_SHA = hashlib.sha256(
     (STYLE_PROMPT + STYLE_VERSION).encode("utf-8")
@@ -108,9 +141,10 @@ class Stop:
         return self
 
 
-def build_prompt(bundle: dict) -> str:
+def build_prompt(bundle: dict, context=None) -> str:
     facts = json.dumps(bundle, indent=1, ensure_ascii=False)
-    return f"{STYLE_PROMPT}\nBUNDLE:\n{facts}\n"
+    examples = exemplar_block(context) if context is not None else ""
+    return f"{STYLE_PROMPT}{examples}\nBUNDLE:\n{facts}\n"
 
 
 def parse_answer(raw: str) -> dict:
@@ -140,7 +174,7 @@ def process_one(
             "status": job_module.FAILED,
             "problems": [{"rule": "X1", "message": "not in merged tables"}],
         }
-    prompt = build_prompt(bundle)
+    prompt = build_prompt(bundle, context)
     if dry_run:  # no model call, no writes
         return {
             "dataName": name,

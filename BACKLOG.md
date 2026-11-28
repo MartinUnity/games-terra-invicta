@@ -561,3 +561,21 @@ What this settles, and what it does not:
   digits). Version `v2.2.0`.
 - Next: run the batches in chunks and review them; `--apply` plus the rename
   migration (#31) after that.
+
+2026-11-28 — bundle expanded after the first review sample (v2.3.0):
+- The user's read on the 16-entry sample: mostly re-wording, context often
+  wrong. Diagnosis confirmed on `Project_AutomatedRefinery` — the bundle said
+  only which template it unlocked, never what that hardware does, even though
+  `TIHabModuleTemplate.description.AutomatedRefinery` spells it out (efficiency
+  +30%, no crew, 5 power). Notes row 42.
+- Bundle now loads every `.en`, attaches each unlocked hardware item's name,
+  description and a curated per-template `stats` set, adds one-line summaries
+  for prereqs and short unlock lists, moves effect contexts into a humanised
+  `affects` field, and quotes two base-game entries as few-shot exemplars.
+- Closed two new failure modes seen with the richer context: reciting long
+  unlock lists as prose, and an unmapped `{13}` specifier leaking verbatim.
+- Cost: ~1,240 prompt tokens/entry (was 762), 165-291 s/entry. Acceptable per
+  the user's "rather it takes longer and we do it properly".
+- Next: re-sample ~16 entries with the new bundle for a fresh verdict, then
+  decide who writes what (see the discussion: local model for the bulk, agent
+  for the ~150 hardware/mechanic entries, gates + sampling for the rest).
