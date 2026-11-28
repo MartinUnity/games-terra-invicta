@@ -53,6 +53,10 @@ LINE_MIN, LINE_MAX = 40, 240
 PARAGRAPH_BREAK = "<br/><br/>"
 
 # Vocabulary that belongs to the data model or to us, never to the fiction.
+# Internal vocabulary, matched on word boundaries: a plain substring test
+# rejected "The heuristic models weigh the character of a vein" because
+# "the model" is inside "the models", which failed a correct entry in the bulk
+# run (notes row 62).
 BANNED_TERMS = (
     "alien hate",
     "multiplier",
@@ -268,7 +272,7 @@ def _check_text(fields: tuple, facts: str, fail,
             continue
         lowered = value.lower()
         for term in BANNED_TERMS:
-            if term in lowered:
+            if re.search(rf"\b{re.escape(term.strip())}\b", lowered):
                 fail("T1", f"{field} uses internal vocabulary: {term!r}")
         allowed = set(_numbers(facts))
         # A name is allowed its designation: `Heavy Railgun Battery Mk2` has a

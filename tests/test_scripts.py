@@ -1645,3 +1645,25 @@ def test_apply_writes_hardware_text_into_its_own_template(apply_module,
     }, keys
     assert apply_module.template_for(
         context, "HypervelocityKineticCannon_Maelstrom") == "TIGunTemplate"
+
+
+def test_t1_matches_whole_words_not_substrings():
+    """'the heuristic models' is English; 'the model' is internal vocabulary.
+
+    A substring test failed a correct entry in the bulk run, because "the
+    model" sits inside "the models". The ban is about a model talking about
+    itself, and it has to be matched as words (notes row 62).
+    """
+    style = _load("style_under_test11", STYLE)
+    prose = ("The heuristic models weigh the character of a vein before any "
+             "drill turns.")
+    problems = style.check("Aristocratic Prospecting",
+                           "A judgement-led survey of new deposits.", prose,
+                           facts="")
+    assert not [p for p in problems if p["rule"] == "T1"], problems
+    leaked = "Here the model decides which vein to drill first."
+    assert "T1" in [
+        p["rule"] for p in style.check("Aristocratic Prospecting",
+                                       "A judgement-led survey.", leaked,
+                                       facts="")
+    ]

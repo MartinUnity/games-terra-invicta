@@ -1,3 +1,23 @@
+## v2.26.0 — 2026-11-28
+
+One word boundary, and the gate stops failing correct prose.
+
+**`T1` banned the substring "the model", so it failed "the heuristic models
+weigh the character of a vein".** The rule exists to stop a model talking about
+itself, not to police the English plural; it now matches whole words. That was
+one of four `T1` failures in the first 209 bulk entries, alongside three
+genuine "this project" slips — a 2% residual, and the opposite of the failure
+mode that made the first twelve entries all fail.
+
+**The run state is worth recording**: 204 of 209 passing, 0 transport errors,
+descriptions at median 603 characters (373-962), openings 141 noun-phrase / 68
+first-person against the base game's 77/23, and names 164 kept / 5 decided by
+the data / 40 changed. The prose half of this phase is behaving; the naming
+half is conservative, which is the argument for the targeted `--rename` pass
+rather than a stronger standing instruction.
+
+Notes row 62.
+
 ## v2.25.0 — 2026-11-28
 
 Item #30 says where the work actually stands.
