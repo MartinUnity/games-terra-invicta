@@ -173,6 +173,38 @@ the better choice if a run must minimise rejections. Per-model settings live in
 `scripts/ai/llm-config.yml` (`profiles:`), so the thinking level and context
 budget travel with the model id rather than with whoever starts the run.
 
+## First bulk sample (measured 2026-11-28, 69 entries)
+
+The first real batch: 69 mod entries through Inkling at `low`, then a repair
+pass over every draft the gate rejected under the rules as they stood at the
+end of the day.
+
+| | source run `20261128T144039Z` | after repair `20261128T153436Z` |
+|---|---|---|
+| entries | 69 | 13 repaired |
+| gate passes (as recorded) | 57 | 12 of 13 on first repair |
+| gate passes (re-graded at the end) | 56 | 69 of 69 |
+| median description | 583 chars | 530 chars |
+| names changed | 14 (+13 decided by the hardware rule) | — |
+| names kept | 42 | — |
+
+What the sample settles:
+
+* **The prose half works.** Summaries are noun phrases and first-person in the
+  same rough proportion as the base game (50/19 in the re-graded source run),
+  descriptions land at 400-800 characters, and the numbers problem is a
+  mechanical defect the gate catches rather than a voice failure.
+* **The naming half is mostly right by staying put.** Of the 42 kept names,
+  most are plain and correct ("Academia Prime", "Bastion Protocols", "Asteroid
+  Resonance"). The complaint that started this phase is real but concentrated:
+  33 names that say `Tier`, 4 that end in "Technology", and a handful of odd
+  keeps such as "Certified 'Gigantuan' Siege Optics".
+* **Repair is cheap and effective** (12 of 13 fixed, one wasted round trip that
+  turned out to be a gate false positive). Budget one repair pass after each
+  bulk run rather than expecting the first answer to be final.
+* **A verdict ages.** Three of the 69 moved when re-graded a few hours later,
+  because `N7` and `N8` arrived in between. Any review step has to re-grade.
+
 ## Phase B — peer-level balance audit
 
 Directed at the user's question: *"a tier 3 project should not give bonuses like

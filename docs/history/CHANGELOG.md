@@ -1,3 +1,17 @@
+## v2.17.0 — 2026-11-28
+
+The 69-entry sample, written down where the next session will look.
+
+`docs/CONTENT_PLAN.md` gains "First bulk sample": the two runs, what moved
+between them, and the four things the sample settles — prose works, names are
+mostly right by staying put, repair is cheap (12 of 13), and a verdict ages.
+The concentrated naming problems are named and counted (33 `Tier` names, 4
+ending in "Technology") so the fix is a targeted pass rather than a rewrite.
+
+Item #30's handover now says where the work actually stands: the loop is
+complete and proven, the remaining step is the full 1,128-entry bulk at ~47 s
+per entry, resumable, followed by one repair pass and `tiv apply`.
+
 ## v2.16.0 — 2026-11-28
 
 The repair pass, and the bug that made its first attempt look like a server
