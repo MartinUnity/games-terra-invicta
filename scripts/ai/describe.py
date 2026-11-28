@@ -349,16 +349,22 @@ def process_one(
     return payload
 
 
-def rejected_items(run: job_module.Run) -> list[str]:
-    """Entries whose recorded verdict was a gate failure or a transport error.
+def rejected_items(run: job_module.Run, context=None) -> list[str]:
+    """Entries that do not pass the gate *as it is now*.
 
-    Only these are worth a repair pass: a passing entry needs no second
-    opinion, and an entry already at MAX_ATTEMPTS has had its chances.
+    Re-graded rather than trusted: the recorded verdict is from the rules of
+    the run's own morning, and three of them (`N7`, `N8`, the `T4` own-name
+    allowance) arrived afterwards. Retrying only the recorded failures would
+    leave a draft in place that today's gate rejects.
     """
     out = []
     for name in run.manifest["items"]:
         result = run.result(name) or {}
-        if result.get("verdict") not in ("fail", "error"):
+        if context is not None and result:
+            problems = context.recheck(result)
+            if not problems:
+                continue
+        elif result.get("verdict") not in ("fail", "error"):
             continue
         attempts = run.manifest["items"][name].get("attempts", 0)
         if attempts >= job_module.MAX_ATTEMPTS:
@@ -453,11 +459,18 @@ def main(
         )
         if source is None:
             parser.error("no run to repair")
-        rejected = rejected_items(source)[: max(args.limit, 0)]
+        rejected_all = rejected_items(source, context)
+        rejected = rejected_all[: max(args.limit, 0)]
         if not rejected:
             print(f"nothing to repair in {os.path.basename(source.root)}")
             return 0
-        previous_map = {name: source.result(name) for name in rejected}
+        previous_map = {}
+        for name in rejected:
+            previous = dict(source.result(name))
+            # Hand the model today's complaints, not the ones its run
+            # recorded: a draft that passed `style-v12` may fail `style-v14`.
+            previous["problems"] = context.recheck(previous)
+            previous_map[name] = previous
         if args.dry_run:
             for name in rejected:
                 rules = [p["rule"] for p in previous_map[name]["problems"]]
@@ -473,7 +486,7 @@ def main(
             parent=reviews,
         )
         print(
-            f"repairing {len(names)} of {len(source.manifest['items'])} "
+            f"repairing {len(names)} of {len(rejected_all)} rejected "
             f"entries from {os.path.basename(source.root)} "
             f"as {os.path.basename(run.root)}"
         )

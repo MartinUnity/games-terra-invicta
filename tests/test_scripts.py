@@ -1297,3 +1297,66 @@ def test_t4_ignores_a_digit_that_is_the_entry_s_own_name():
         p["rule"] for p in style.check("Micro Missile Bay MRK1", "A launcher.",
                                        dumped, facts="MRK1")
     ]
+
+
+@pytest.fixture(scope="module")
+def context():
+    """One merged `Context` for the tests that need real data."""
+    sys.path.insert(0, str(REPO / "scripts" / "analysis"))
+    return _load("bundle_under_test", BUNDLE).Context()
+
+
+TIER_ITEM = {
+    "dataName": "Project_PointDefenseArray_T0",
+    "verdict": "pass",
+    "flags": [],
+    "candidate": {
+        "displayName": "Point Defense Array - Tier 0",
+        "summary": "A basic point defense battery for habitat outposts.",
+        "description": (
+            "We field a battery of defensive weaponry to protect the hab "
+            "from attack.<br/><br/>It stands watch over the outpost and "
+            "answers incoming threats without waiting for a human decision, "
+            "so the defense keeps pace with our wider work rather than "
+            "falling behind as new technologies come online and the threat "
+            "grows heavier."
+        ),
+    },
+    "problems": [],
+    "bundle": {
+        "kind": "project",
+        "description_needed": True,
+        "in_game_name": "Point Defense Array - Tier 0",
+        "prereqs": [],
+        "unlocks": [],
+        "effects": [],
+    },
+}
+
+
+def test_recheck_grades_a_draft_with_today_s_rules(describe, context):
+    """"How much residue is left" is a question for today's gate.
+
+    Eleven entries of the first bulk batch were graded before `N7` and `N8`
+    existed; trusting their recorded verdict would leave drafts in place that
+    the current rules reject, and would under-report the repair queue.
+    """
+    problems = context.recheck(TIER_ITEM)
+    assert [p["rule"] for p in problems] == ["N8"], problems
+
+
+def test_rejected_items_reaches_a_draft_that_only_fails_today(
+    describe, job, context, tmp_path
+):
+    """`--repair` must not trust a verdict written this morning."""
+    reviews = tmp_path / "reviews"
+    run = job.Run.create(
+        ["Project_PointDefenseArray_T0"], model="test", style_version="test",
+        prompt_sha="0", parent=str(reviews),
+    )
+    run.record("Project_PointDefenseArray_T0", dict(TIER_ITEM))
+    assert describe.rejected_items(run, context) == [
+        "Project_PointDefenseArray_T0"
+    ]
+    assert describe.rejected_items(run) == [], \
+        "without a context it can only trust the recorded verdict"

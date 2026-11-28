@@ -127,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="only entries with drift flags")
     parser.add_argument("--failed", action="store_true",
                         help="only entries that failed the gate")
+    parser.add_argument("--recheck", action="store_true",
+                        help="re-grade every draft with the current rules")
     parser.add_argument("--md", action="store_true",
                         help="markdown instead of a compact table")
     parser.add_argument("--limit", type=int, default=0,
@@ -142,6 +144,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     items = load_items(run)
+    if args.recheck:
+        import bundle as bundle_module
+        context = bundle_module.Context()
+        moved = 0
+        for item in items:
+            problems = context.recheck(item)
+            verdict = "pass" if not problems else "fail"
+            if verdict != item.get("verdict"):
+                moved += 1
+                item["recorded_verdict"] = item.get("verdict")
+            item["verdict"] = verdict
+            item["problems"] = problems
+        print(f"re-graded with the current rules; {moved} entries moved")
     stats = drift(items)
     if args.flagged:
         items = [i for i in items if i.get("flags")]

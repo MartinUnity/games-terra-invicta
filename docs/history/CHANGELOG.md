@@ -1,3 +1,23 @@
+## v2.15.0 — 2026-11-28
+
+The gate moved, so the queue is re-graded instead of remembered.
+
+**A recorded verdict ages.** Two of the first forty-nine bulk entries passed
+this morning and fail now: `N7` and `N8` did not exist when they were graded.
+`tiv review --recheck` re-grades every stored draft with the current rules and
+reports how many moved, and `describe --repair` now selects its queue the same
+way — the model is handed *today's* complaints, not the ones its run recorded,
+so a draft that passed `style-v12` and fails `style-v14` still gets repaired.
+
+Without the context argument `rejected_items` falls back to the recorded
+verdict, which is what the tests pin: one assertion for each behaviour, so the
+fallback cannot silently become the default.
+
+Residue on 49 finished entries, re-graded: **9 failures, 7 of them `T4` stat
+dumps** — the model pasting hardware stats ("50m long and 64 tons", "magazine
+of 400, cooldown of 45 seconds") into prose. One was a false positive that is
+now gone (the own-name allowance), one is `N8`, one `N7`.
+
 ## v2.14.0 — 2026-11-28
 
 The sweep of the first 39 bulk entries, turned into rules.

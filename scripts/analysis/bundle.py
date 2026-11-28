@@ -661,6 +661,27 @@ class Context:
                 return other
         return None
 
+    def recheck(self, item: dict) -> list[dict]:
+        """Grade a stored draft under the rules as they are *now*.
+
+        A run records the verdict its gate gave at the time. The rules move --
+        `N7`, `N8` and the `T4` own-name allowance all arrived after the first
+        bulk entries were graded -- so "how much residue is left" has to be
+        asked of today's gate, not of a verdict written this morning.
+        """
+        bundle = item.get("bundle") or {}
+        candidate = item.get("candidate") or {}
+        return style_module.check(
+            candidate.get("displayName"),
+            candidate.get("summary"),
+            candidate.get("description"),
+            facts=self.facts_text(bundle),
+            description_required=(
+                bundle.get("description_needed", False)
+                or bundle.get("kind") == "tech"
+            ),
+        )
+
     def facts_text(self, bundle: dict) -> str:
         """Every number a truthful entry may quote, as one string."""
         parts = [
