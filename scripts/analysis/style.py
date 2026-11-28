@@ -307,6 +307,15 @@ def description_needed(unlocks: list[str], effects: list[str]) -> bool:
     return bool(unlocks or effects)
 
 
+def fold_name(text: str) -> str:
+    """A name reduced to what a reader sees: case, punctuation and spacing out.
+
+    Two entries called "Control Point Capacity" and "control point capacity."
+    are the same row twice in the research list, which is what `N9` refuses.
+    """
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
+
+
 def load_loc(path: str) -> dict[str, str]:
     out: dict[str, str] = {}
     if not os.path.exists(path):

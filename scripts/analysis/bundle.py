@@ -671,7 +671,7 @@ class Context:
         """
         bundle = item.get("bundle") or {}
         candidate = item.get("candidate") or {}
-        return style_module.check(
+        problems = style_module.check(
             candidate.get("displayName"),
             candidate.get("summary"),
             candidate.get("description"),
@@ -681,6 +681,15 @@ class Context:
                 or bundle.get("kind") == "tech"
             ),
         )
+        proposed = (candidate.get("displayName") or "").strip()
+        clash = self.name_collision(item.get("dataName"), proposed) \
+            if proposed else None
+        if clash:
+            problems.append({
+                "rule": "N9",
+                "message": f"displayName is already used by {clash}",
+            })
+        return problems
 
     def facts_text(self, bundle: dict) -> str:
         """Every number a truthful entry may quote, as one string."""

@@ -1,3 +1,24 @@
+## v2.20.0 — 2026-11-28
+
+Three entries, one name.
+
+**The rename pass renamed "CP Efficiency Enhancer", "CP Maintenance
+Specialist" and "Advanced CP Maintenance" to the same thing: "Control Point
+Capacity".** Every draft is checked against the names that are *shipped*, and
+none of those three were shipped as "Control Point Capacity" — so each draft
+was unique in isolation and a duplicate in the set. The mod ships 1,153 names
+with 0 duplicates; the base game tolerates them (7 projects are called "Talent
+Development"), which is why nothing had ever enforced this.
+
+`N9` now refuses a name another entry already uses: against the shipped text
+via `Context.name_collision`, and against every name drafted so far in the same
+run via a registry the loop maintains. `review --recheck` reports the same
+collisions for runs that finished before the rule existed, which is how these
+three were found. `fold_name()` moved into `style.py` so the writer and the
+reviewer compare names the same way (case, punctuation and spacing out).
+
+Notes row 56.
+
 ## v2.19.0 — 2026-11-28
 
 The default model was a name that answers nothing.

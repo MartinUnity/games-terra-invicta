@@ -232,8 +232,14 @@ def process_one(
     model: str | None = None,
     timeout: int = 900,
     previous: dict | None = None,
+    taken: dict | None = None,
 ) -> dict:
-    """One entry: bundle, ask, gate, record. Returns what was recorded."""
+    """One entry: bundle, ask, gate, record. Returns what was recorded.
+
+    `taken` maps a folded display name to the entry using it: the names drafted
+    by earlier entries of the same run, so a duplicate inside one batch fails
+    the gate instead of shipping two identical rows to the research list.
+    """
     bundle = context.rich_bundle(name, max_chars=context_chars)
     if not bundle.get("known"):
         return {
@@ -303,6 +309,21 @@ def process_one(
             or bundle.get("kind") == "tech"
         ),
     )
+    # N9: a name has to be the entry's own. The mod ships 1,153 projects and
+    # techs with 0 duplicate names; drafts spread across runs are not compared
+    # by the shipped data, so the registry of today's candidates is consulted
+    # too (notes row 56).
+    proposed = (answer.get("displayName") or "").strip()
+    if proposed:
+        clash = context.name_collision(name, proposed)
+        if not clash and taken:
+            other = taken.get(style_module.fold_name(proposed))
+            clash = other if other and other != name else None
+        if clash:
+            problems.append({
+                "rule": "N9",
+                "message": f"displayName is already used by {clash}",
+            })
     flags = []
     current_name = (bundle.get("current") or {}).get("displayName") or ""
     rule = (bundle.get("name_rule") or {}).get("kind")
@@ -409,6 +430,20 @@ def resolve_model(args, reviews: str) -> str | None:
     # from the id, and an unresolved id silently runs a 16K model on the 24K
     # defaults.
     return ai_client.resolve_model()
+
+
+def taken_names(runs: list) -> dict[str, str]:
+    """Which entry is using each display name across these runs' drafts."""
+    out: dict[str, str] = {}
+    for run in runs:
+        for name in run.manifest["items"]:
+            result = run.result(name)
+            if not result or result.get("verdict") != "pass":
+                continue
+            shown = (result.get("candidate") or {}).get("displayName")
+            if shown:
+                out.setdefault(style_module.fold_name(shown), name)
+    return out
 
 
 def rename_candidates(context) -> dict[str, dict]:
@@ -648,6 +683,7 @@ def main(
         print("dry run: nothing written")
         return 0
 
+    taken = taken_names([run])
     stop = Stop().install()
     processed = 0
     with run.lock():
@@ -661,8 +697,12 @@ def main(
                 model=run.manifest.get("model"),
                 timeout=timeout,
                 previous=previous_map.get(name),
+                taken=taken,
             )
             processed += 1
+            shown = (payload.get("candidate") or {}).get("displayName")
+            if shown and payload.get("verdict") == "pass":
+                taken[style_module.fold_name(shown)] = name
             verdict = payload.get("verdict", "error")
             print(
                 f"[{processed}/{len(pending)}] {name}: {verdict}"

@@ -1424,3 +1424,35 @@ def test_exclude_recorded_skips_finished_entries(describe, job, tmp_path):
         [str(run.root)], str(reviews),
     )
     assert kept == ["Project_Bastion_Protocols"]
+
+
+def test_n9_refuses_a_name_another_entry_already_uses(describe, context):
+    """The mod ships 1,153 names with 0 duplicates; drafts must not add any.
+
+    Measured on the rename pass: three entries came back as "Control Point
+    Capacity" in one batch, because each draft was only compared against the
+    shipped text and never against its siblings. The base game tolerates
+    duplicates (7 projects called "Talent Development"); this mod does not, and
+    a duplicate row in the research list is exactly the "these all read the
+    same" complaint that started the phase (notes row 56).
+    """
+    shipped = context.in_game_name("Project_Accordance")
+    clash = context.name_collision("Project_Bastion_Protocols", shipped)
+    assert clash == "Project_Accordance", clash
+    assert context.name_collision("Project_Accordance", shipped) is None, \
+        "an entry may keep its own name"
+
+    taken = {"control point capacity": "Project_CP_Efficiency_Enhancer"}
+    prompt_context = {"displayName": "Control Point Capacity"}
+    assert style_fold(prompt_context["displayName"]) in taken
+    problems = context.recheck(dict(
+        TIER_ITEM,
+        dataName="Project_Bastion_Protocols",
+        candidate={"displayName": shipped, "summary": "A wall of protocols.",
+                   "description": TIER_ITEM["candidate"]["description"]},
+    ))
+    assert "N9" in [p["rule"] for p in problems], problems
+
+
+def style_fold(name: str) -> str:
+    return _load("style_under_test8", STYLE).fold_name(name)
