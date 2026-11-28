@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v11"
+STYLE_VERSION = "style-v12"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -170,10 +170,35 @@ class Stop:
         return self
 
 
-def build_prompt(bundle: dict, context=None) -> str:
+def repair_block(previous: dict | None) -> str:
+    """The gate's complaints about the last attempt, in the model's own terms.
+
+    Re-rolling blind wastes a call and usually reproduces the same mistake; the
+    model cannot see what was wrong with it. Naming the rule and quoting the
+    offending sentence turns a retry into a correction (notes row 51).
+    """
+    if not previous:
+        return ""
+    problems = previous.get("problems") or []
+    candidate = previous.get("candidate") or {}
+    if not problems or not candidate:
+        return ""
+    lines = ["\nYOUR PREVIOUS ATTEMPT WAS REJECTED. Fix exactly these "
+             "problems and change nothing else:"]
+    for problem in problems:
+        lines.append(f"- {problem.get('rule')}: {problem.get('message')}")
+    lines.append("Previous answer:")
+    for field in ("displayName", "summary", "description"):
+        lines.append(f'  {field}: {json.dumps(candidate.get(field))}')
+    return "\n".join(lines) + "\n"
+
+
+def build_prompt(bundle: dict, context=None,
+                 previous: dict | None = None) -> str:
     facts = json.dumps(bundle, indent=1, ensure_ascii=False)
     examples = exemplar_block(context) if context is not None else ""
-    return f"{STYLE_PROMPT}{examples}\nBUNDLE:\n{facts}\n"
+    repair = repair_block(previous)
+    return f"{STYLE_PROMPT}{examples}{repair}\nBUNDLE:\n{facts}\n"
 
 
 def parse_answer(raw: str) -> dict:
@@ -198,6 +223,7 @@ def process_one(
     reasoning_effort: str | None = "xhigh",
     model: str | None = None,
     timeout: int = 900,
+    previous: dict | None = None,
 ) -> dict:
     """One entry: bundle, ask, gate, record. Returns what was recorded."""
     bundle = context.rich_bundle(name, max_chars=context_chars)
@@ -207,7 +233,7 @@ def process_one(
             "status": job_module.FAILED,
             "problems": [{"rule": "X1", "message": "not in merged tables"}],
         }
-    prompt = build_prompt(bundle, context)
+    prompt = build_prompt(bundle, context, previous)
     if dry_run:  # no model call, no writes
         return {
             "dataName": name,
@@ -301,10 +327,38 @@ def process_one(
         "latency_s": round(latency, 1),
         "usage": usage,
         "timestamp": job_module.now_iso(),
+        "attempt": (previous or {}).get("attempt", 1) + 1 if previous else 1,
         "bundle": bundle,
     }
+    if previous:
+        history = list(previous.get("history") or [])
+        history.append({
+            "attempt": previous.get("attempt", 1),
+            "candidate": previous.get("candidate"),
+            "problems": previous.get("problems"),
+            "timestamp": previous.get("timestamp"),
+        })
+        payload["history"] = history
     run.record(name, payload)
     return payload
+
+
+def rejected_items(run: job_module.Run) -> list[str]:
+    """Entries whose recorded verdict was a gate failure or a transport error.
+
+    Only these are worth a repair pass: a passing entry needs no second
+    opinion, and an entry already at MAX_ATTEMPTS has had its chances.
+    """
+    out = []
+    for name in run.manifest["items"]:
+        result = run.result(name) or {}
+        if result.get("verdict") not in ("fail", "error"):
+            continue
+        attempts = run.manifest["items"][name].get("attempts", 0)
+        if attempts >= job_module.MAX_ATTEMPTS:
+            continue
+        out.append(name)
+    return out
 
 
 def render_status(run: job_module.Run) -> str:
@@ -349,6 +403,9 @@ def main(
     parser.add_argument("--context-chars", type=int, default=None,
                         help="budget for the per-entry context block "
                              "(default: the model's profile, else 24000)")
+    parser.add_argument("--repair", action="store_true",
+                        help="re-attempt entries that failed the gate, "
+                             "showing the model what it broke")
     parser.add_argument("--timeout", type=int, default=None,
                         help="seconds per model call (default: the model's "
                              "profile, else 900)")
@@ -381,7 +438,40 @@ def main(
         else profile.get("reasoning_effort", "xhigh")
     )
 
-    if args.new or args.all:
+    previous_map: dict[str, dict] = {}
+
+    if args.repair:
+        source = (
+            job_module.Run.open(args.run) if args.run
+            else job_module.Run.latest(reviews)
+        )
+        if source is None:
+            parser.error("no run to repair")
+        rejected = rejected_items(source)[: max(args.limit, 0)]
+        if not rejected:
+            print(f"nothing to repair in {os.path.basename(source.root)}")
+            return 0
+        previous_map = {name: source.result(name) for name in rejected}
+        if args.dry_run:
+            for name in rejected:
+                rules = [p["rule"] for p in previous_map[name]["problems"]]
+                print(f"  would repair {name}: {', '.join(rules)}")
+            print("dry run: nothing written")
+            return 0
+        names = rejected
+        run = job_module.Run.create(
+            names,
+            model=args.model or ai_client.resolve_model(),
+            style_version=STYLE_VERSION,
+            prompt_sha=PROMPT_SHA,
+            parent=reviews,
+        )
+        print(
+            f"repairing {len(names)} of {len(source.manifest['items'])} "
+            f"entries from {os.path.basename(source.root)} "
+            f"as {os.path.basename(run.root)}"
+        )
+    elif args.new or args.all:
         if args.all:
             names = context.mod_names()
         else:
@@ -413,7 +503,10 @@ def main(
             parser.error("no run to resume; use --new NAME... or --all")
         print(render_status(run))
 
-    pending = run.pending()[: max(args.limit, 0)]
+    if args.repair:
+        pending = names
+    else:
+        pending = run.pending()[: max(args.limit, 0)]
     if not pending:
         print("nothing pending")
         return 0
@@ -440,6 +533,7 @@ def main(
                 reasoning_effort=reasoning_effort,
                 model=run.manifest.get("model"),
                 timeout=timeout,
+                previous=previous_map.get(name),
             )
             processed += 1
             verdict = payload.get("verdict", "error")

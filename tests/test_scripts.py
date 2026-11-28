@@ -860,6 +860,88 @@ def test_describe_fails_a_candidate_quoting_numbers(describe, job,
     assert "T2" in [problem["rule"] for problem in item["problems"]]
 
 
+def test_describe_repair_shows_the_model_its_rejection(describe, job,
+                                                       tmp_path):
+    """A retry must carry the reason, not just repeat the request.
+
+    Measured on the Inkling batch: three of sixteen failures were the same
+    mistake (T4 stat dumps), which a blind re-roll reproduces. Quoting the
+    rule and the offending text is the only thing that differs between a
+    retry and a re-roll, so it is what the test pins down.
+    """
+    bad = dict(GOOD_ANSWER)
+    bad["description"] = (
+        "We cut the retaliation signal by 28% while raising presence by "
+        "39%.<br/><br/>That margin holds as long as our fleets stay inside "
+        "the modelled envelope, and it does not require new hulls or new "
+        "weapons, only a different way of issuing orders to the ones we "
+        "already have in service across the system."
+    )
+    seen = {}
+
+    def first(prompt, **k):
+        seen["first"] = prompt
+        return json.dumps(bad)
+
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        chat=first,
+        reviews=str(tmp_path),
+    )
+    run = job.Run.latest(str(tmp_path))
+    assert run.result("Project_HidingInPlainSight_Intermediate")["verdict"] \
+        == "fail"
+
+    def second(prompt, **k):
+        seen["repair"] = prompt
+        return json.dumps(GOOD_ANSWER)
+
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--repair",
+         "--limit", "1"],
+        chat=second,
+        reviews=str(tmp_path),
+    )
+    run = job.Run.latest(str(tmp_path))
+    item = run.result("Project_HidingInPlainSight_Intermediate")
+    assert item["verdict"] == "pass"
+    assert item["attempt"] == 2
+    assert "PREVIOUS ATTEMPT WAS REJECTED" in seen["repair"]
+    assert "T2" in seen["repair"], "the rule id must be named"
+    assert "cut the retaliation signal by 28%" in seen["repair"], \
+        "the offending text must be quoted back"
+    assert "PREVIOUS ATTEMPT" not in seen["first"], \
+        "a first attempt has nothing to repair"
+    assert item["history"][0]["candidate"]["description"] == bad["description"]
+    assert "T2" in [p["rule"] for p in item["history"][0]["problems"]]
+
+
+def test_describe_repair_leaves_passing_entries_alone(describe, job, tmp_path):
+    """`--repair` must not re-roll work that already passed the gate.
+
+    Re-asking a passing entry spends a call, produces different prose and
+    gives the reviewer a second opinion nobody requested.
+    """
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
+        reviews=str(tmp_path),
+    )
+    run = job.Run.latest(str(tmp_path))
+    assert run.result("Project_HidingInPlainSight_Intermediate")["verdict"] \
+        == "pass"
+
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--repair",
+         "--limit", "1"],
+        chat=lambda *a, **k: pytest.fail("nothing left to repair"),
+        reviews=str(tmp_path),
+    )
+    run = job.Run.latest(str(tmp_path))
+    item = run.result("Project_HidingInPlainSight_Intermediate")
+    assert item["attempt"] == 1, "the passing attempt must be left in place"
+
+
 def test_describe_dry_run_writes_nothing(describe, tmp_path):
     """`--dry-run` must not create a run, a lock or an item."""
     describe.main(

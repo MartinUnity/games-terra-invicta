@@ -1,3 +1,27 @@
+## v2.11.0 — 2026-11-28
+
+A redo that knows what it got wrong.
+
+**The retry kept repeating the mistake, because it never saw the verdict.** An
+entry that fails the gate is retried by `--new`/resume, but the model receives
+the same prompt it already answered: on the Inkling batch, three of sixteen
+failures were the same `T4` stat dump, and a blind re-roll reproduces it. The
+gate knows exactly what broke, in words the model can act on, so `--repair` now
+hands that back — the rule ids, the messages, and the previous answer quoted
+field by field, with "fix exactly these problems and change nothing else".
+
+**Repair reads the previous run, not the current one.** It takes the rejected
+entries out of the latest run (`--run` to pick one), creates its own run for
+them, and each item keeps a `history` of what it answered and what it broke,
+plus an `attempt` counter. A passing entry is left alone: re-asking it spends a
+call and hands the reviewer a second opinion nobody requested. Entries that
+already burned all three attempts are skipped rather than looped.
+
+Two tests pin the behaviour: the repair prompt must name the rule and quote the
+offending sentence, and a clean run must queue nothing.
+
+Notes row 51.
+
 ## v2.10.0 — 2026-11-28
 
 Per-model settings, and a measurement that reverses yesterday's conclusion.
