@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""The house style, as executable rules plus the measurements behind them.
+
+`docs/STYLE.md` is the human-readable half; this module is the half the gate
+runs. The numbers below were measured on the base game's own files, not
+guessed (see `--measure`, which prints them again on demand):
+
+* summaries: 754 of them, median **54** characters, p90 102, and only 23%
+  start with "We" -- the mod's 1128 are all 83-133 characters, all one shape.
+* descriptions: only **60** of 754 base projects have one at all, median
+  **518** characters, 1-3 paragraphs joined by `<br/><br/>`. The mod gives all
+  1128 a description, median 106 characters, always a single paragraph.
+
+So the base game treats `description` as reserved for projects worth a
+paragraph, and the mod's uniform 108-character copy is the anomaly. Rule
+`D0` encodes that rather than asking the model to write 1128 paragraphs.
+
+    ./scripts/tiv.py style --measure              # the evidence
+    ./scripts/tiv.py style --project Project_X    # check current strings
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import statistics
+import sys
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
+MODS = os.path.join(REPO_ROOT, "Mods")
+BASE = os.path.join(REPO_ROOT, "Game-ModsDir")
+LOC_DIRS = (
+    os.path.join(REPO_ROOT, "Game-ModsDir-Localization"),
+    os.path.join(MODS, "Localization", "en"),
+)
+
+# Bands measured on the base game, widened by a margin so a good sentence is
+# not rejected for being three characters long.
+SUMMARY_MIN = 20
+SUMMARY_MAX = 140
+DESCRIPTION_MIN = 250
+DESCRIPTION_MAX = 1200
+MAX_PARAGRAPHS = 3
+PARAGRAPH_BREAK = "<br/><br/>"
+
+# Vocabulary that belongs to the data model or to us, never to the fiction.
+BANNED_TERMS = (
+    "alien hate",
+    "multiplier",
+    "datatable",
+    "dataname",
+    "techcategory",
+    "researchcost",
+    "factionavailablechance",
+    "the model",
+    "as an ai",
+    "this project",
+    "gameplay",
+    "player will",
+    "mod ",
+)
+
+# Acronyms the mod legitimately uses; everything else shouted is a defect.
+ALLOWED_ACRONYMS = {
+    "ETC", "MC", "EMP", "EW", "AI", "NATO", "UN", "USA", "US", "UK", "EU",
+    "LEO", "GEO", "ICBM", "SSTO", "PD", "EL", "RF", "IR", "UV", "X", "II",
+    "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII",
+}
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[A-Za-z][A-Za-z'-]*", text or "")
+
+
+def _numbers(text: str) -> list[str]:
+    return re.findall(r"\d+(?:\.\d+)?", text or "")
+
+
+def check(
+    display_name: str | None,
+    summary: str | None,
+    description: str | None,
+    facts: str = "",
+    description_required: bool = False,
+) -> list[dict]:
+    """Return the rule violations for one entry, empty when it passes.
+
+    `facts` is the rendered context the entry was written from: numbers that
+    appear in it are allowed in the text, because they are what the effect
+    line says. Anything else is invented and fails `T2`.
+    """
+    problems: list[dict] = []
+
+    def fail(rule: str, message: str) -> None:
+        problems.append({"rule": rule, "message": message})
+
+    _check_name(display_name, fail)
+    _check_summary(summary, fail)
+    _check_description(description, description_required, fail)
+    _check_text(
+        (("displayName", display_name), ("summary", summary),
+         ("description", description)),
+        facts,
+        fail,
+    )
+    return problems
+
+
+def _check_name(display_name: str | None, fail) -> None:
+    # N: the name -----------------------------------------------------
+    if not display_name or not display_name.strip():
+        fail("N1", "displayName is empty")
+    else:
+        name = display_name.strip()
+        if name != display_name:
+            fail("N2", "displayName has leading or trailing whitespace")
+        if name.startswith("Project ") or name.startswith("Project_"):
+            fail("N3", "displayName keeps the 'Project' prefix")
+        if not 3 <= len(name) <= 48:
+            fail("N4", f"displayName length {len(name)} outside 3-48")
+        shouted = [
+            w for w in _words(name)
+            if w.isupper() and len(w) > 1 and w not in ALLOWED_ACRONYMS
+        ]
+        if shouted:
+            fail("N5", f"unrecognised acronym(s) in name: {shouted}")
+        if name.endswith("."):
+            fail("N6", "displayName ends with a full stop")
+
+
+def _check_summary(summary: str | None, fail) -> None:
+    # S: the summary --------------------------------------------------
+    if not summary or not summary.strip():
+        fail("S1", "summary is empty")
+    else:
+        text = summary.strip()
+        if not SUMMARY_MIN <= len(text) <= SUMMARY_MAX:
+            fail(
+                "S2",
+                f"summary length {len(text)} outside "
+                f"{SUMMARY_MIN}-{SUMMARY_MAX}",
+            )
+        if text.count(".") + text.count("!") + text.count("?") > 1:
+            fail("S3", "summary is more than one sentence")
+        if "%" in text:
+            fail("S4", "summary states a percentage")
+
+
+def _check_description(
+    description: str | None, description_required: bool, fail
+) -> None:
+    # D: the description ----------------------------------------------
+    if not description or not description.strip():
+        if description_required:
+            fail("D1", "description missing for a project that needs one")
+    else:
+        text = description.strip()
+        if not DESCRIPTION_MIN <= len(text) <= DESCRIPTION_MAX:
+            fail(
+                "D2",
+                f"description length {len(text)} outside "
+                f"{DESCRIPTION_MIN}-{DESCRIPTION_MAX}",
+            )
+        paragraphs = text.split(PARAGRAPH_BREAK)
+        if len(paragraphs) > MAX_PARAGRAPHS:
+            fail("D3", f"{len(paragraphs)} paragraphs, max {MAX_PARAGRAPHS}")
+        if any(not p.strip() for p in paragraphs):
+            fail("D4", "empty paragraph")
+        if "<br" in text.replace(PARAGRAPH_BREAK, ""):
+            fail("D5", "unexpected markup")
+
+
+def _check_text(fields: tuple, facts: str, fail) -> None:
+    # T: the text, name included --------------------------------------
+    for field, value in fields:
+        if not value:
+            continue
+        lowered = value.lower()
+        for term in BANNED_TERMS:
+            if term in lowered:
+                fail("T1", f"{field} uses internal vocabulary: {term!r}")
+        allowed = set(_numbers(facts))
+        invented = [n for n in _numbers(value) if n not in allowed]
+        if invented:
+            fail(
+                "T2",
+                f"{field} states number(s) absent from the facts: {invented}",
+            )
+        if "  " in value:
+            fail("T3", f"{field} contains a double space")
+
+
+def description_needed(unlocks: list[str], effects: list[str]) -> bool:
+    """Is this entry worth a paragraph? Base game says 60 of 754 are.
+
+    The threshold is "unlocks something concrete, or changes a mechanic".
+    Pure percentage bonuses keep a summary only, which is what the base game
+    does and what keeps this review tractable.
+    """
+    return bool(unlocks or effects)
+
+
+def load_loc(path: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if "=" not in line or line.lstrip().startswith("#"):
+                continue
+            key, value = line.rstrip("\r\n").split("=", 1)
+            out[key] = value
+    return out
+
+
+def merged_loc() -> dict[str, str]:
+    """Base first, then the mod, so an override wins."""
+    out: dict[str, str] = {}
+    for directory in LOC_DIRS:
+        out.update(load_loc(os.path.join(directory, "TIProjectTemplate.en")))
+    return out
+
+
+def measure() -> dict:
+    """The base-game and mod distributions this module's bands come from."""
+    base = load_loc(
+        os.path.join(LOC_DIRS[0], "TIProjectTemplate.en")
+    )
+    mod = load_loc(
+        os.path.join(LOC_DIRS[1], "TIProjectTemplate.en")
+    )
+
+    def band(loc: dict[str, str], field: str) -> dict | None:
+        values = [
+            v for k, v in loc.items() if f".{field}." in k and v.strip()
+        ]
+        if not values:
+            return None
+        lengths = sorted(len(v) for v in values)
+        pick = lambda f: lengths[int(f * (len(lengths) - 1))]  # noqa: E731
+        return {
+            "count": len(values),
+            "min": lengths[0],
+            "p10": pick(0.1),
+            "median": int(statistics.median(lengths)),
+            "p90": pick(0.9),
+            "max": lengths[-1],
+        }
+
+    paragraphs = [
+        round(v.count(PARAGRAPH_BREAK) + 1)
+        for k, v in base.items()
+        if ".description." in k and v.strip()
+    ]
+    return {
+        "base": {
+            "summary": band(base, "summary"),
+            "description": band(base, "description"),
+            "description_paragraphs": (
+                {"1": paragraphs.count(1),
+                 "2": paragraphs.count(2),
+                 "3": paragraphs.count(3)}
+            ),
+            "projects_with_summary": sum(
+                1 for k in base if ".summary." in k
+            ),
+        },
+        "mod": {
+            "summary": band(mod, "summary"),
+            "description": band(mod, "description"),
+        },
+        "bands": {
+            "summary": [SUMMARY_MIN, SUMMARY_MAX],
+            "description": [DESCRIPTION_MIN, DESCRIPTION_MAX],
+            "paragraphs": MAX_PARAGRAPHS,
+        },
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="House-style rules and the measurements behind them."
+    )
+    parser.add_argument("--measure", action="store_true",
+                        help="print the base-vs-mod distributions")
+    parser.add_argument("--project", action="append", default=[],
+                        metavar="NAME", help="check one project's strings")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.measure or not args.project:
+        data = measure()
+        if args.json:
+            print(json.dumps(data, indent=2))
+        else:
+            for label in ("base", "mod"):
+                part = data[label]
+                for field in ("summary", "description"):
+                    band = part.get(field)
+                    if not band:
+                        continue
+                    print(
+                        f"{label:4s} {field:11s} n={band['count']:5d} "
+                        f"p10={band['p10']:4d} median={band['median']:4d} "
+                        f"p90={band['p90']:4d} max={band['max']:5d}"
+                    )
+            print(
+                "base projects with a summary: "
+                f"{data['base']['projects_with_summary']}, with a "
+                f"description: {data['base']['description']['count']}"
+            )
+            print(f"gate bands: {data['bands']}")
+        if not args.project:
+            return 0
+
+    loc = merged_loc()
+    for name in args.project:
+        display = loc.get(f"TIProjectTemplate.displayName.{name}")
+        summary = loc.get(f"TIProjectTemplate.summary.{name}")
+        description = loc.get(f"TIProjectTemplate.description.{name}")
+        problems = check(display, summary, description)
+        if args.json:
+            print(json.dumps(
+                {"dataName": name, "problems": problems}, indent=2
+            ))
+            continue
+        print(f"\n{name}")
+        if not problems:
+            print("  passes")
+            continue
+        for problem in problems:
+            print(f"  {problem['rule']}: {problem['message']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

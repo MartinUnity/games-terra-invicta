@@ -6,6 +6,48 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.2.0 — 2026-11-28
+
+The naming machinery: a context package, an executable house style, and a batch
+runner that survives being interrupted — which it must, because the endpoint
+serves one caller at a time and the job is measured in days.
+
+**`tiv bundle`** builds the facts one entry may be described from: prereqs and
+unlocks resolved to in-game names (through the graph, so `requiredProjectName`
+hardware links are included), effects rendered into sentences with `{3}`/`{8}`/
+`{18}` evaluated, the entry's depth and cost-to-reach, and its family — the
+sibling tiers, capped at 25 entries because a fifty-item "family" is noise to a
+model and a lie to a reviewer.
+
+**`tiv style`** is the gate, and its bands are the base game's own. `--measure`
+prints the evidence: base summaries median 54 characters against the mod's 106;
+base descriptions exist for **59 of 754** projects (median 533 characters, 1–3
+paragraphs) while the mod ships one for all 1128 at median 106 characters and
+always exactly one paragraph; only 23% of base summaries start with "We", so the
+mod's uniform "We <verb> …" voice is itself the tell. That is why rule `D0`
+makes a description optional unless the entry unlocks hardware or carries
+effects — 1128 paragraphs was never the base game's standard.
+
+Rule `T2` is the counter to the model's one persistent bad habit: it restates
+percentages that the effect line already prints. Numbers are allowed only when
+they appear in the bundle, so "cuts the signal by 28%" fails even though 28 is
+arithmetically right.
+
+**`tiv describe`** drafts into `reviews/<run>/` and never writes `Mods/`. It is
+resumable by construction: every finished entry is its own atomically written
+file, `running` is never persisted (an item file means done, its absence means
+try again), a pid lock refuses a second writer because the endpoint takes one
+caller, a stale lock is taken over rather than honoured, `--limit`/`--interval`
+run a chunk, and SIGINT finishes the entry in flight and saves. Re-running the
+same command continues from the first unfinished entry.
+
+Verified: 82 passed / 1 skipped (10 new tests, including resume, the crash
+window where the item file disagrees with the manifest, the attempt limit, both
+lock directions, "describe must never write `Mods/`", and that `--dry-run`
+creates nothing). A live single-entry run passed the gate at 180.5 s with a
+902-character, two-paragraph description and a grammatical name fix
+("Masked" → "Masking"). Notes row 41.
+
 ## v2.1.0 — 2026-11-28
 
 The graph layer: the first tool that can answer "where does this sit in the

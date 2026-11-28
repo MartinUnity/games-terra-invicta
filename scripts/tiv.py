@@ -125,6 +125,18 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/find_project.py"),
         "find a project by dataName, friendlyName or in-game display name",
     ),
+    "bundle": Command(
+        _py(f"{ANALYSIS}/bundle.py"),
+        "context package for one entry: facts, effects, family, current text",
+    ),
+    "style": Command(
+        _py(f"{ANALYSIS}/style.py"),
+        "house-style rules and the measurements they come from (--measure)",
+    ),
+    "describe": Command(
+        _py("scripts/ai/describe.py"),
+        "draft names/summaries/descriptions into reviews/ (resumable)",
+    ),
     "graph": Command(
         _py(f"{ANALYSIS}/graph.py"),
         "merged tech/project graph: depth, unlocks, cost-to-reach, peers",
@@ -229,7 +241,8 @@ COMMANDS: dict[str, Command] = {
 GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
-        "find", "graph", "game-log", "backup", "weapons", "armor",
+        "find", "graph", "bundle", "style", "game-log", "backup",
+        "weapons", "armor",
         "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
@@ -238,6 +251,7 @@ GROUPS = [
         "descriptions", "fix-unlocks", "loc-prune", "balance-effects",
         "balance-prereqs", "generate", "ai",
     ]),
+    ("Writes reviews/ only -- drafts, never Mods/", ["describe"]),
     ("Writes the save directory", ["cleanup-saves"]),
     ("Writes the game install", ["sync"]),
     ("Repo hygiene", ["test", "lint", "release"]),

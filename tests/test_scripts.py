@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -491,6 +492,7 @@ def test_game_log_missing_explicit_path_fails(tmp_path):
     "command",
     [
         "graph",
+        "style",
         "exotic",
         "analyze-effects",
         "analyze-priority",
@@ -687,3 +689,190 @@ def test_graph_command_reports_a_node():
     assert proc.returncode == 0, proc.stdout[-1500:] + proc.stderr[-1000:]
     assert "cost to reach:" in proc.stdout
     assert "unlocks:" in proc.stdout
+
+
+JOB = REPO / "scripts" / "ai" / "job.py"
+DESCRIBE = REPO / "scripts" / "ai" / "describe.py"
+BUNDLE = REPO / "scripts" / "analysis" / "bundle.py"
+STYLE = REPO / "scripts" / "analysis" / "style.py"
+
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def job():
+    sys.path.insert(0, str(REPO / "scripts" / "ai"))
+    return _load("job_under_test", JOB)
+
+
+@pytest.fixture(scope="module")
+def describe(job):
+    sys.path.insert(0, str(REPO / "scripts" / "ai"))
+    sys.path.insert(0, str(REPO / "scripts" / "analysis"))
+    return _load("describe_under_test", DESCRIBE)
+
+
+GOOD_ANSWER = {
+    "displayName": "Intermediate Signal Masking",
+    "summary": (
+        "We spread command traffic across autonomous routines so our orbital "
+        "presence reads as ordinary commerce."
+    ),
+    "description": (
+        "Masking command traffic is no longer a matter of hiding a single "
+        "transmission. By distributing routine tasking across autonomous "
+        "routines, our control network stops looking like a control network: "
+        "the volume of orders drops, and what remains resembles the ordinary "
+        "chatter of a commercial concern.<br/><br/>The arrangement costs us "
+        "nothing in tempo. Our fleets still move where we send them, but the "
+        "signature they leave behind no longer scales with the size of the "
+        "presence we maintain, which is what the aliens appear to measure."
+    ),
+}
+
+
+def test_job_resumes_after_an_interrupted_run(job, tmp_path):
+    """Progress is the filesystem: a restart continues from the gap.
+
+    The endpoint serves one caller and the job is ~29 hours, so an
+    interrupted run is the normal case, not the failure case.
+    """
+    run = job.Run.create(
+        ["A", "B", "C"], model="m", style_version="s", prompt_sha="p",
+        parent=str(tmp_path),
+    )
+    assert run.pending() == ["A", "B", "C"]
+    run.record("A", {"dataName": "A", "status": job.DONE, "verdict": "pass"})
+    reopened = job.Run.open(run.root)
+    assert reopened.pending() == ["B", "C"]
+    assert reopened.result("A")["verdict"] == "pass"
+
+
+def test_job_never_persists_a_running_state(job, tmp_path):
+    """A killed process must not leave an entry stuck 'in progress'.
+
+    There is deliberately no state a resume could misread: an item file means
+    done, its absence means try again.
+    """
+    run = job.Run.create(
+        ["A"], model="m", style_version="s", prompt_sha="p",
+        parent=str(tmp_path),
+    )
+    assert not os.listdir(os.path.join(run.root, "items"))
+    assert all(
+        item["status"] == "pending" for item in run.manifest["items"].values()
+    )
+    # A file on disk wins over a manifest that disagrees (crash between the
+    # two writes), so the work is not repeated.
+    run.record("A", {"dataName": "A", "status": job.DONE})
+    run.manifest["items"]["A"]["status"] = "pending"
+    run.save()
+    assert job.Run.open(run.root).pending() == []
+
+
+def test_job_gives_up_after_the_attempt_limit(job, tmp_path):
+    """A model that keeps failing must not be retried forever."""
+    run = job.Run.create(
+        ["A"], model="m", style_version="s", prompt_sha="p",
+        parent=str(tmp_path),
+    )
+    for _ in range(job.MAX_ATTEMPTS - 1):
+        run.record("A", {"dataName": "A", "status": job.FAILED})
+        assert run.pending() == ["A"]
+    run.record("A", {"dataName": "A", "status": job.FAILED})
+    assert run.pending() == []
+    assert run.counts()["done"] == 0
+
+
+def test_job_lock_refuses_a_second_writer(job, tmp_path):
+    """Two runs against the shared endpoint is the collision to avoid."""
+    run = job.Run.create(
+        ["A"], model="m", style_version="s", prompt_sha="p",
+        parent=str(tmp_path),
+    )
+    lock_path = os.path.join(run.root, ".lock")
+    Path(lock_path).write_text('{"pid": 1, "since": "now"}')
+    with pytest.raises(job.RunLocked):
+        run.lock().acquire()
+
+
+def test_job_takes_over_a_stale_lock(job, tmp_path):
+    """A crashed run must not block the next one."""
+    run = job.Run.create(
+        ["A"], model="m", style_version="s", prompt_sha="p",
+        parent=str(tmp_path),
+    )
+    Path(os.path.join(run.root, ".lock")).write_text(
+        '{"pid": 999999, "since": "then"}'
+    )
+    with run.lock() as lock:
+        assert lock.acquired
+
+
+def test_describe_records_a_passing_candidate(describe, job, tmp_path):
+    """The happy path writes to reviews/ and leaves Mods/ untouched."""
+    before = snapshot(MODS)
+    code = describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        chat=lambda prompt, temperature=0.4: json.dumps(GOOD_ANSWER),
+        reviews=str(tmp_path),
+    )
+    assert code == 0
+    run = job.Run.latest(str(tmp_path))
+    assert run.counts()["done"] == 1
+    item = run.result("Project_HidingInPlainSight_Intermediate")
+    assert item["verdict"] == "pass"
+    assert item["candidate"]["displayName"] == GOOD_ANSWER["displayName"]
+    assert item["raw"].strip().startswith("{")
+    assert snapshot(MODS) == before, "describe must never write Mods/"
+
+
+def test_describe_fails_a_candidate_quoting_numbers(describe, job,
+                                                    tmp_path):
+    """The model's real habit -- restating percentages -- must not pass.
+
+    Measured on five live calls: it wrote "cuts the signal by 28%" when the
+    effect line already prints that. The gate has to catch it, because the
+    reviewer should be reading prose, not auditing arithmetic.
+    """
+    bad = dict(GOOD_ANSWER)
+    bad["description"] = (
+        "We cut the retaliation signal by 28% while raising presence by "
+        "39%.<br/><br/>That margin holds as long as our fleets stay inside "
+        "the modelled envelope, and it does not require new hulls or new "
+        "weapons, only a different way of issuing orders to the ones we "
+        "already have in service across the system."
+    )
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        chat=lambda prompt, temperature=0.4: json.dumps(bad),
+        reviews=str(tmp_path),
+    )
+    run = job.Run.latest(str(tmp_path))
+    item = run.result("Project_HidingInPlainSight_Intermediate")
+    assert item["verdict"] == "fail"
+    assert "T2" in [problem["rule"] for problem in item["problems"]]
+
+
+def test_describe_dry_run_writes_nothing(describe, tmp_path):
+    """`--dry-run` must not create a run, a lock or an item."""
+    describe.main(
+        ["--new", "Project_25mmAutocannon", "--dry-run"],
+        chat=lambda *a, **k: pytest.fail("dry run must not call the model"),
+        reviews=str(tmp_path),
+    )
+    assert not os.path.exists(os.path.join(str(tmp_path), "")) or not [
+        name for name in os.listdir(str(tmp_path)) if name != ""
+    ]
+
+
+def test_reviews_dir_is_not_shipped():
+    """`reviews/` is a working area, like `backup/`: never in the repo."""
+    text = (REPO / ".gitignore").read_text()
+    assert "/reviews/" in text

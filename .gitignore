@@ -246,3 +246,6 @@ config.yml
 *.bak2
 Game-ModsDir
 Game-ModsDir-Localization
+
+# Batch review output (tiv describe): working area, never shipped.
+/reviews/

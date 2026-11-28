@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Draft display names, summaries and descriptions -- resumably.
+
+Step A4 of `docs/CONTENT_PLAN.md`. Three properties matter more than the
+prompt text, because the prompt can be tuned and the rest cannot be
+recovered:
+
+1. **It never writes `Mods/`.** Candidates land in `reviews/<run>/items/`,
+   one file per entry, with the raw response kept so a bad batch can be
+   reproduced instead of guessed at.
+2. **It resumes.** The endpoint serves one caller at a time and the whole
+   job is ~29 hours at a measured ~90 s per entry, so a run is a sequence of
+   sittings. `--limit N` finishes a chunk; re-running the same command
+   continues from the first unfinished entry (`scripts/ai/job.py`).
+3. **Gates decide, not the model.** `style.check` runs before anything is
+   recorded as acceptable, and a failing entry is recorded as `failed` with
+   its problems rather than silently retried forever.
+
+    ./scripts/tiv.py describe --new Project_X Project_Y --limit 2
+    ./scripts/tiv.py describe --status
+    ./scripts/tiv.py describe --limit 10 --interval 5
+
+Read-only with respect to the mod: `--dry-run` touches nothing at all.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import signal
+import sys
+import time
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
+for extra in (
+    SCRIPT_DIR,
+    os.path.join(REPO_ROOT, "scripts"),
+    os.path.join(REPO_ROOT, "scripts", "analysis"),
+):
+    if extra not in sys.path:
+        sys.path.insert(0, extra)
+
+import bundle as bundle_module  # noqa: E402
+import job as job_module  # noqa: E402
+import style as style_module  # noqa: E402
+from ai import client as ai_client  # noqa: E402
+
+STYLE_VERSION = "style-v1"
+
+STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
+science-fiction grand strategy game. You are given a bundle of facts about one
+research project or technology. Write its name, summary and description.
+
+HOUSE STYLE (measured from the base game, follow it exactly):
+- displayName: a short technical name, 3-48 characters, Title Case, no
+  "Project " prefix, no full stop, no marketing words. Keep the mechanic in the
+  name: if it unlocks a 25mm ETC autocannon, the name says 25mm and ETC.
+- summary: ONE sentence, 20-140 characters, describing what the work does.
+  This is what the research list shows.
+- description: 2-3 paragraphs of 250-1200 characters total, separated by the
+  literal token <br/><br/>. Sober in-world engineering prose, first person
+  plural. Explain what the work achieves and why it matters.
+- NEVER write a number or a percentage: the game prints the effect line
+  itself. No "0.85", no "18%", no "+85%".
+- NEVER use internal vocabulary: no "multiplier", "effect", "contexts",
+  "alien hate", "dataName", "techCategory". Write about the world, not the
+  data model.
+- Do not invent mechanics that are not in the bundle.
+
+Return ONLY this JSON, nothing else:
+{"displayName": "...", "summary": "...", "description": "..."}
+If the bundle marks description_needed false, return "" for description.
+"""
+
+PROMPT_SHA = hashlib.sha256(
+    (STYLE_PROMPT + STYLE_VERSION).encode("utf-8")
+).hexdigest()[:12]
+
+JSON_BLOCK = re.compile(r"\{.*\}", re.DOTALL)
+
+
+class Stop:
+    """Cooperative stop: finish the entry in flight, then leave cleanly."""
+
+    def __init__(self) -> None:
+        self.requested = False
+        self.signum = None
+
+    def install(self) -> "Stop":
+        def handler(signum, _frame):
+            self.requested = True
+            self.signum = signum
+            print(
+                f"\nreceived signal {signum}; finishing the current entry "
+                "and saving. Run the same command again to resume.",
+                flush=True,
+            )
+
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            try:
+                signal.signal(sig, handler)
+            except (ValueError, OSError):  # pragma: no cover - non-main thread
+                pass
+        return self
+
+
+def build_prompt(bundle: dict) -> str:
+    facts = json.dumps(bundle, indent=1, ensure_ascii=False)
+    return f"{STYLE_PROMPT}\nBUNDLE:\n{facts}\n"
+
+
+def parse_answer(raw: str) -> dict:
+    """Extract the JSON object, tolerating prose or a code fence around it."""
+    match = JSON_BLOCK.search(raw or "")
+    if not match:
+        raise ValueError("no JSON object in the answer")
+    payload = json.loads(match.group(0))
+    if not isinstance(payload, dict):
+        raise ValueError("answer was not a JSON object")
+    return payload
+
+
+def process_one(
+    name: str,
+    context: bundle_module.Context,
+    run: job_module.Run,
+    chat,
+    temperature: float,
+    dry_run: bool = False,
+) -> dict:
+    """One entry: bundle, ask, gate, record. Returns what was recorded."""
+    bundle = context.bundle(name)
+    if not bundle.get("known"):
+        return {
+            "dataName": name,
+            "status": job_module.FAILED,
+            "problems": [{"rule": "X1", "message": "not in merged tables"}],
+        }
+    prompt = build_prompt(bundle)
+    if dry_run:  # no model call, no writes
+        return {
+            "dataName": name,
+            "status": "dry-run",
+            "prompt_chars": len(prompt),
+            "description_needed": bundle["description_needed"],
+        }
+
+    started = time.time()
+    raw = chat(prompt, temperature=temperature)
+    latency = time.time() - started
+    try:
+        answer = parse_answer(raw)
+    except (ValueError, json.JSONDecodeError) as exc:
+        payload = {
+            "dataName": name,
+            "status": job_module.FAILED,
+            "verdict": "fail",
+            "error": f"{type(exc).__name__}: {exc}",
+            "raw": raw,
+            "latency_s": round(latency, 1),
+            "timestamp": job_module.now_iso(),
+            "problems": [{"rule": "X2", "message": "unparseable answer"}],
+            "bundle": bundle,
+        }
+        run.record(name, payload)
+        return payload
+
+    problems = style_module.check(
+        answer.get("displayName"),
+        answer.get("summary"),
+        answer.get("description"),
+        facts=context.facts_text(bundle),
+        description_required=bundle.get("description_needed", False),
+    )
+    payload = {
+        "dataName": name,
+        "status": job_module.DONE if not problems else job_module.FAILED,
+        "verdict": "pass" if not problems else "fail",
+        "candidate": {
+            "displayName": answer.get("displayName"),
+            "summary": answer.get("summary"),
+            "description": answer.get("description"),
+        },
+        "current": bundle["current"],
+        "problems": problems,
+        "raw": raw,
+        "model": run.manifest.get("model"),
+        "style_version": STYLE_VERSION,
+        "prompt_sha": PROMPT_SHA,
+        "latency_s": round(latency, 1),
+        "timestamp": job_module.now_iso(),
+        "bundle": bundle,
+    }
+    run.record(name, payload)
+    return payload
+
+
+def render_status(run: job_module.Run) -> str:
+    counts = run.counts()
+    eta = run.eta_seconds()
+    hours = f"{eta / 3600:.1f}h" if eta else "unknown"
+    return (
+        f"run {counts['run']} ({counts['model']})\n"
+        f"  total {counts['total']}  done {counts['done']}  "
+        f"pending {counts['pending']}  failed {counts['failed']}  "
+        f"exhausted {counts['exhausted']}\n"
+        f"  estimated remaining: {hours}"
+    )
+
+
+def main(
+    argv: list[str] | None = None,
+    chat=None,
+    reviews: str | None = None,
+) -> int:
+    """`chat` and `reviews` are injection seams for the tests."""
+    reviews = reviews or os.environ.get("TI_REVIEWS_DIR") \
+        or job_module.REVIEWS
+    parser = argparse.ArgumentParser(
+        description="Draft naming for entries, resumably, into reviews/."
+    )
+    parser.add_argument("--new", nargs="+", metavar="NAME",
+                        help="start a run over these entries")
+    parser.add_argument("--all", action="store_true",
+                        help="start a run over every mod project and tech")
+    parser.add_argument("--run", metavar="DIR", help="resume this run")
+    parser.add_argument("--status", action="store_true",
+                        help="show progress of the newest run")
+    parser.add_argument("--limit", type=int, default=5,
+                        help="process at most N pending entries (default 5)")
+    parser.add_argument("--interval", type=float, default=0,
+                        help="seconds to wait between entries")
+    parser.add_argument("--temperature", type=float, default=0.4)
+    parser.add_argument("--model", default=None)
+    parser.add_argument("--dry-run", action="store_true",
+                        help="build prompts, call nothing, write nothing")
+    args = parser.parse_args(argv)
+
+    if args.status:
+        run = (
+            job_module.Run.open(args.run) if args.run
+            else job_module.Run.latest(reviews)
+        )
+        if run is None:
+            print(f"no runs yet under {reviews}")
+            return 0
+        print(render_status(run))
+        return 0
+
+    context = bundle_module.Context()
+    chat_fn = chat or ai_client.chat
+
+    if args.new or args.all:
+        if args.all:
+            names = sorted(context.projects) + sorted(context.techs)
+        else:
+            names = args.new
+        if args.dry_run:
+            prompts = [build_prompt(context.bundle(n)) for n in names[:3]]
+            print(
+                f"dry run: {len(names)} entries would be queued; "
+                f"sample prompt {len(prompts[0])} chars"
+            )
+            return 0
+        run = job_module.Run.create(
+            names,
+            model=args.model or ai_client.resolve_model(),
+            style_version=STYLE_VERSION,
+            prompt_sha=PROMPT_SHA,
+            parent=reviews,
+        )
+        print(
+            f"started {os.path.basename(run.root)} "
+            f"with {len(names)} entries"
+        )
+    else:
+        run = (
+            job_module.Run.open(args.run) if args.run
+            else job_module.Run.latest(reviews)
+        )
+        if run is None:
+            parser.error("no run to resume; use --new NAME... or --all")
+        print(render_status(run))
+
+    pending = run.pending()[: max(args.limit, 0)]
+    if not pending:
+        print("nothing pending")
+        return 0
+    if args.dry_run:
+        for name in pending:
+            info = process_one(
+                name, context, run, chat_fn, args.temperature, dry_run=True
+            )
+            print(f"  would write {info['dataName']} "
+                  f"({info['prompt_chars']} char prompt)")
+        print("dry run: nothing written")
+        return 0
+
+    stop = Stop().install()
+    processed = 0
+    with run.lock():
+        for name in pending:
+            if stop.requested:
+                break
+            payload = process_one(
+                name, context, run, chat_fn, args.temperature
+            )
+            processed += 1
+            verdict = payload.get("verdict", "error")
+            print(
+                f"[{processed}/{len(pending)}] {name}: {verdict}"
+                + (
+                    " -- " + ", ".join(
+                        p["rule"] for p in payload.get("problems", [])
+                    )
+                    if payload.get("problems") else ""
+                ),
+                flush=True,
+            )
+            job_module.sleep_between(args.interval)
+    print(render_status(run))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
