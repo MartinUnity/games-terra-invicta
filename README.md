@@ -39,9 +39,10 @@ Two symlinks point into the game install and are read-only from our side:
 python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 
-./.venv/bin/python -m pytest     # 13 checks over the real mod data
-./tools/lint.sh                  # flake8 with a ratchet
-./tools/check_structure.sh       # version == ModInfo == changelog
+./scripts/tiv.py                 # list every tool, grouped by risk
+./scripts/tiv.py test            # the harness over the real mod data
+./scripts/tiv.py lint            # flake8 with a ratchet
+./scripts/tiv.py release         # version == ModInfo == changelog
 ```
 
 No tests or packaging beyond that — there is no `pip install -e .`, and
@@ -51,17 +52,23 @@ nothing here is published as a library.
 
 | I want to... | Run |
 |---|---|
-| Validate all mod JSON | `python3 scripts/mods/validate.py` |
+| See every available tool | `./scripts/tiv.py` |
+| Validate all mod JSON | `./scripts/tiv.py validate` |
+| Audit localization | `./scripts/tiv.py loc` |
 | See which script does what | [docs/SCRIPTS.md](docs/SCRIPTS.md) |
-| Push the mod into the game | `./sync_mods.sh --dry-run` then `./sync_mods.sh` |
+| Push the mod into the game | `./scripts/tiv.py sync` (dry-run) then `--apply` |
 | Back up the mod before a bulk edit | `tools/backup_data.sh --archive <label>` |
-| Run the savegame dashboard | `./runme.sh start streamlit` |
-| Extract savegame data | `./runme.sh start extraction` |
-| Stop everything | `./runme.sh stop` |
+| Run the savegame dashboard | `./scripts/tiv.py start streamlit` |
+| Extract savegame data | `./scripts/tiv.py start extraction` |
+| Stop everything | `./scripts/tiv.py stop` |
 
-`runme.sh` supervises exactly three processes: `extraction`, `cleanup`,
-`streamlit`. It lives at the repo root and treats its own directory as the
-base directory (`TERRA_INV_DIR` overrides).
+`tiv` refuses to run a `Mods/`-writing command unless you pass its
+`--dry-run` or `--apply` flag, and never pushes to the game install
+without `--apply`.
+
+`runme.sh` still supervises exactly three long-running processes:
+`extraction`, `cleanup`, `streamlit`. `tiv` delegates to it — one-shot
+commands go through `tiv`, daemons through `runme.sh`.
 
 ## Where things are written down
 

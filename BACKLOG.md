@@ -13,8 +13,8 @@ a phase before the previous one is verified.
 | 0 | Adopt the `agents-template` workflow: constitution, backlog, evidence log, module docs, changelog, lockstep gate, test harness | **done** (v1.1.0, item #1) |
 | 1 | Repo surface: declutter root, dead dirs, settle `one_off/`, merge `ai-worker/` into `scripts/ai/` | **done** (v1.1.1, items #8-10) |
 | 2 | Docs merge: fold README/`MOD_SUMMARY`/`one_off_docs`/`adding_projects`/`ai_guidelines`/`log_errors` into the canonical five; delete the rest | **done** (v1.1.2, items #14, #18) |
-| 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | **next** — items #11, #15 |
-| 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | open — item #2 |
+| 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | **done** (v1.2.0, items #11, #15) |
+| 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | **next** — item #2 |
 | 5 | LLM layer: OpenAI-compatible client against the live endpoint, config reconciled | open — items #5, #6 |
 | 6 | Mod content work | not started |
 
@@ -36,11 +36,11 @@ is **triaged, not deleted**.
 | 8 | Merge `ai-worker/` into `scripts/ai/` | done | v1.1.1. `llm-config.yml`, `prompts.md`, `schema.json`, `effect_whitelist.txt` and `staging/` now sit beside the code; `ai-worker/` is gone. `README.md` (documented files that never existed) and `requirements.txt` (its 3 deps were already in the root one) were dropped. `AI_DIR` in `worker.py`/`runner.py` is now the module's own directory. |
 | 9 | Remove the dead `scripts/utils/` directory | done | v1.1.1. Held only stale `.pyc` for `ai_prompts`/`ai_runner`/`ai_selection`/`ai_worker_helpers`/`mining_leveler` — modules that had already moved to `scripts/ai/`. No `.py` files, nothing imported it. |
 | 10 | Declutter the repo root | done | v1.1.1. New layout: `scripts/data/` (`extraction.py`, `show-data.py`, `config.py`, `cleanup_saves.py`), `data/` (the two CSVs, `project_effects.txt`, `update_effects.txt`, `dashboard_state.json`), `assets/` (`longwar.png`). Root is now 11 files. Left in place deliberately: `config.yml` (your local nation list), `runme.sh`, `sync_mods.sh`, the workspace file, and the symlinks. |
-| 11 | Consolidate the overlapping validators | open | `scripts/mods/validate.py`, `loc_audit.py` and `check_localization.py` all inspect localization with different rules; `check_armor.py`/`check_drives.py`/`check_weapons.py` are 6-line shims into `balance_checker/`. One entry point, one rule set. |
+| 11 | Consolidate the overlapping validators | done | v1.2.0. `scripts/mods/validate.py`, `loc_audit.py` and `check_localization.py` all inspect localization with different rules; `check_armor.py`/`check_drives.py`/`check_weapons.py` are 6-line shims into `balance_checker/`. Resolved: localization rules now live only in `loc_audit.py` (`validate.py` delegates to it and owns just the base-game cross-checks); `check_localization.py` was a strict subset, already wrong about base-derived projects, and is deleted; the three `check_*.py` shims are deleted because `tiv` dispatches `balance_checker/` as modules. |
 | 12 | Add a prereq-namespace check to the harness | open | The four-part namespace (notes row 3) is the contract most likely to be broken by a bulk edit, and a project-only check misreports it 225 times. |
 | 13 | Decide the fate of 33 stale branches | open | Local and remote branches date back a long way; none are merged or tagged. Prune after `v1.0.0` makes `main` a trustworthy baseline. |
 | 14 | Migrate `Mods/ModInfo.json`'s TODO payload out of the mod file | done | v1.1.2. `ModInfo.json` is now Title/Description/Version/Author only. The payload was migrated rather than deleted, because verification contradicted "all added": the guns and the `DONE -` items check out, but **all 12 missile variants are absent** (notes row 16) — now items #20-21. Two `THINGS_TO_CHANGE` asks became #22. |
-| 15 | Give the `scripts/` tree a single documented entry point | open | `runme.sh` supervises three processes by name; the other ~30 scripts each have bespoke flags documented in `README.md`. Needs one convention. `docs/SCRIPTS.md` is the interim index. |
+| 15 | Give the `scripts/` tree a single documented entry point | done | v1.2.0. `runme.sh` supervises three processes by name; the other ~30 scripts each have bespoke flags documented in `README.md`. `scripts/tiv.py` is now that entry point: one command table, grouped by whether the command reads or writes, dispatching by subprocess so no check is duplicated. `runme.sh` keeps the daemons. Two safety nets: `sync` is dry-run unless `--apply`, and any `Mods/`-writing command exits 2 unless given `--dry-run`/`--apply`. |
 | 16 | 3 projects grant no effects | done | v1.1.3. `Project_MiniatureWaterHeatSink`, `Project_ScrappedAluminiumFoamPlating`, `Project_ScrappedAluminiumFinRadiator` have `effects: null` while being otherwise complete, so researching them does nothing. Found by the new harness on its first run. Not a content gap: all three unlock equipment via `requiredProjectName` on the heat-sink/armour/radiator template, which is how the other 117 unlock-by-reference projects work too. They were simply missing `"effects": []`. A test now asserts every project declares the key. |
 | 17 | Duplicate localization key | done | v1.1.3. `TIProjectTemplate.description.Project_PointDefenseArray_T0` is defined twice in `Mods/Localization/en/TIProjectTemplate.en`; the second silently wins. No decision was needed after all: both occurrences held **identical text**, so the second was a pure copy-paste and was deleted. The file has no duplicate keys now. |
 | 19 | Decide what `Mods/longwar.png` is for | open | Untracked, 710KB, and **not** a copy of `assets/longwar.png` (8.7MB) — `cmp` says they differ. `Mods/ModInfo.json` has no image key, so nothing in the repo references it, yet `sync_mods.sh` ships it into the game's mod directory. Either it is the mod manager's preview image (then track it and say so) or it is debris (then remove it). Needs a decision, not a guess. **Deferred by the user 2026-07-24**: their recollection is that the original is ~8.7MB and the mod-manager/Steam side has a size limit, so `Mods/longwar.png` is a downscaled derivative — explicitly a guess, and harmless either way. Revisit when working on the mod files proper. |
@@ -50,6 +50,7 @@ is **triaged, not deleted**.
 | 21 | Add MRK 1-3 variants for the three ETC guns | open | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. |
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
 | 23 | Add the DLC scenario namespaces to the harness | open | Notes row 18: `DLC_Content/DarkSkies/{2003,Broken_Earth}_Scenario/Templates` overlay their own projects and techs (30+16 projects and 3+1 techs not in the StreamingAssets base set). No mod prereq resolves only there today, so nothing is broken — but the four-part namespace is not the full universe. Must skip cleanly when the DLC is absent. |
+| 26 | Explain `WorkshopItemInfo.xml` and `ItemData.txt` | open | Both live only in the installed mod directory, not in the repo (notes row 22). `sync_mods.sh` now excludes them so a sync cannot delete them, but nobody knows whether they are Steam-generated, game-generated, or hand-made — and whether they should be tracked here either. Needed before the next Workshop upload. |
 | 25 | Verify merge-vs-replace semantics, and stop overriding core content | open | Two linked questions the user raised. **(a)** Does the engine merge a partial template override with the base entry, or replace it outright? Unverified; the user completed a full game with the mod as-is, which suggests merge (notes row 19). **(b)** The mod overrides base data in **four** template files, 17 entries total (notes row 20) — projects, hab modules, regions and one effect. Find a mechanism for extending core content that does not shadow it, and retire these overrides. A harness test currently fails on any NEW override, with the 17 allowlisted, so the inventory cannot grow by accident. |
 | 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
 Item lifecycle:
@@ -210,3 +211,41 @@ Item lifecycle:
   checkers still exist (`validate.py`, `loc_audit.py`,
   `check_localization.py`), and `scripts/` still has no entry-point
   convention. Item #25 is the interesting design work when we get to it.
+
+2026-07-24 — session on Phase 3 (items #11, #15):
+- Version `v1.2.0`. `scripts/tiv.py` is the single entry point; four
+  redundant entry-point files deleted; localization rules collapsed into
+  `loc_audit.py`.
+- **Design decision worth recording:** `tiv` dispatches by *subprocess*,
+  not by import. That keeps each script the only source of truth for its
+  own rules and avoids the import gymnastics that `balance_checker/`'s
+  relative imports would otherwise force. Cost: one process per command,
+  which is irrelevant at this scale.
+- **A live hazard found by running the dry-run** (notes row 22):
+  `sync_mods.sh` would have deleted `WorkshopItemInfo.xml` and
+  `ItemData.txt` from the installed mod, taking the Workshop metadata with
+  them. Both rsync calls had their own duplicated exclude list; now one
+  shared `EXCLUDES` array. Deletions 2 -> 0. Provenance still unknown —
+  item #26.
+- **`balance_checker/` can only run as modules** (notes row 23): relative
+  imports. That is why the three `check_*.py` shims existed at all, and
+  why `tiv` uses `-m` + `syspath=` instead of file paths.
+- Lint 1349 -> 1327 on zero-risk categories only. The 16 f-string fixes
+  were `eval`-compared against the originals first, because one used
+  escaped `{{braces}}` where dropping the `f` silently changes output.
+  All 10 touched modules imported afterwards.
+- **Deliberately not done:** the remaining ~1189 `E501` long lines. At 100
+  columns 505 violations remain, so there is no cheap lever, and a `black`
+  reformat is one unreviewable diff across nearly every file. If we want it
+  gone, it needs its own version and a decision on the target width (the
+  old AGENTS.md said 79; the code was written nearer 100).
+- Verified by execution, output read: `pytest` 19 passed, including two new
+  tests — a drift guard over the `tiv` command table (mutation-tested by
+  pointing `validate` at a missing file) and a safety-net test asserting a
+  bare `generate` exits 2 and leaves `TIProjectTemplate.json`
+  byte-identical. `validate`, `loc`, `weapons` all exit 0 through `tiv`;
+  `tiv sync` defaults to dry-run; `check_structure --tag` passing.
+- Next step: Phase 4 (item #2) — deepen the harness beyond data integrity
+  to cover `scripts/` behaviour, plus item #23 (DLC scenario namespaces).
+  Item #25 (merge-vs-replace + retiring the 17 core overrides) is the
+  biggest open design question and is worth its own session.

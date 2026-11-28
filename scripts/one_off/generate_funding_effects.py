@@ -345,15 +345,15 @@ def print_summary():
             tier_counts["20%"] += 1
             total += 20
 
-    print(f"\n=== Summary ===")
+    print("\n=== Summary ===")
     print(f"Total projects: {len(NEW_PROJECTS)}")
     print(f"Total effects: {len(NEW_EFFECTS)}")
-    print(f"\nEffect tier distribution:")
+    print("\nEffect tier distribution:")
     for tier, count in sorted(tier_counts.items()):
         pct = int(tier.rstrip('%'))
         print(f"  {tier}: {count} projects ({count * pct}% contribution)")
     print(f"\nGrand total: {total}%")
-    print(f"\nProjects per tech category:")
+    print("\nProjects per tech category:")
     for cat, count in sorted(cat_counts.items()):
         print(f"  {cat}: {count}")
 

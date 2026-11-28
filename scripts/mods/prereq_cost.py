@@ -83,7 +83,7 @@ def cmd_cost(args: argparse.Namespace, registry: dict[str, dict]) -> None:
         # Try fuzzy match
         candidates = [k for k in registry if name.lower() in k.lower()]
         if candidates:
-            print(f"Exact match not found. Did you mean one of:")
+            print("Exact match not found. Did you mean one of:")
             for c in candidates[:5]:
                 print(f"  {c}")
         else:
@@ -213,7 +213,7 @@ def cmd_suggest(args: argparse.Namespace, registry: dict[str, dict]) -> None:
             "suggested_prereqs": [{"dataName": k, "cost": c, "category": cat} for k, c, cat in selected],
             "new_total": new_total,
         }
-        print(f"\nJSON output:")
+        print("\nJSON output:")
         print(json.dumps(out, indent=2))
 
 
@@ -238,7 +238,7 @@ def cmd_chain(args: argparse.Namespace, registry: dict[str, dict]) -> None:
         print(f"  {p:<50} cost={self_cost:>6,}  total_chain={total:>8,}  [{cat}]")
 
     if alts:
-        print(f"\nAlternate prereqs:")
+        print("\nAlternate prereqs:")
         for k, v in alts.items():
             self_cost = registry.get(v, {}).get("researchCost", 0)
             total, _ = calc_cost(v, registry)

@@ -8,6 +8,8 @@ says so -- that is the point of keeping it.
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 
 from conftest import BASE, LOC, MODS, REPO, load_json, parse_loc
 
@@ -351,6 +353,64 @@ def test_effect_localization_still_uses_placeholders():
         "no {8} specifier found; multiplicative effects broken?"
     )
     assert "{18}" in found, "no {18} specifier found; inverse effects broken?"
+
+
+# --- the dispatcher must not drift from the scripts it points at --------
+
+
+def test_tiv_dispatches_only_to_files_that_exist():
+    """Every `tiv` command must point at something real.
+
+    Catches the ordinary decay where a script is moved or deleted and the
+    entry point keeps advertising it. Module targets (`-m pkg.mod`) are
+    resolved through the command's own PYTHONPATH entry.
+    """
+    from scripts import tiv
+
+    missing: list[str] = []
+    for name, cmd in tiv.COMMANDS.items():
+        target = list(cmd.target)
+        for i, part in enumerate(target):
+            if part == sys.executable or part.startswith("-"):
+                continue
+            if target[i - 1] == "-m":
+                base = REPO / (cmd.syspath or "")
+                mod_file = (base / part.replace(".", "/")).with_suffix(
+                    ".py"
+                )
+                top = base / part.split(".")[0]
+                if mod_file.exists():
+                    continue
+                if top.is_dir():
+                    # ours, but the module file is gone
+                    missing.append(f"{name}: module {part}")
+                # otherwise it is an external tool (e.g. pytest)
+                continue
+            if "/" in part or part.endswith(".py"):
+                if not (REPO / part.lstrip("./")).exists():
+                    missing.append(f"{name}: {part}")
+    assert not missing, f"tiv points at missing targets: {missing}"
+
+
+def test_tiv_refuses_a_mutating_command_without_a_dry_run_flag():
+    """The safety net must actually fire, and change nothing.
+
+    `generate` rewrites Mods/ when applied, so the dispatcher must refuse
+    to run it bare.
+    """
+    before = (REPO / "Mods" / "TIProjectTemplate.json").read_bytes()
+    proc = subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "tiv.py"), "generate"],
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+    )
+    assert proc.returncode == 2, (
+        f"expected refusal (exit 2), got {proc.returncode}: {proc.stdout}"
+    )
+    assert "rewrite Mods/" in proc.stderr, proc.stderr
+    after = (REPO / "Mods" / "TIProjectTemplate.json").read_bytes()
+    assert before == after, "a refused command still modified the data"
 
 
 def test_version_file_matches_modinfo():

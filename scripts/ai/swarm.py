@@ -408,7 +408,7 @@ Example format:
             print(f"   Category: {cat}")
             print(f"   Short: {short}")
             print(f"   Workers: {', '.join(str(w) for w in info['workers'])}")
-            print(f"   Metadata: {{owner: , notes: , confidence: }}")
+            print("   Metadata: {owner: , notes: , confidence: }")
             idx += 1
 
         # report near-matching short_summaries groups
@@ -450,9 +450,9 @@ Example format:
         print(f"⏱️ Total swarm time: {total_time:.1f}s")
 
     except json.JSONDecodeError as e:
-        print(f"❌ FAILED! The Worker generated invalid JSON.")
+        print("❌ FAILED! The Worker generated invalid JSON.")
         print(f"🔍 Error details: {e}")
-        print(f"\nRaw output received:")
+        print("\nRaw output received:")
         print(json_output)
         print("\nAttempting to show cleaned attempt:")
         try:

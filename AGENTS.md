@@ -40,18 +40,24 @@ else lives in the docs index at the bottom — read those on demand.
 
 | Command | What it does / when to run it |
 |---|---|
-| `python3 -m pytest` | test harness; run after ANY change to `Mods/` or `scripts/` |
+| `./scripts/tiv.py` | **the entry point** — lists every tool, grouped by whether it writes |
+| `./scripts/tiv.py validate` | read-only validator over all mod JSON + localization |
+| `./scripts/tiv.py test` | test harness; run after ANY change to `Mods/` or `scripts/` |
 | `tools/lint.sh` | flake8 with a ratchet — the violation count may fall, never rise |
 | `tools/lint.sh --strict` | fail on any violation in `tests/` (new code stays clean) |
 | `tools/lint.sh --report` | worst-offending files; changes nothing |
-| `./sync_mods.sh --dry-run` | preview the push of `Mods/` into the game; **always** dry-run first |
-| `./sync_mods.sh` | push `Mods/` to the game's enabled-mod dir |
+| `./scripts/tiv.py sync` | preview the push of `Mods/` into the game (dry-run by default) |
+| `./scripts/tiv.py sync --apply` | push `Mods/` to the game's enabled-mod dir |
 | `tools/check_structure.sh` | version/tag/changelog lockstep gate |
-| `python3 scripts/mods/validate.py` | read-only validator over all mod JSON |
 
 Python lives in `.venv/` (`./.venv/bin/python`). Dev deps:
 `pip install -r requirements-dev.txt`. Lint config is `.flake8`; pytest
 config is `pyproject.toml`.
+
+**Adding a tool means adding a `tiv` command.** A script with no entry
+in `scripts/tiv.py` is invisible, and one that points at a moved file
+fails the harness (`test_tiv_dispatches_only_to_files_that_exist`).
+The command table is the inventory; keep it honest.
 
 Lint debt is a **ratchet**: 1358 pre-existing violations are recorded in
 `tools/lint_baseline.txt` and new code must not add to that number. Fix

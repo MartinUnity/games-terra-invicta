@@ -1,25 +1,38 @@
 # SCRIPTS — which script for which job
 
-The `scripts/` tree grew organically: ~30 entry points, no naming
-convention, and the folder names do not tell you whether a script will
-**read** your mod or **rewrite** it. This file is the index. Fixing the
-underlying layout is backlog item #15; until then, read this first.
+**Start here: `./scripts/tiv.py`.** It is the single entry point, and it
+knows which commands read and which write. Every script below is still
+runnable directly; `tiv` just gives one naming convention and one place
+that lists them.
 
-Classified by measured behaviour (grep for write calls), not by folder
-name. **"Writes" means it edits `Mods/`** — those need a dry-run and an
-archive first (`tools/backup_data.sh --archive <label>`).
+```bash
+./scripts/tiv.py                 # list commands, grouped by risk
+./scripts/tiv.py validate        # run one
+./scripts/tiv.py generate --help # flags pass through unchanged
+```
+
+Two deliberate safety behaviours live in the dispatcher:
+
+- `tiv sync` runs `sync_mods.sh --dry-run` unless you pass `--apply`. It
+  is the only command that writes into the game installation.
+- a command that rewrites `Mods/` **refuses to run** unless you pass the
+  script's own `--dry-run` or `--apply`. It cannot be run bare by
+  accident.
+
+`runme.sh` is not replaced: it supervises the three long-running
+processes (PID files, logs, restart). `tiv start|stop|restart|status|logs`
+delegates to it. Division: `tiv` = one-shot commands, `runme.sh` = daemons.
 
 ## The rule that matters
 
-Before running anything in the **writes** column:
+Before running anything that writes `Mods/`:
 
 ```bash
 tools/backup_data.sh --archive before-<script-name>
-./sync_mods.sh --dry-run      # only if the script touched Mods/
+./scripts/tiv.py sync          # dry-run by default; --apply to push
 ```
 
-Most destructive scripts take `--dry-run` / `--apply`. Use it. A
-`--dry-run` that prints nothing is a bug in the script, not a no-op.
+A `--dry-run` that prints nothing is a bug in the script, not a no-op.
 
 ## Savegame pipeline — `scripts/data/`
 
@@ -41,11 +54,8 @@ file's own location. The other three import it. |
 |---|---|---|
 | `scripts/mods/validate.py` | no | The main read-only validator over all mod JSON. Run this first. |
 | `scripts/mods/scan_effects.py` | no | Count effect occurrences across projects. |
+| `scripts/mods/balance_checker/{weapons,armor,drives}.py` | no | Capability scoring + prereq-cost outliers. **Run as modules** (`tiv weapons`): they use relative imports, so `python -m balance_checker.weapons` with `PYTHONPATH=scripts/mods`. |
 | `scripts/mods/prereq_cost.py` | no | Total prereq cost per project; suggests chains. |
-| `scripts/mods/check_localization.py` | no | Check mod entries against the `.en` files. |
-| `scripts/mods/check_weapons.py` | no | 6-line shim → `balance_checker/weapons.py`. |
-| `scripts/mods/check_armor.py` | no | 6-line shim → `balance_checker/armor.py`. |
-| `scripts/mods/check_drives.py` | no | 6-line shim → `balance_checker/drives.py`. |
 | `scripts/mods/generate_weapon.py` | no | Computes weapon templates and **prints** them; you paste or pipe. |
 | `scripts/one_off/analyze_*.py` (7 files) | no | Balance analysis: all effects, priority effects, weapons, heatsinks, radiators, power plants. |
 | `scripts/one_off/validate_exotic_prereqs.py` | no | Verifies exotic-material items have Exotics in the prereq chain. |

@@ -6,6 +6,66 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.2.0 — 2026-07-24
+
+Phase 3: one entry point for ~30 scripts, one rule set for localization,
+and the first real cut into the lint debt.
+
+**`./scripts/tiv.py`** is now the front door. It holds a single command
+table covering every tool, grouped by whether the command reads or writes,
+and dispatches by subprocess so each script stays the only source of truth
+for its own rules — the dispatcher reimplements no checks. `tiv` with no
+arguments lists everything; an unknown name gets a "did you mean".
+
+Two safety behaviours, aimed at the two ways this repo can hurt itself:
+
+- `tiv sync` silently adds `--dry-run` unless you pass `--apply`. It is the
+  only command that writes into the game installation.
+- any command that rewrites `Mods/` **exits 2** unless you passed the
+  script's own `--dry-run` or `--apply`. It cannot be run bare by accident,
+  which matters because several of them rewrite hundreds of entries.
+
+`runme.sh` survives as the daemon supervisor; `tiv start|stop|status`
+delegates to it. The division is now documented: `tiv` = one-shot commands,
+`runme.sh` = long-running processes.
+
+**Four entry points deleted.** `check_localization.py` was a strict subset
+of `loc_audit.py` — displayName+summary for one template, hardcoded prefix
+— and had become actively wrong, since it knew nothing about projects that
+inherit base-game localization. The three `check_{weapons,armor,drives}.py`
+shims existed only because `balance_checker/` uses relative imports and so
+can only run as `-m`; `tiv` dispatches it that way directly. Localization
+rules now live in exactly one file, with `validate.py` delegating.
+
+**A live hazard found by running the dry-run.** `sync_mods.sh --dry-run`
+revealed that a plain sync would delete `WorkshopItemInfo.xml` and
+`ItemData.txt` from the installed mod: both exist only on the destination
+side, so `rsync --delete` removes them, taking the Steam Workshop item
+metadata with them. The two rsync invocations had also duplicated their
+exclude list, which is how it drifted. One shared `EXCLUDES` array now
+serves both, and dry-run deletions went 2 → 0. What those two files
+actually are is still unknown (item #26).
+
+Lint: 1349 → **1327** by clearing every zero-risk category — 16 f-strings
+without placeholders, and the trailing-whitespace/EOF family. The
+placeholder fix was not blind: each rewritten literal was `eval`-compared
+against the original, which matters because one of them
+(`swarm.py:411`) used escaped `{{braces}}` and naively dropping the `f`
+would have changed its output. All 10 touched modules were then imported to
+prove they still load. The remaining 1,189-odd `E501` long lines are
+untouched deliberately: at 100 columns 505 violations remain, so there is
+no cheap lever, and a `black` reformat would touch nearly every file in one
+unreviewable diff. That is a decision, not an oversight.
+
+Verification, output read: `pytest` **19 passed** — the two new tests are a
+drift guard (every `tiv` command must point at a file that exists) and a
+safety-net test (a bare `generate` must exit 2 *and leave the data
+byte-identical*). The drift guard was mutation-tested by pointing
+`validate` at a nonexistent file — it failed naming the command, then
+passed on restore. `validate.py`, `loc_audit.py`, `tiv weapons` all exit 0
+from the new entry point; `tiv sync` defaults to dry-run; `check_structure
+--tag` passing; lint ratchet lowered to 1327 with `tests/` strict-clean.
+
 ## v1.1.3 — 2026-07-24
 
 Closes the three data questions, and in doing so found that two of them

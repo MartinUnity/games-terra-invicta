@@ -117,7 +117,7 @@ writes/no-writes classification: `docs/SCRIPTS.md`.
 
 | Role | Inspect and correct authored mod data. |
 |---|---|
-| Notes | Three overlapping localization checkers (`validate.py`, `loc_audit.py`, `check_localization.py`) with different rules — backlog #11. `balance_checker/` holds the real scoring logic; `check_weapons.py`/`check_armor.py`/`check_drives.py` are 6-line shims onto it. |
+| Notes | Localization rules live in **one** place: `loc_audit.py`. `validate.py` delegates to it for orphans/missing/partial and owns only the cross-checks against the base game. The old third checker (`check_localization.py`) and the three `check_*.py` shims are gone — `tiv` dispatches to `balance_checker/` directly. |
 
 ### Root entry points
 
@@ -128,6 +128,15 @@ writes/no-writes classification: `docs/SCRIPTS.md`.
 | `scripts/data/show-data.py` | Streamlit dashboard | Reads those CSVs. |
 | `runme.sh` | Process supervisor | Manages exactly three names: `extraction`, `cleanup`, `streamlit`. `BASE_DIR` is its own directory; env `TERRA_INV_DIR` overrides it. |
 | `sync_mods.sh` | Push to game install | `rsync -a --delete` into `Mods/Enabled/LongWar`, excluding `*.bak*`. |
+
+### `scripts/tiv.py`
+
+| Role | The single entry point: one command table for the whole repo. |
+|---|---|
+| Owns | The command list, each with a `writes` classification (`reads`, `Mods/`, `save directory`, `game install`). |
+| Calls | Nothing directly — it dispatches by **subprocess** to the script that owns each rule, so no check is duplicated here and each script stays the source of truth. |
+| Data | `syspath=` adds a directory to `PYTHONPATH` for scripts that import a sibling package by bare name (`balance_checker`), which is why `weapons`/`armor`/`drives` are invoked as `-m balance_checker.x` rather than by path. |
+| Notes | Two safety behaviours: `sync` force-adds `--dry-run` unless `--apply` is given, and any `Mods/`-writing command **exits 2** unless the caller passed `--dry-run`/`--apply`/`--auto-apply`. `tests/test_mod_integrity.py` asserts every command still points at a real file, so the table cannot rot. |
 
 ### `tests/`
 

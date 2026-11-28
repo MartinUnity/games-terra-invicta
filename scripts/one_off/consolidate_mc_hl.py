@@ -219,7 +219,7 @@ def main():
     json.dump(projects, open(PROJECTS_FILE, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     open(LOCALIZATION_FILE, "w", encoding="utf-8").writelines(new_lines)
 
-    print(f"\nFiles written:")
+    print("\nFiles written:")
     print(f"  {EFFECTS_FILE}")
     print(f"  {PROJECTS_FILE}")
     print(f"  {LOCALIZATION_FILE}")

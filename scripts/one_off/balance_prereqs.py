@@ -647,7 +647,7 @@ def rebalance(
         if not dry_run:
             project["prereqs"] = new_prereqs
 
-    print(f"\n  Stats:")
+    print("\n  Stats:")
     print(f"    Skipped (only internal prereqs):  {stats['skipped_internal_only']}")
     print(f"    Skipped (no candidates found):    {stats['skipped_no_candidate']}")
     print(f"    AI used for prereq selection:     {stats['ai_prereq']}")
@@ -713,7 +713,7 @@ def print_report(changes: List[Dict], max_depth: int) -> None:
 
     # Top 25 highest-value changes
     top = sorted(changes, key=lambda x: -x["value_score"])[:25]
-    print(f"\nTop 25 highest-value changes:")
+    print("\nTop 25 highest-value changes:")
     hdr = f"{'Project':<38} {'Val':>4} {'TgtCost':>8} {'OC':>8} {'NC':>8}  New prereq"
     print(hdr)
     print("-" * len(hdr))
@@ -729,7 +729,7 @@ def print_report(changes: List[Dict], max_depth: int) -> None:
     buckets: Dict[int, int] = defaultdict(int)
     for c in changes:
         buckets[round(c["value_score"])] += 1
-    print(f"\nValue-score distribution of changed projects:")
+    print("\nValue-score distribution of changed projects:")
     for v in range(1, 11):
         bar = "█" * (buckets.get(v, 0) // 5)
         print(f"  {v:2d}: {buckets.get(v,0):4d}  {bar}")
@@ -746,7 +746,7 @@ def print_analyze(mod_only: List[Dict], mod_names: Set[str], base_depths: Dict[s
 
     max_d = max(entry_depths) if entry_depths else 0
     print(f"\nCurrent external-prereq depth distribution for {len(mod_only)} mod projects:")
-    print(f"(bar scale = 20 projects per █)\n")
+    print("(bar scale = 20 projects per █)\n")
     buckets: Dict[int, int] = defaultdict(int)
     for d in entry_depths:
         buckets[d] += 1

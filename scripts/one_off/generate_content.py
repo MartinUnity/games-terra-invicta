@@ -1378,7 +1378,7 @@ def _apply_full(results: List[Dict]) -> None:
         print(f"  Written to {equip_path.name} ({added_items} items added)")
 
     save_json(proj_path, projs)
-    print(f"  Written linking projects to TIProjectTemplate.json")
+    print("  Written linking projects to TIProjectTemplate.json")
 
 
 # ---------------------------------------------------------------------------

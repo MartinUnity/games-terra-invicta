@@ -652,4 +652,3 @@ with tab2:
 
 # Persist slider state
 _save_state()
-

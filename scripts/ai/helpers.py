@@ -249,7 +249,7 @@ def generate_and_extract(
                 pass
             continue
     raise ValueError(f"generate_and_extract failed after {attempts} attempts: {last_err}")
-    
+
 
 
 def minimal_validate(candidate: Dict[str, Any], schema_path: Optional[str] = None) -> Tuple[bool, List[str]]:
