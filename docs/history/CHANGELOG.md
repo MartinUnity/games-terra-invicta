@@ -1,3 +1,25 @@
+## v2.19.0 — 2026-11-28
+
+The default model was a name that answers nothing.
+
+**58 calls, HTTP 500, 0.0 s each — the same bug class as v2.16.0, one layer
+down.** `llm-config.yml` still named `qwen3.8-flash-next-iq3_s`, the proxy alias
+that resolves to nothing while Inkling is the loaded model, and
+`resolve_model()` returned `None` when no flag or run id supplied one. So a run
+that did not name a model explicitly — a rename pass, a fresh `--new` — asked
+for a model that is not installed, instantly, for every entry. The config now
+names `inkling-2-mini-sq-10`, `DEFAULT_MODEL` agrees with it, and
+`resolve_model()` returns the config default rather than `None` so the profile
+lookup always has an id to look up.
+
+**A default without a profile is a silent truncation.** The two models differ
+by 16x in context and by the whole thinking level (Inkling: 16K, `low`; Qwen:
+256K, `xhigh`). An id with no `profiles:` entry falls through to 24K/xhigh,
+which on a 16K window truncates the answer instead of raising anything. There
+is now a test: the configured default must carry its own measured settings.
+
+Notes row 55.
+
 ## v2.18.0 — 2026-11-28
 
 A rename pass that only touches names that need it, and chunked bulk runs.

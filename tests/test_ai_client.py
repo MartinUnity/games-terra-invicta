@@ -228,6 +228,18 @@ def test_repo_config_names_the_live_endpoint():
     assert client.resolve_model(None, config) == client.DEFAULT_MODEL
 
 
+def test_the_default_model_has_a_profile():
+    """A default without a profile runs a 16K model on 24K/xhigh settings.
+
+    The two models differ by 16x in context; falling back to the generic
+    defaults because the id has no `profiles:` entry truncates Inkling's
+    output rather than raising anything (notes rows 50, 55).
+    """
+    config = client.load_config()
+    assert config["model"] in config["profiles"], \
+        "the default model must carry measured settings"
+
+
 @pytest.mark.parametrize("script", ["worker.py", "swarm.py"])
 def test_ai_entry_points_start(script):
     """The AI scripts must at least import and parse their own flags.

@@ -31,7 +31,11 @@ from typing import Any, Callable, Optional
 import requests
 
 DEFAULT_BASE_URL = "https://ai.skytech.dk"
-DEFAULT_MODEL = "qwen3.8-flash-next-iq3_s"
+# The model the backend actually serves (notes rows 47, 55). The old
+# `qwen3.8-flash-next-iq3_s` is a proxy alias: while Inkling is loaded it
+# answers HTTP 500 in 0.0 s, so anything falling through to this constant
+# fails instantly rather than slowly.
+DEFAULT_MODEL = "inkling-2-mini-sq-10"
 DEFAULT_TIMEOUT = 300
 
 ENV_BASE_URL = "TI_AI_BASE_URL"

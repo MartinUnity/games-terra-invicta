@@ -11,7 +11,11 @@
 # (--dry-run, --interval, --staging-dir, --backup-dir, --attempts).
 
 base_url: https://ai.skytech.dk
-model: qwen3.8-flash-next-iq3_s
+# The installed model, not the proxy alias. `qwen3.8-flash-next-iq3_s` resolves
+# to nothing on a backend running Inkling and answers HTTP 500 in 0.0 s, so a
+# run that fell through to this field burned 58 calls before anyone noticed
+# (notes row 55). Change this line when the backend's loaded model changes.
+model: inkling-2-mini-sq-10
 
 # Per-model defaults, so a run does not depend on remembering the flags for the
 # model in use. Measured facts behind each entry (notes rows 47, 49, 50):

@@ -398,13 +398,17 @@ def resolve_model(args, reviews: str) -> str | None:
     """
     if args.model:
         return args.model
-    if not (args.repair or args.run):
-        return None
-    peek = (
-        job_module.Run.open(args.run) if args.run
-        else job_module.Run.latest(reviews)
-    )
-    return peek.manifest.get("model") if peek else None
+    if args.repair or args.run:
+        peek = (
+            job_module.Run.open(args.run) if args.run
+            else job_module.Run.latest(reviews)
+        )
+        if peek is not None and peek.manifest.get("model"):
+            return peek.manifest["model"]
+    # Never None: the profile (thinking level, context budget) is looked up
+    # from the id, and an unresolved id silently runs a 16K model on the 24K
+    # defaults.
+    return ai_client.resolve_model()
 
 
 def rename_candidates(context) -> dict[str, dict]:
@@ -544,7 +548,7 @@ def prepare(args, context, model, reviews: str, parser):
 def create_run(names: list[str], model: str | None, reviews: str):
     return job_module.Run.create(
         names,
-        model=model or ai_client.resolve_model(),
+        model=model,
         style_version=STYLE_VERSION,
         prompt_sha=PROMPT_SHA,
         parent=reviews,
