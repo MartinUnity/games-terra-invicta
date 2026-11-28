@@ -125,6 +125,10 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/find_project.py"),
         "find a project by dataName, friendlyName or in-game display name",
     ),
+    "graph": Command(
+        _py(f"{ANALYSIS}/graph.py"),
+        "merged tech/project graph: depth, unlocks, cost-to-reach, peers",
+    ),
     "game-log": Command(
         _py(f"{ANALYSIS}/game_log.py"),
         "read the game's live Player.log: mod load, merged templates, "
@@ -225,7 +229,8 @@ COMMANDS: dict[str, Command] = {
 GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
-        "find", "game-log", "backup", "weapons", "armor", "drives",
+        "find", "graph", "game-log", "backup", "weapons", "armor",
+        "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
     ]),

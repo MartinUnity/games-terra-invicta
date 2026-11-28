@@ -43,13 +43,15 @@ Two consequences shape the design:
 
 - **Tier is emergent, and only visible in the merged graph.** Mod-only, 968 of
   1164 nodes look like tier 1 because their prereqs are base-game nodes. Over
-  `Mods/` ∪ `Game-ModsDir/`: 2052 nodes, base max depth 14, mod content spread
-  across depths 0–16. Any balance or progression claim must use the merged graph.
-- **Unlocks live in 13 other templates.** 192 links point at projects through
-  `requiredProjectName` (drives 102, plasma 21, guns 17, laser 29, powerplant
-  12, hab 11, hull 6, magnetic 6, armor 5, particle 4, missile/heat/radiator 1
-  each). A pipeline that reads only `prereqs` writes about a project without
-  knowing it unlocks the 155mm gun.
+  `Mods/` ∪ `Game-ModsDir/`: 2052 nodes (888 base + 1164 mod), base max depth 14,
+  mod content spread across depths 1–22. Any balance or progression claim must
+  use the merged graph — `tiv graph --stats` prints exactly these numbers.
+- **Unlocks live in 13 other templates.** The mod alone contributes 192 links
+  through `requiredProjectName` (drives 102, plasma 21, guns 17, laser 29,
+  powerplant 12, hab 11, hull 6, magnetic 6, armor 5, particle 4,
+  missile/heat/radiator 1 each); across the merged tables there are **1356**,
+  reaching 518 projects. A pipeline that reads only `prereqs` writes about a
+  project without knowing it unlocks the 155mm gun.
 
 ## Phase A — naming, summaries, descriptions
 

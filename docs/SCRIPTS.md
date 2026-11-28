@@ -61,6 +61,7 @@ file's own location. The other three import it. |
 | `scripts/analysis/validate_exotic_prereqs.py` | no | Verifies exotic-material items have Exotics in their transitive prereq chain (`tiv exotic`). |
 | `scripts/analysis/find_project.py` | no | Look up a project by dataName, `friendlyName` or the name the game shows (`tiv find`). |
 | `scripts/analysis/game_log.py` | no | Reads the live `Player.log` via the `GameLog.log` symlink: mod files loaded, merged templates, errors, and the engine's `bad mod templates` verdict (`tiv game-log`). |
+| `scripts/analysis/graph.py` | no | The merged tech/project graph: depth (tier), unlocks including `requiredProjectName` hardware links, cost-to-reach, peer cohorts (`tiv graph`). |
 | `scripts/tools/generate_outline.py` | no (writes `docs/Projects_Outline.md`) | Regenerate the mermaid dependency map of the research tree. Output is gitignored: it is generated, never hand-edited. |
 | `scripts/tools/backup_audit.py` | no | Audits `backup/` against its approved name patterns; `--strict` exits 1 on strays, warn-only otherwise (`tiv backup`). |
 | `scripts/tools/mining_bonus.sh` | no | Dump mining bonus data. |

@@ -490,6 +490,7 @@ def test_game_log_missing_explicit_path_fails(tmp_path):
 @pytest.mark.parametrize(
     "command",
     [
+        "graph",
         "exotic",
         "analyze-effects",
         "analyze-priority",
@@ -557,3 +558,132 @@ def test_lint_ratchet_holds():
         timeout=600,
     )
     assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr[-1000:]
+
+
+GRAPH = REPO / "scripts" / "analysis" / "graph.py"
+HAVE_BASE = (REPO / "Game-ModsDir" / "TIProjectTemplate.json").exists()
+
+
+@pytest.fixture(scope="module")
+def graph_module():
+    spec = importlib.util.spec_from_file_location("graph_under_test", GRAPH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def graph(graph_module):
+    return graph_module.Graph()
+
+
+@pytest.mark.skipif(not HAVE_BASE, reason="base game not installed")
+def test_graph_resolves_every_prereq(graph):
+    """A prereq resolves against the four-part namespace (golden rule 1).
+
+    Checking only `Mods/TIProjectTemplate.json` once reported 225 phantom
+    dangling refs (notes rows 2-3). The graph resolves mod projects, mod
+    techs, base projects and base techs; anything left over is a real
+    dangling reference and must be empty.
+    """
+    stats = graph.stats()
+    assert stats["unresolved_prereqs"] == []
+    assert stats["nodes"] > stats["mod_nodes"], (
+        "the merged graph should be larger than the mod's own contribution"
+    )
+
+
+@pytest.mark.skipif(not HAVE_BASE, reason="base game not installed")
+def test_graph_depth_needs_the_base_game(graph_module, graph):
+    """Mod-only data collapses the tree; the base game supplies the depth.
+
+    This is the measurement that made the graph layer step A1: over the mod
+    alone, 968 of 1164 nodes look like depth 1 because their prereqs are
+    base-game nodes. The assertion is a pair on purpose -- a version that
+    passes both before and after a regression protects nothing.
+    """
+    merged = graph.depth("Project_25mmAutocannon")
+    mod_only = graph_module.Graph(
+        nodes=graph_module.load_nodes(base=str(REPO / "no-such-dir")),
+        links={},
+        base_available=False,
+    )
+    assert merged > mod_only.depth("Project_25mmAutocannon"), (
+        "merging the base game must not leave the depth unchanged"
+    )
+    assert merged == 3
+
+
+@pytest.mark.skipif(not HAVE_BASE, reason="base game not installed")
+def test_graph_unlocks_include_required_project_name(graph):
+    """Unlocks are not only `prereqs`: hardware points back at the project.
+
+    192 links in the mod (1356 across the merged tables) live in 13
+    non-project templates behind `requiredProjectName`. A consumer that
+    reads only `prereqs` describes a project without knowing it unlocks the
+    25mm gun.
+    """
+    unlocks = graph.unlocks("Project_25mmAutocannon")
+    assert "TIGunTemplate.25mmAutocannon_LightRapid" in unlocks
+    assert unlocks != [
+        n for n in unlocks if not n.startswith("TI")
+    ], "hardware links must be distinguishable from successor nodes"
+
+
+@pytest.mark.skipif(not HAVE_BASE, reason="base game not installed")
+def test_graph_cost_to_reach_covers_the_chain(graph):
+    """Cost-to-reach is the whole chain, not the project's own price.
+
+    The number a balance judgement needs is what a player pays to arrive:
+    summing the node alone would make a deep project look as cheap as a
+    shallow one.
+    """
+    name = "Project_HidingInPlainSight_Expert"
+    node = graph.nodes[name]
+    total = graph.cost_to_reach(name)
+    assert total is not None and total > node.cost
+    expected = sum(
+        graph.nodes[a].cost or 0
+        for a in graph.ancestors(name)
+        if a in graph.nodes and graph.nodes[a].researchable
+    ) + (node.cost or 0)
+    assert total == expected
+
+
+@pytest.mark.skipif(not HAVE_BASE, reason="base game not installed")
+def test_graph_peers_share_category_depth_and_cost_band(graph):
+    """A peer set is comparable: same category, neighbouring depth and cost."""
+    name = "Project_HidingInPlainSight_Expert"
+    node = graph.nodes[name]
+    peers = graph.peers(name)
+    assert peers, "the cohort must not be empty for a normal project"
+    assert name not in peers
+    for peer in peers:
+        other = graph.nodes[peer]
+        assert other.category == node.category
+        assert abs(graph.depth(peer) - graph.depth(name)) <= 1
+        assert 0.5 * node.cost <= other.cost <= 1.5 * node.cost
+
+
+def test_graph_parses_the_base_games_trailing_commas(graph_module, tmp_path):
+    """Six base-game templates are not strict JSON; reading them must work.
+
+    Python rejects a trailing comma, the game does not. Whitespace-exact
+    tolerance matters: a template we cannot read would silently contribute
+    zero nodes, which looks exactly like a template with no content.
+    """
+    broken = tmp_path / "TIFakeTemplate.json"
+    broken.write_text('[{"dataName": "A", "requiredProjectName": "P",},]\n')
+    entries = graph_module.load_entries(str(broken))
+    assert entries == [{"dataName": "A", "requiredProjectName": "P"}]
+    assert "TIFakeTemplate.json" in graph_module.LENIENT_FILES
+
+
+def test_graph_command_reports_a_node():
+    """The CLI is the inventory: an unregistered tool is invisible."""
+    proc = run_tiv(
+        "graph", "--node", "Project_HidingInPlainSight_Expert"
+    )
+    assert proc.returncode == 0, proc.stdout[-1500:] + proc.stderr[-1000:]
+    assert "cost to reach:" in proc.stdout
+    assert "unlocks:" in proc.stdout

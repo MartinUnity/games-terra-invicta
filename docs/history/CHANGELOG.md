@@ -6,6 +6,50 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.1.0 — 2026-11-28
+
+The graph layer: the first tool that can answer "where does this sit in the
+tree, and what does it cost to get here?"
+
+Step A1 of `docs/CONTENT_PLAN.md`, and the piece both phases stand on. Two
+measurements made it necessary, both taken while building it:
+
+- **Depth over `Mods/` alone is meaningless.** 968 of 1164 mod nodes collapse to
+  depth 1, because their prereqs are base-game nodes. Over the merged tables
+  (2052 nodes = 888 base + 1164 mod) the base game reaches depth 14 and the
+  mod's own content spreads across 1–22. "Tier 3 vs tier 7" is only answerable
+  here.
+- **Unlocks are not only `prereqs`.** The mod contributes 192 `requiredProjectName`
+  links from 13 non-project templates; merged there are **1356**, reaching 518
+  projects. A consumer reading only `prereqs` describes `Project_25mmAutocannon`
+  without knowing it unlocks the 25mm gun — which is exactly what the graph now
+  reports: depth 3, cost to reach 6500, unlocks
+  `TIGunTemplate.25mmAutocannon_LightRapid`.
+
+`scripts/analysis/graph.py` (`tiv graph`) exposes `depth`, `ancestors`,
+`cost_to_reach`, `unlocks` and `peers` — the last being the cohort Phase B
+compares against: same category, depth ±1, cost within ±50%.
+
+**Six shipped base-game templates are not strict JSON.** `TISpaceShipTemplate`,
+`TIPlayerTemplate`, `TISpaceFleetTemplate`, `TITimeEventTemplate`,
+`TIMapGroupVisualizerTemplate` and `TIMetaTemplate` contain trailing commas that
+the game accepts and Python rejects, so a strict loader silently contributes zero
+nodes for them — indistinguishable from a template with no content. The loader
+retries once with the commas removed and records the filenames in
+`LENIENT_FILES` so the report names them rather than hiding them.
+
+Verification: 8 new tests (72 passed, 1 skipped), all derived from the facts
+above rather than from the implementation — one asserts that depth *changes*
+when the base game is merged (a check that would pass both before and after a
+regression otherwise), one that the hardware link is in `unlocks`, one that
+`cost_to_reach` equals the sum over the real ancestor set, one that the cohort
+stays inside its category/depth/cost band, and one that the lenient parse
+records the file it had to repair. `unresolved prereqs: 0` across the merged
+tree is golden rule 1 holding over all four namespaces at once.
+
+Notes row 40. Backlog #29 closed; #20/#21 retargeted v2.2 (a feature release
+took the v2.1 number first).
+
 ## v2.0.1 — 2026-11-28
 
 The content programme, written down before any of it is built.
