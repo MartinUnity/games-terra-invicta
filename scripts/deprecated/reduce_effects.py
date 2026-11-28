@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Reduce overabundant effects: PherocyteResistance, HabResearchProduction, ResourceMarketSales.
+"""DEPRECATED -- applied; its whitelists are frozen.
+
+Nothing is left to delete, so a rerun only rewrites ~1.1 MB for no change.
+See scripts/deprecated/README.md.
+
+Reduce overabundant effects: PherocyteResistance, HabResearchProduction, ResourceMarketSales.
 
 PherocyteResistance: 29 projects -> 15, 30 total (was 58)
   - Delete 14 single-effect projects
@@ -10,8 +15,7 @@ HabResearchProduction: 35 projects -> 20, ~38% total (was ~53%)
 
 ResourceMarketSales: 23 projects -> 10, sum=16 (was 32)
   - Keep 6 value=2 projects + 4 value=1 projects
-  - Delete 13 projects
-"""
+  - Delete 13 projects"""
 
 import json
 from pathlib import Path

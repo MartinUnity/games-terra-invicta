@@ -16,6 +16,13 @@ import re
 import sys
 from pathlib import Path
 
+# The base game lives behind the repo's Game-ModsDir symlink. This default
+# used to be an absolute ~/Games/TerraInvicta/templates path that does not
+# exist on this machine, and the script degraded silently instead of
+# failing: its context-summing section just never ran (notes row 32).
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_EFFECTS_FILE = REPO_ROOT / "Game-ModsDir" / "TIEffectTemplate.json"
+
 
 def parse_effects_template(path: Path):
     text = path.read_text(encoding="utf-8")
@@ -158,7 +165,7 @@ def main(argv=None):
     p.add_argument(
         "--effects-file",
         "-e",
-        default="/home/martin/Games/TerraInvicta/templates/TIEffectTemplate.json",
+        default=str(DEFAULT_EFFECTS_FILE),
         help="path to TIEffectTemplate.json",
     )
     args = p.parse_args(argv)

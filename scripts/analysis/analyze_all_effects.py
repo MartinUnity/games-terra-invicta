@@ -6,9 +6,9 @@ Loads effect definitions from both Mods/ and Game-ModsDir/ TIEffectTemplate.json
 scans every project, and groups effects by context with appropriate value display.
 
 Usage:
-    python3 scripts/one_off/analyze_all_effects.py          # all effects
-    python3 scripts/one_off/analyze_all_effects.py --ctx EconomyPriority  # filter context
-    python3 scripts/one_off/analyze_all_effects.py --raw     # raw values, no conversion
+    python3 scripts/analysis/analyze_all_effects.py          # all effects
+    python3 scripts/analysis/analyze_all_effects.py --ctx EconomyPriority  # filter context
+    python3 scripts/analysis/analyze_all_effects.py --raw     # raw values, no conversion
 """
 
 import json

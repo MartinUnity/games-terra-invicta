@@ -18,14 +18,14 @@ Three tiers of content generation:
 Usage
 -----
     # Preview without writing
-    python3 scripts/one_off/generate_content.py --tier easy   --count 5  --dry-run
-    python3 scripts/one_off/generate_content.py --tier middle --count 3  --dry-run
-    python3 scripts/one_off/generate_content.py --tier full   --type laser --count 2 --dry-run
+    python3 scripts/content/generate_content.py --tier easy   --count 5  --dry-run
+    python3 scripts/content/generate_content.py --tier middle --count 3  --dry-run
+    python3 scripts/content/generate_content.py --tier full   --type laser --count 2 --dry-run
 
     # Write to mod files (backs up first)
-    python3 scripts/one_off/generate_content.py --tier easy   --count 20 --apply
-    python3 scripts/one_off/generate_content.py --tier middle --count 5  --apply
-    python3 scripts/one_off/generate_content.py --tier full   --type drive --count 3 --apply
+    python3 scripts/content/generate_content.py --tier easy   --count 20 --apply
+    python3 scripts/content/generate_content.py --tier middle --count 5  --apply
+    python3 scripts/content/generate_content.py --tier full   --type drive --count 3 --apply
 
 Supported --type values for --tier full:
     laser, gun, magnetic, drive, powerplant, missile,
@@ -59,8 +59,13 @@ import requests
 # Paths
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATES_DIR = Path("/home/martin/Games/TerraInvicta/templates")
-LOC_DIR = Path("/home/martin/Games/TerraInvicta/localization")
+# Base-game templates and localization, behind the repo's symlinks. These
+# were absolute /home/martin/Games/... paths that do not exist, and
+# `load_json` returns [] for a missing file -- so the generator silently ran
+# with an empty base-game name set and every uniqueness check was mod-only
+# (notes row 32).
+TEMPLATES_DIR = REPO_ROOT / "Game-ModsDir"
+LOC_DIR = REPO_ROOT / "Game-ModsDir-Localization"
 MODS_DIR = REPO_ROOT / "Mods"
 MOD_LOC_DIR = MODS_DIR / "Localization" / "en"
 CACHE_FILE = Path(__file__).resolve().parent / ".generate_cache.json"

@@ -68,7 +68,8 @@ class Command:
 
 
 MODS = "scripts/mods"
-ONE = "scripts/one_off"
+ANALYSIS = "scripts/analysis"
+CONTENT = "scripts/content"
 
 COMMANDS: dict[str, Command] = {
     # --- validation and reporting (read-only) -------------------------
@@ -90,7 +91,7 @@ COMMANDS: dict[str, Command] = {
         "count effect occurrences across projects",
     ),
     "exotic": Command(
-        _py(f"{ONE}/validate_exotic_prereqs.py"),
+        _py(f"{ANALYSIS}/validate_exotic_prereqs.py"),
         "check exotic-material items have Exotics in their prereq chain",
     ),
     "outline": Command(
@@ -113,23 +114,27 @@ COMMANDS: dict[str, Command] = {
         syspath=MODS,
     ),
     "analyze-effects": Command(
-        _py(f"{ONE}/analyze_all_effects.py"),
+        _py(f"{ANALYSIS}/analyze_all_effects.py"),
         "all effects across every project, with value conversion",
     ),
+    "analyze-priority": Command(
+        _py(f"{ANALYSIS}/analyze_effects.py"),
+        "priority-effect distribution from data/project_effects.txt",
+    ),
     "analyze-weapons": Command(
-        _py(f"{ONE}/analyze_weapon_balance.py"),
+        _py(f"{ANALYSIS}/analyze_weapon_balance.py"),
         "weapon DPS vs research cost, mounts, PD vulnerability",
     ),
     "analyze-powerplants": Command(
-        _py(f"{ONE}/analyze_powerplant_balance.py"),
+        _py(f"{ANALYSIS}/analyze_powerplant_balance.py"),
         "power plant output, efficiency, density vs base game",
     ),
     "analyze-radiators": Command(
-        _py(f"{ONE}/analyze_radiator_balance.py"),
+        _py(f"{ANALYSIS}/analyze_radiator_balance.py"),
         "radiator power/temp/vulnerability vs base game",
     ),
     "analyze-heatsinks": Command(
-        _py(f"{ONE}/analyze_heatsink_balance.py"),
+        _py(f"{ANALYSIS}/analyze_heatsink_balance.py"),
         "heatsink capacity/mass ratio vs base game",
     ),
     # --- writes Mods/ -------------------------------------------------
@@ -150,33 +155,18 @@ COMMANDS: dict[str, Command] = {
         requires_flag="--delete",
     ),
     "balance-effects": Command(
-        _py(f"{ONE}/balance_effects.py"),
+        _py(f"{CONTENT}/balance_effects.py"),
         "lift effect tiers below 400% into range and adjust cost",
         writes=WRITES_MODS,
     ),
     "balance-prereqs": Command(
-        _py(f"{ONE}/balance_prereqs.py"),
+        _py(f"{CONTENT}/balance_prereqs.py"),
         "redistribute prerequisites for progression spread (hours)",
         writes=WRITES_MODS,
     ),
-    "research-costs": Command(
-        _py(f"{ONE}/update_research_costs.py"),
-        "reduce cost for effect-matched projects; clamp outliers",
-        writes=WRITES_MODS,
-    ),
     "generate": Command(
-        _py(f"{ONE}/generate_content.py"),
+        _py(f"{CONTENT}/generate_content.py"),
         "generate new content (easy/middle/full tiers)",
-        writes=WRITES_MODS,
-    ),
-    "consolidate-mc-hl": Command(
-        _py(f"{ONE}/consolidate_mc_hl.py"),
-        "consolidate MC-mining and human-lifespan projects",
-        writes=WRITES_MODS,
-    ),
-    "consolidate-military": Command(
-        _py(f"{ONE}/consolidate_military.py"),
-        "consolidate MilitaryPriority projects",
         writes=WRITES_MODS,
     ),
     "ai": Command(
@@ -223,13 +213,12 @@ GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
         "weapons", "armor", "drives",
-        "analyze-effects", "analyze-weapons", "analyze-powerplants",
-        "analyze-radiators", "analyze-heatsinks",
+        "analyze-effects", "analyze-priority", "analyze-weapons",
+        "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
     ]),
     ("Writes Mods/ -- archive first, dry-run first", [
         "descriptions", "fix-unlocks", "loc-prune", "balance-effects",
-        "balance-prereqs", "research-costs", "generate",
-        "consolidate-mc-hl", "consolidate-military", "ai",
+        "balance-prereqs", "generate", "ai",
     ]),
     ("Writes the save directory", ["cleanup-saves"]),
     ("Writes the game install", ["sync"]),

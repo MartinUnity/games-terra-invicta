@@ -1,26 +1,23 @@
 #!/usr/bin/env python3
 """Compare power plant balance: mod entries vs base game with cost correlation."""
 
-import json
 import os
+
+from common import load_json, load_project_costs
 
 SCRIPT_DIR = os.path.dirname(__file__)
 MODS_DIR = os.path.join(SCRIPT_DIR, "..", "..", "Mods")
-BASE_TEMPLATES = os.path.join(os.path.expanduser("~"), "Games", "TerraInvicta", "templates")
+# The base game lives behind the repo's Game-ModsDir symlink. This used
+# to be ~/Games/TerraInvicta/templates, which does not exist, so the
+# script died with FileNotFoundError on every run (notes row 32).
+BASE_TEMPLATES = os.path.join(SCRIPT_DIR, "..", "..", "Game-ModsDir")
 
 PROJECT_FILE = os.path.join(MODS_DIR, "TIProjectTemplate.json")
 
 
-def load_json(path):
-    with open(path) as f:
-        return json.load(f)
-
 
 def main():
-    projects = {}
-    with open(PROJECT_FILE) as f:
-        for entry in load_json(PROJECT_FILE):
-            projects[entry["dataName"]] = entry.get("researchCost", 0)
+    projects = load_project_costs()
 
     base_plants = load_json(os.path.join(BASE_TEMPLATES, "TIPowerPlantTemplate.json"))
     mod_plants = load_json(os.path.join(MODS_DIR, "TIPowerPlantTemplate.json"))

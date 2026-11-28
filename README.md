@@ -19,7 +19,9 @@ scripts/
   data/                   savegame pipeline (extraction, dashboard, cleanup)
   ai/                     LLM content generation: code + config together
   mods/                   validation, reporting, fixers
-  one_off/                analysis and bulk generation (triage pending)
+  analysis/               read-only balance reports (tiv analyze-*)
+  content/                bulk content generation and balancing (writes Mods/)
+  deprecated/             finished scripts, kept for reference only
   tools/                  small helpers (outline generator, lists)
 data/                     generated CSVs and effect-tracking input lists
 assets/                   images

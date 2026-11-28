@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Consolidate MCFreeSpaceMineNetwork and HumanLifespan projects.
+"""DEPRECATED -- applied and finished.
+
+A rerun appends 7 duplicate effect definitions to TIEffectTemplate.json
+and changes no project. See scripts/deprecated/README.md.
+
+Consolidate MCFreeSpaceMineNetwork and HumanLifespan projects.
 
 MCFreeSpaceMineNetwork: 77 projects -> 24 projects, ~302 total
   - Keep 6 multi-effect MiningTechniques/Rush projects (28 value)
@@ -9,8 +14,7 @@ MCFreeSpaceMineNetwork: 77 projects -> 24 projects, ~302 total
 HumanLifespan: 42 projects -> 7 projects, 390 total
   - Delete 4 LifeExtension05 projects (only add 0.5 years each = 6 months)
   - Keep 7 LifeExtension10 projects with upgraded effects (390 total)
-  - Delete 31 LifeExtension10 projects
-"""
+  - Delete 31 LifeExtension10 projects"""
 
 import json
 from pathlib import Path

@@ -92,8 +92,15 @@ def run_cycle(args) -> dict:
     mod_projects: List[Any] = []
     requirements_md = load_text(os.path.join(AI_DIR, "prompts.md"))
     prompt_template = load_text(os.path.join(AI_DIR, "prompts.md"))
-    project_template_path = "/home/martin/Games/TerraInvicta/templates/TIProjectTemplate.json"
-    tieffect_path = "/home/martin/Games/TerraInvicta/templates/TIEffectTemplate.json"
+    # The base game lives behind the repo's Game-ModsDir symlink. This used
+    # to be an absolute /home/martin/Games/... path that does not exist, and
+    # `load_project_templates` returns [] for a missing file -- so the pipeline
+    # silently ran with no base-game names at all (notes row 32).
+    base_templates = os.path.join(ROOT, "Game-ModsDir")
+    project_template_path = os.path.join(
+        base_templates, "TIProjectTemplate.json"
+    )
+    tieffect_path = os.path.join(base_templates, "TIEffectTemplate.json")
     projects = load_project_templates(project_template_path)
     tieffects_map = collect_tieffects(tieffect_path)
     # Prefer an explicit whitelist file to avoid parsing unrelated lines in prompts.md.

@@ -140,6 +140,49 @@ its own directory on the path instead. Without that bootstrap the import
 failed with `No module named 'scripts'`, the relative fallback failed too,
 and `tiv ai` died on line 29 (notes row 31).
 
+### `scripts/analysis/` — read-only reports
+
+Safe to run any time: nothing here imports a writer, and every script exits
+0 or prints a diagnostic. All of them are reachable as `tiv` commands
+(`exotic`, `analyze-*`), and `tests/test_scripts.py` runs each one.
+
+| Script | `tiv` command | Answers |
+|---|---|---|
+| `validate_exotic_prereqs.py` | `exotic` | Do all 17 exotic-material items have `Project_Exotics` in their transitive prereq chain? |
+| `analyze_all_effects.py` | `analyze-effects` | Every effect across every project, with per-context value conversion (`--raw`, `--ctx`). |
+| `analyze_effects.py` | `analyze-priority` | The curated `data/project_effects.txt` list, with a category roll-up. |
+| `analyze_weapon_balance.py` | `analyze-weapons` | DPS, DPS/slot, DPS per research cost, PD-vulnerability penalty, shared projects. |
+| `analyze_powerplant_balance.py` | `analyze-powerplants` | Mod vs base output, efficiency, crew, output/cost per class. |
+| `analyze_radiator_balance.py` | `analyze-radiators` | Specific power, temperature, vulnerability, power/cost. |
+| `analyze_heatsink_balance.py` | `analyze-heatsinks` | Capacity, mass, capacity/cost per sink. |
+| `common.py` | — | Shared loading: the merged base⊕mod project-cost table these three comparisons price against. |
+
+Two rules learned the hard way (notes row 32): base-game data lives behind
+`Game-ModsDir`, never a `~/Games/...` path; and a report that silently
+compares against nothing is worse than one that crashes, so `common.py`
+reads both directories and the cost columns are no longer all zero.
+
+### `scripts/content/` — writes `Mods/`
+
+Content generation and progression balancing. Every script here takes
+`--dry-run`/`--apply` (a bare run exits 2), and `--apply` takes a
+timestamped backup first.
+
+| Script | `tiv` command | Writes | Notes |
+|---|---|---|---|
+| `balance_prereqs.py` | `balance-prereqs` | `TIProjectTemplate.json` `prereqs` | `--analyze` / `--dry-run` / `--apply` (required, mutually exclusive). Hours-long and resumable via `.balance_cache.json`, which it also writes under `--dry-run`. Seeded (`--seed 42`). |
+| `balance_effects.py` | `balance-effects` | `TIProjectTemplate.json` costs + effect swaps | Deterministic (`seed 77`) but **not** idempotent: cost rises 5-15% per point while a category stays below 400%. No-op plans no longer rewrite the file. |
+| `generate_content.py` | `generate` | `TIProjectTemplate.json`, `TITechTemplate.json` and the chosen equipment template, plus their `.en` | `--tier easy\|middle\|full`. Skips duplicate `dataName`s and existing loc keys, and caches every generated result in `.generate_cache.json` so nothing is regenerated. |
+
+### `scripts/deprecated/` — kept, referenced by nothing
+
+Five scripts that built the current data and are now finished, superseded,
+or unsafe to rerun (each rerun would either duplicate effect definitions or
+delete projects). They are not reachable from `tiv`, and
+`tests/test_scripts.py::test_deprecated_scripts_are_referenced_by_nothing`
+keeps it that way. `scripts/deprecated/README.md` explains, one by one, why
+each is there and what replaced it.
+
 ### `scripts/mods/`
 
 Validation, reporting and a few mutating fixers. Full index with
@@ -203,8 +246,9 @@ Three kinds of persisted state, with different rules:
 1. **Authored** — `Mods/*.json`, `Mods/Localization/en/*.en`. Source of
    truth. Edited by hand or by scripts; always validated afterwards.
 2. **Generated** — `campaign_history.csv`, `space_infrastructure.csv`,
-   `docs/Projects_Outline.md`, `scripts/one_off/.generate_cache.json`,
-   `.balance_cache.json`. Never hand-edit; rerun the generator.
+   `docs/Projects_Outline.md`, `scripts/content/.generate_cache.json`,
+   `scripts/content/.balance_cache.json`. Never hand-edit; rerun the
+   generator.
    The caches are what make the long generator runs resumable, so
    deleting them is not free.
 3. **Runtime scratch** — `scripts/storage/` (~4300 raw LLM dumps),

@@ -32,7 +32,7 @@ is **triaged, not deleted**.
 | 4 | Complete or remove the 11 empty drive projects | done | v1.1.3, Option A. notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. Independently confirmed by `scripts/mods/validate.py` once its own path bug was fixed (notes row 15). **Root cause found, notes row 19**: they were broken partial overrides of real base-game projects, not new content — the mod kept only the three unlock-chance fields and dropped cost/category/prereqs/name. All 11 were rebuilt from their base definitions with only the chances forced to 100, preserving the original intent (a playthrough showed these drives were missable). 56 base-game templates unlock through these projects, so deleting them was never the right call. |
 | 5 | Rewrite `scripts/ai/` against the OpenAI-compatible endpoint | done | v1.5.0. New `scripts/ai/client.py` is the only transport: OpenAI chat-completions, endpoint/model resolved as argument > `TI_AI_BASE_URL`/`TI_AI_MODEL` > `llm-config.yml` > default (`https://ai.skytech.dk`, `qwen3.8-flash-next-iq3_s`). Reads `content` and raises rather than falling back to `reasoning_content`. The Ollama-native paths (`/api/generate`, `ollama run`, `ollama list` probe) are gone; `--ollama-url` became `--base-url` in all three CLIs, `--probe-wait` died with the probe, and `swarm.py`'s two local model names became the one id the endpoint serves. Verified end to end: `tiv ai --dry-run --once` staged a real candidate (notes row 30). Also fixed the missing import bootstrap that made `tiv ai` die on line 29 before ever calling the model (notes row 31). |
 | 6 | Reconcile mod docs with measured reality | done | v1.1.2. `MOD_SUMMARY.md`'s "1,128" is correct as *categorized* projects (notes row 12), so it was left alone as a player-facing figure; the 11 skeletons are dev detail tracked in #4. `README.md` rewritten around the real layout and now states plainly that the AI pipeline is broken rather than documenting a model name that cannot be reached. |
-| 7 | Triage `scripts/one_off/` (~5k lines, self-described "may be broken at any time") | open | Decision: triage, **do not delete**. Split read-only analysis from mutating scripts, document each in `docs/MODULES.md`, flag unreferenced ones as deprecated. Note `generate_content.py` (1497 lines) and `balance_prereqs.py` (909) are load-bearing despite living here. |
+| 7 | Triage `scripts/one_off/` (~5k lines, self-described "may be broken at any time") | done | v1.6.0. Triaged, not deleted: 7 read-only reports -> `scripts/analysis/`, 3 live writers -> `scripts/content/`, 5 finished or unsafe scripts -> `scripts/deprecated/` (with a README explaining each). 12 of the 15 were still load-bearing or useful; only 5 were dead. Two bug classes fell out: a dead `~/Games/TerraInvicta/templates` path in 10 places (3 reports crashed on every run, 3 more silently ran without base-game data) and comparison reports that priced only mod projects so every base-game row read cost 0. `balance_effects.py` was repaired (it had no flags at all, only an `input()` prompt) and `tiv` retired its 3 commands for deprecated scripts while gaining `analyze-priority` for the orphaned one. Notes rows 32-33. |
 | 8 | Merge `ai-worker/` into `scripts/ai/` | done | v1.1.1. `llm-config.yml`, `prompts.md`, `schema.json`, `effect_whitelist.txt` and `staging/` now sit beside the code; `ai-worker/` is gone. `README.md` (documented files that never existed) and `requirements.txt` (its 3 deps were already in the root one) were dropped. `AI_DIR` in `worker.py`/`runner.py` is now the module's own directory. |
 | 9 | Remove the dead `scripts/utils/` directory | done | v1.1.1. Held only stale `.pyc` for `ai_prompts`/`ai_runner`/`ai_selection`/`ai_worker_helpers`/`mining_leveler` — modules that had already moved to `scripts/ai/`. No `.py` files, nothing imported it. |
 | 10 | Declutter the repo root | done | v1.1.1. New layout: `scripts/data/` (`extraction.py`, `show-data.py`, `config.py`, `cleanup_saves.py`), `data/` (the two CSVs, `project_effects.txt`, `update_effects.txt`, `dashboard_state.json`), `assets/` (`longwar.png`). Root is now 11 files. Left in place deliberately: `config.yml` (your local nation list), `runme.sh`, `sync_mods.sh`, the workspace file, and the symlinks. |
@@ -383,3 +383,36 @@ What this settles, and what it does not:
   now; `assets/longwar.png` is the 8.7 MB original it was scaled from.
 - Next: mod content work, or item #7 (triage `scripts/one_off/`, ~5k lines)
   which is the last blocker before mutating scripts can be tested at all.
+
+2026-11-28 — session on item #7 (triage `scripts/one_off/`):
+- Version `v1.6.0`. `scripts/one_off/` is gone, replaced by three directories
+  that say what they are: `scripts/analysis/` (read-only reports),
+  `scripts/content/` (writes Mods/), `scripts/deprecated/` (finished, kept).
+  Both hidden caches moved with their scripts and still resolve.
+- Triage was by evidence, not by reputation: two read-only agents audited the
+  7 reports and the 8 writers file by file (flags, paths, idempotency, what
+  they write, what they would do to today's data). Result: 12 of 15 still
+  useful, 5 dead for measured reasons (already applied, blind-append,
+  destructive-on-rerun, zero remaining targets).
+- **The real bug was paths, not logic.** Ten code sites used
+  `/home/martin/Games/TerraInvicta/templates`, which does not exist. Three
+  reports crashed every run; `ai/runner.py`, `content/generate_content.py` and
+  `mods/scan_effects.py` degraded silently because their loaders return [] for
+  a missing file -- the AI pipeline had been generating against an empty
+  base-game name set. All repointed at `Game-ModsDir` (notes row 32).
+- Follow-on bug: the three comparison reports priced only `Mods/` projects, so
+  every base-game row showed cost 0. New `scripts/analysis/common.py` builds
+  the merged base+mod cost table, and `researchCost: -1` (the game's "not
+  researchable" sentinel) is no longer divided by.
+- `balance_effects.py` repaired: `--dry-run`/`--apply` (bare run exits 2),
+  timestamped backup, and a zero-change plan no longer rewrites 670 KB.
+- `tiv` changes: 10 commands re-pointed, 3 retired
+  (`research-costs`, `consolidate-mc-hl`, `consolidate-military`),
+  `analyze-priority` added. New harness guards: no script may reference a dead
+  home path; `scripts/deprecated/` must be referenced by nothing (mutation-
+  tested both); every analysis command must exit 0.
+- Verified: `pytest` 57 passed 1 skipped, `lint --strict` clean on `tests/`
+  with the ratchet lowered 1306 -> 1298, `tiv validate`/`loc` exit 0,
+  `check_structure` green.
+- Next: mod content work, or item #13 (the 33 stale branches) / item #20-21
+  (the 12 missile variants and gun MRK tiers that were never implemented).

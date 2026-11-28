@@ -57,8 +57,8 @@ file's own location. The other three import it. |
 | `scripts/mods/balance_checker/{weapons,armor,drives}.py` | no | Capability scoring + prereq-cost outliers. **Run as modules** (`tiv weapons`): they use relative imports, so `python -m balance_checker.weapons` with `PYTHONPATH=scripts/mods`. |
 | `scripts/mods/prereq_cost.py` | no | Total prereq cost per project; suggests chains. |
 | `scripts/mods/generate_weapon.py` | no | Computes weapon templates and **prints** them; you paste or pipe. |
-| `scripts/one_off/analyze_*.py` (7 files) | no | Balance analysis: all effects, priority effects, weapons, heatsinks, radiators, power plants. |
-| `scripts/one_off/validate_exotic_prereqs.py` | no | Verifies exotic-material items have Exotics in the prereq chain. |
+| `scripts/analysis/analyze_*.py` (6 files) | no | Balance analysis: all effects, priority effects, weapons, heatsinks, radiators, power plants. All wired into `tiv` as `analyze-*`. |
+| `scripts/analysis/validate_exotic_prereqs.py` | no | Verifies exotic-material items have Exotics in their transitive prereq chain (`tiv exotic`). |
 | `scripts/tools/generate_outline.py` | no (writes `docs/Projects_Outline.md`) | Regenerate the mermaid dependency map of the research tree. Output is gitignored: it is generated, never hand-edited. |
 | `scripts/tools/mining_bonus.sh` | no | Dump mining bonus data. |
 | `scripts/tools/project_list.sh` | no | Project list for the AI worker. |
@@ -71,14 +71,15 @@ file's own location. The other three import it. |
 | `scripts/mods/update_descriptions.py` | **yes**, 18 call sites | Rewrite project summaries via the LLM. Highest-blast-radius script here. |
 | `scripts/mods/fix_unlock_chance.py` | **yes** | Clamp `maxUnlockChance` values. |
 | `scripts/mods/loc_audit.py` | **yes, with `--delete`** | Find orphan/missing/partial localization. Read-only without `--delete`. |
-| `scripts/one_off/balance_prereqs.py` | **yes**, with `--apply` | Redistribute prerequisites for progression spread. `--analyze` is safe. Hours long, resumable. |
-| `scripts/one_off/balance_effects.py` | **yes** | Lift effect tiers below 400% into range, adjust cost. |
-| `scripts/one_off/update_research_costs.py` | **yes** | Reduce cost for effect-matched projects, clamp outliers. |
-| `scripts/one_off/reduce_effects.py` | **yes** | Trim over-abundant effects (Pherocyte, HabResearch, MarketSales). |
-| `scripts/one_off/generate_content.py` | **yes**, with `--apply` | The main content generator: `easy`/`middle`/`full` tiers. `--dry-run` first, always. |
-| `scripts/one_off/generate_funding_effects.py` | **yes** | SpaceDevPriority effects + ~40 projects. |
-| `scripts/one_off/consolidate_mc_hl.py` | **yes** | Merge MC mining and human-lifespan projects. |
-| `scripts/one_off/consolidate_military.py` | **yes** | Merge MilitaryPriority projects. |
+| `scripts/content/balance_prereqs.py` | **yes**, with `--apply` | Redistribute prerequisites for progression spread. `--analyze` and `--dry-run` are safe. Hours long, resumable. |
+| `scripts/content/balance_effects.py` | **yes**, with `--apply` | Lift effect tiers below 400% into range, adjust cost. |
+| `scripts/content/generate_content.py` | **yes**, with `--apply` | The main content generator: `easy`/`middle`/`full` tiers. `--dry-run` first, always. |
+
+`scripts/deprecated/` holds five finished or unsafe-to-rerun scripts that
+built the current data (`consolidate_mc_hl`, `consolidate_military`,
+`generate_funding_effects`, `reduce_effects`, `update_research_costs`).
+They are reachable from nothing; read `scripts/deprecated/README.md` before
+even thinking about running one.
 
 ## AI pipeline — `scripts/ai/` (code and config together)
 
@@ -116,37 +117,37 @@ That file is gone; its commands live here. Both scripts rewrite `Mods/`
 
 ```bash
 # 1. See the current skew. No AI, no writes.
-python3 scripts/one_off/balance_prereqs.py --analyze
+python3 scripts/content/balance_prereqs.py --analyze
 
 # 2. Full dry-run with AI scoring. Hours long, resumable via
-#    scripts/one_off/.balance_cache.json -- do not delete that cache.
-python3 scripts/one_off/balance_prereqs.py --dry-run
+#    scripts/content/.balance_cache.json -- do not delete that cache.
+python3 scripts/content/balance_prereqs.py --dry-run
 
 # 3. Only once the preview reads correctly.
-python3 scripts/one_off/balance_prereqs.py --apply
+python3 scripts/content/balance_prereqs.py --apply
 ```
 
 ### Generating new content
 
 ```bash
 # Easy -- new projects reusing existing effects
-python3 scripts/one_off/generate_content.py --tier easy --count 20 --dry-run
-python3 scripts/one_off/generate_content.py --tier easy --count 20 --apply
+python3 scripts/content/generate_content.py --tier easy --count 20 --dry-run
+python3 scripts/content/generate_content.py --tier easy --count 20 --apply
 
 # Middle -- a new tech gate plus 2-4 child projects
-python3 scripts/one_off/generate_content.py --tier middle --count 5 --apply
-python3 scripts/one_off/generate_content.py --tier middle --count 3 \
+python3 scripts/content/generate_content.py --tier middle --count 5 --apply
+python3 scripts/content/generate_content.py --tier middle --count 3 \
     --themes "alien biology" "quantum drives" "social media" --apply
 
 # Full -- new equipment plus the project that unlocks it
-python3 scripts/one_off/generate_content.py --tier full --type drive --count 3 --apply
-python3 scripts/one_off/generate_content.py --tier full --type laser --count 2 --apply
+python3 scripts/content/generate_content.py --tier full --type drive --count 3 --apply
+python3 scripts/content/generate_content.py --tier full --type laser --count 2 --apply
 ```
 
 `--type` accepts: laser, gun, magnetic, drive, powerplant, missile,
 particle, plasma, radiator, heatsink, armor, hab.
 
-Resumability note: `scripts/one_off/.generate_cache.json` is what makes a
+Resumability note: `scripts/content/.generate_cache.json` is what makes a
 re-run continue instead of repeating hours of work. Same for
 `.balance_cache.json`. Both are tracked on purpose.
 
@@ -166,7 +167,7 @@ location.
 
 ## Triage pending (backlog item #7)
 
-`scripts/one_off/` is described by its own docs as "not intended for
+`scripts/deprecated/` is described by its own README as "not intended for
 regular use and may be broken at any time", yet `generate_content.py`
 (1497 lines) and `balance_prereqs.py` (909 lines) are load-bearing. The
 classification above is by observed behaviour only; it does not claim

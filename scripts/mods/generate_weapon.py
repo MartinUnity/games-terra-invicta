@@ -420,10 +420,17 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # If user asked to scan existing template files, do that and exit
     if args.scan_existing:
-        # try to locate the Templates folder by walking up a few levels
+        # The Templates folder is the repo's Game-ModsDir symlink; the
+        # historical ~/Games/TerraInvicta/templates guess does not exist
+        # (notes row 32). Keep the walk-ups as a fallback for odd layouts.
         start = os.path.dirname(__file__)
         base_dir = None
-        for up in range(0, 6):
+        cand = os.path.abspath(
+            os.path.join(start, "..", "..", "Game-ModsDir")
+        )
+        if os.path.exists(cand):
+            base_dir = cand
+        for up in (0,) if base_dir else range(0, 6):
             cand = os.path.abspath(
                 os.path.join(
                     start, *([".."] * up), "Games", "TerraInvicta", "templates"
@@ -433,13 +440,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 base_dir = cand
                 break
         if not base_dir:
-            # fallback to ~/Games/TerraInvicta/templates
-            cand = os.path.expanduser(
-                os.path.join("~", "Games", "TerraInvicta", "templates")
-            )
-            if os.path.exists(cand):
-                base_dir = cand
-            # Also check if there is a symlink called templates in the root repo folder
+            # Also check if there is a symlink called templates in the root folder            # Also check if there is a symlink called templates in the root repo folder
             cand = os.path.abspath(os.path.join(start, "..", "templates"))
             if os.path.exists(cand):
                 base_dir = cand

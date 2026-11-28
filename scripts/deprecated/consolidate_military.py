@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Consolidate MilitaryPriority: 68 projects -> 40, 340% -> 400%.
+"""DEPRECATED -- applied, and destructive on rerun.
+
+Current data is exactly its end state; its keep-set shrinks on every run,
+so a second pass deletes 12 of the 40 already-correct projects.
+See scripts/deprecated/README.md.
+
+Consolidate MilitaryPriority: 68 projects -> 40, 340% -> 400%.
 
 15 x 5% + 10 x 10% + 15 x 15% = 400%, 40 projects.
-Creates Effect_MilitaryPriorityBonus10 and Effect_MilitaryPriorityBonus15.
-"""
+Creates Effect_MilitaryPriorityBonus10 and Effect_MilitaryPriorityBonus15."""
 
 import json
 from pathlib import Path

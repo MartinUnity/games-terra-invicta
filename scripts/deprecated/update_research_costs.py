@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""
+"""DEPRECATED -- retired.
+
+Nothing meets its thresholds any more, and its replacement value is an
+unrelated random.randint, so it rewrites the whole template for zero edits.
+See scripts/deprecated/README.md.
+
 Scans TIProjectTemplate.json for projects whose effects match update_effects.txt.
-If researchCost >= 5000, reduces it to a random value in [500, 4000].
-"""
+If researchCost >= 5000, reduces it to a random value in [500, 4000]."""
 
 import json
 import random

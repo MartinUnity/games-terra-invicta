@@ -6,6 +6,70 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.6.0 — 2026-11-28
+
+Item #7: `scripts/one_off/` is triaged. It was never one thing — 15 scripts
+had accumulated under a name that meant "we are not sure about these" —
+so it became three directories that say what they are:
+
+| Directory | Contents | Reachable from `tiv` |
+|---|---|---|
+| `scripts/analysis/` | 6 reports + 1 validator, all read-only | `analyze-*`, `exotic` |
+| `scripts/content/` | 3 writers, all `--dry-run`/`--apply` | `balance-effects`, `balance-prereqs`, `generate` |
+| `scripts/deprecated/` | 5 finished or unsafe scripts + a README | nothing, by design |
+
+Two subagents audited every file (flags, paths, idempotency, what each would
+do to today's data) before anything moved. The verdict was not the reputation:
+**12 of the 15 were still useful**, and only 5 were dead, each for a measured
+reason — `consolidate_mc_hl` and `consolidate_military` have already produced
+the current data and would duplicate 7 and 2 effect definitions
+(`consolidate_military` is also destructive: its keep-set shrinks, so a rerun
+deletes 12 of the 40 correct projects and drops MilitaryPriority from 400% to
+220%); `generate_funding_effects` was never applied and blind-appends 45
+entries; `reduce_effects` has 0 deletions left behind a frozen whitelist;
+`update_research_costs` has 0 targets left and rewrites the template with
+unrelated `random.randint` costs.
+
+**The real defect was paths, not logic.** Ten code sites used
+`/home/martin/Games/TerraInvicta/templates`, which does not exist on this
+machine. Three reports therefore crashed on every invocation. Three more
+degraded *silently*, because their loaders return `[]` for a missing file:
+`ai/runner.py` had been running the whole generation pipeline with no
+base-game project or effect names, `content/generate_content.py` treated all
+750 base-game projects as available names, and `mods/scan_effects.py` quietly
+skipped its context section. All now resolve through the repo's `Game-ModsDir`
+symlinks (notes row 32).
+
+Repointing exposed a second bug underneath: the three comparison reports
+priced only `Mods/` projects, so every base-game row read cost 0 and the
+averages they printed were meaningless. `scripts/analysis/common.py` now
+builds the merged base+mod cost table (notes row 24) and treats the game's
+`researchCost: -1` "not researchable" sentinel as unknown instead of dividing
+by it. `analyze_heatsink_balance` went from `FileNotFoundError` to
+`cap/cost=0.5950` where it had printed `0.0000`.
+
+`balance_effects.py` was repaired rather than retired: it had no flags at all,
+just an `input("Apply changes? [y/N] ")` that `tiv --dry-run` could not
+satisfy (EOFError in a pipe), and it rewrote the 670 KB template even when the
+plan was zero changes. It now takes `--dry-run`/`--apply`, backs up before
+writing, and leaves the file alone when there is nothing to do.
+
+`tiv` gained `analyze-priority` for the one report nothing referenced, lost
+`research-costs`, `consolidate-mc-hl` and `consolidate-military` (their
+scripts are now deprecated), and re-pointed the remaining ten. Both hidden
+caches moved with their scripts, so the 93 KB balance cache and the 60 KB
+generate cache still resolve — deleting them would cost hours of regeneration.
+
+Three new harness guards came out of this, all mutation-tested: no script may
+reference a dead home path; `scripts/deprecated/` must be referenced by
+nothing (not by `tiv`, not by `runme.sh`/`sync_mods.sh`); and every read-only
+analysis command must exit 0 against the shipped data. Before this phase,
+three of those seven commands exited 1 on every run and no test noticed.
+
+Verification, output read: `pytest` 57 passed 1 skipped; `lint --strict`
+clean on `tests/` with the ratchet lowered 1306 → 1298; `tiv validate` and
+`tiv loc` exit 0; `check_structure` green.
+
 ## v1.5.0 — 2026-11-28
 
 Phase 5: the AI pipeline answers. `scripts/ai/client.py` is now the only

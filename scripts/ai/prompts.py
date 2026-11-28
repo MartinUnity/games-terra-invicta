@@ -119,7 +119,7 @@ def build_prompt(requirements_md: str, prompt_template: str) -> str:
     base += "\nFollow the rules and constraints in the following requirements document:\n\n"
     base += requirements_md or ""
     base += "\n\nReturn only the JSON candidate object that fits the schema described above."
-    base += '\nImportant: include an "effects" array containing one existing effect ID (string) that exactly matches an entry in /home/martin/Games/TerraInvicta/templates/TIEffectTemplate.json. Do NOT invent new effect IDs or full effect objects. If you cannot pick an existing effect, return { "error": "explanation" }.'
+    base += '\nImportant: include an "effects" array containing one existing effect ID (string) that exactly matches an entry in Game-ModsDir/TIEffectTemplate.json. Do NOT invent new effect IDs or full effect objects. If you cannot pick an existing effect, return { "error": "explanation" }.'
     base += '\n\nSTRICT WRAPPER: Output MUST be exactly three lines:\n<json>\n<the JSON object on one or more lines>\n</json>\nNo other text is allowed before or after these tags. If you cannot follow this format, return { "error": "reason" } inside the wrapper.'
 
     base += "\n\nEXAMPLES (must be followed exactly):"

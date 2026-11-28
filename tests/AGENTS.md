@@ -53,7 +53,7 @@ Run with `python3 -m pytest` from the repo root, after ANY change to
   content of what a mutating script writes. `generate`, `fix-unlocks`,
   `balance-prereqs` and friends are only ever run in dry-run or refused
   modes; nothing asserts their output is correct. Backlog #7 (triage
-  `one_off/`) is the prerequisite.
+  `scripts/content/`) is the prerequisite.
 - No end-to-end check that the game actually loads the mod. That can only
   be verified in-game; see backlog #3 for the specifier question.
 - `scripts/data/extraction.py` / `show-data.py` are unverified (need savegames).

@@ -18,16 +18,16 @@ Key concepts
 Usage
 -----
     # Show current distribution only (no AI calls)
-    python3 scripts/one_off/balance_prereqs.py --analyze
+    python3 scripts/content/balance_prereqs.py --analyze
 
     # Score values via AI and preview proposed changes
-    python3 scripts/one_off/balance_prereqs.py --dry-run
+    python3 scripts/content/balance_prereqs.py --dry-run
 
     # Apply changes (writes Mods/TIProjectTemplate.json)
-    python3 scripts/one_off/balance_prereqs.py --apply
+    python3 scripts/content/balance_prereqs.py --apply
 
     # Fast preview using researchCost as value proxy (no AI for scoring)
-    python3 scripts/one_off/balance_prereqs.py --dry-run --skip-ai-value
+    python3 scripts/content/balance_prereqs.py --dry-run --skip-ai-value
 """
 
 from __future__ import annotations
@@ -50,8 +50,11 @@ import requests
 # Paths
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BASE_TECH_FILE = Path("/home/martin/Games/TerraInvicta/templates/TITechTemplate.json")
-BASE_PROJECT_FILE = Path("/home/martin/Games/TerraInvicta/templates/TIProjectTemplate.json")
+# The base game lives behind the repo's Game-ModsDir symlink. These were
+# absolute /home/martin/Games/... paths that do not exist, which crashed
+# every mode including --analyze (notes row 32).
+BASE_TECH_FILE = REPO_ROOT / "Game-ModsDir" / "TITechTemplate.json"
+BASE_PROJECT_FILE = REPO_ROOT / "Game-ModsDir" / "TIProjectTemplate.json"
 MOD_PROJECT_FILE = REPO_ROOT / "Mods" / "TIProjectTemplate.json"
 CACHE_FILE = Path(__file__).resolve().parent / ".balance_cache.json"
 

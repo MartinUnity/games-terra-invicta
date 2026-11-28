@@ -256,6 +256,94 @@ def test_loc_audit_flags_an_orphan_key(mods_copy):
     assert "Effect_ZzOrphanKey" in proc.stdout
 
 
+def test_no_script_points_at_a_dead_home_directory():
+    """No script may reference a ~/Games/TerraInvicta or /home path.
+
+    That path does not exist on this machine. It caused three analysis
+    scripts to crash on every run and, worse, made `ai/runner.py` and
+    `generate_content.py` run with an empty base-game data set: their loaders
+    return [] for a missing file, so nothing looked broken (notes row 32).
+    A dead path must fail here, not degrade silently in production.
+    """
+    dead = ("/home/martin/Games", "~/Games")
+    offenders = []
+    for path in sorted((REPO / "scripts").rglob("*.py")):
+        for lineno, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(), start=1
+        ):
+            code = line.split("#", 1)[0]
+            if any(marker in code for marker in dead):
+                offenders.append(
+                    f"{path.relative_to(REPO)}:{lineno}: {line.strip()}"
+                )
+    assert not offenders, (
+        "script(s) use a path that does not exist on this machine: "
+        f"{offenders}"
+    )
+
+
+def test_deprecated_scripts_are_referenced_by_nothing(tiv):
+    """`scripts/deprecated/` is a museum, not a toolbox.
+
+    Every script in there is finished, superseded, or unsafe to rerun (see
+    its README). Pointing the entry point at one again would be a silent
+    regression, so this asserts that no `tiv` command targets that directory
+    and no supervisor script mentions it.
+    """
+    targeted = [
+        name
+        for name, cmd in tiv.COMMANDS.items()
+        if any("scripts/deprecated" in str(part) for part in cmd.target)
+    ]
+    assert not targeted, (
+        f"tiv command(s) target scripts/deprecated/: {targeted}"
+    )
+
+    for name in ("runme.sh", "sync_mods.sh"):
+        text = (REPO / name).read_text(encoding="utf-8")
+        assert "scripts/deprecated" not in text, (
+            f"{name} references scripts/deprecated/"
+        )
+
+
+def test_deprecated_scripts_still_parse():
+    """A museum piece must stay readable: no syntax errors in there."""
+    problems = []
+    for path in sorted((REPO / "scripts" / "deprecated").glob("*.py")):
+        try:
+            compile(path.read_text(encoding="utf-8"), str(path), "exec")
+        except SyntaxError as exc:
+            problems.append(f"{path.name}:{exc.lineno}: {exc.msg}")
+    assert not problems, problems
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "exotic",
+        "analyze-effects",
+        "analyze-priority",
+        "analyze-weapons",
+        "analyze-powerplants",
+        "analyze-radiators",
+        "analyze-heatsinks",
+    ],
+)
+def test_analysis_commands_run_clean(command):
+    """Every read-only report must exit 0 against the shipped data.
+
+    Three of these crashed on every invocation before v1.6.0 (a dead
+    `~/Games` path for the base-game half of the comparison), which no
+    amount of data validation could have caught: the mod data was fine, the
+    report was broken (notes row 32).
+    """
+    proc = run_tiv(command)
+    assert proc.returncode == 0, (
+        f"`tiv {command}` exited {proc.returncode}:\n"
+        f"{proc.stdout[-1500:]}\n{proc.stderr[-1500:]}"
+    )
+
+
 @pytest.mark.parametrize("command", ["validate", "loc"])
 def test_read_only_commands_are_clean_on_the_real_data(command):
     """The two auditors must pass through the entry point, exit code and all.

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""
+"""DEPRECATED -- never applied, and unsafe to apply twice.
+
+It blind-appends 5 effects, 40 projects and both localization blocks with
+no existence check. See scripts/deprecated/README.md.
+
 Generate SpaceDevPriority effects and ~40 projects to reach ~400 total.
 
 Target mix (40 projects, 398% total):
@@ -15,8 +19,7 @@ Distribution per tech category (10 each):
   InformationScience: 1x02 + 2x05 + 4x10 + 2x15 + 1x20 = 104%
   SpaceScience:     1x02 + 2x05 + 4x10 + 2x15 + 1x20 = 104%
   Materials:        0x02 + 3x05 + 2x10 + 3x15 + 1x20 = 108%
-  Grand total: 398%
-"""
+  Grand total: 398%"""
 import json
 from pathlib import Path
 

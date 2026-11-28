@@ -4,12 +4,22 @@ Phase 2b: Balance effect category totals into the 400-700% range.
 
 For categories below 400%, bumps effects to the next available tier.
 Each point increase raises researchCost by random(5%, 15%) per point.
+
+Requires --dry-run or --apply, like every other script that can rewrite
+Mods/ (backlog #15). It used to run the whole plan and then ask a bare
+`input("Apply changes? [y/N] ")`, which nothing can drive headlessly and
+which `tiv`'s guard could not see: the dispatcher's --dry-run was ignored
+and `input()` raised EOFError in a pipe. `--apply` takes a timestamped
+backup first, and a no-op plan no longer rewrites the whole template.
 """
 
+import argparse
 import json
 import random
 import re
+import shutil
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent.parent
@@ -65,7 +75,7 @@ def next_tier(current_effect: str, ladder: dict[str, list[str]]) -> str | None:
     return None
 
 
-def main() -> None:
+def main(dry_run: bool) -> None:
     tracked = load_effects(EFFECTS_FILE)
     ladders = build_tier_ladder(tracked)
 
@@ -164,10 +174,19 @@ def main() -> None:
         print(f"{cat:<25} {b:>7}% {a:>7}%  {a - b:>+6}%")
 
     print(f"\nTotal changes: {len(changes)}")
-    answer = input("Apply changes? [y/N] ")
-    if answer.lower() != "y":
-        print("Aborted.")
+
+    if dry_run:
+        print("[DRY RUN] No files written.")
         return
+
+    if not changes:
+        print("Nothing to change; not rewriting the template.")
+        return
+
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
+    backup = TEMPLATE_FILE.with_suffix(f".json.{stamp}.bak")
+    shutil.copy2(TEMPLATE_FILE, backup)
+    print(f"Backup: {backup}")
 
     with open(TEMPLATE_FILE, "w") as f:
         json.dump(projects, f, indent=2)
@@ -175,4 +194,15 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "--dry-run", action="store_true", help="print the plan, write nothing"
+    )
+    group.add_argument(
+        "--apply",
+        action="store_true",
+        help="write the changes (a timestamped .bak is taken first)",
+    )
+    args = parser.parse_args()
+    main(dry_run=args.dry_run)
