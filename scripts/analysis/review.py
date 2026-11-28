@@ -148,19 +148,19 @@ def main(argv: list[str] | None = None) -> int:
         import bundle as bundle_module
         context = bundle_module.Context()
         moved = 0
-        seen: dict[str, str] = {}
+        duplicates = style_module.duplicate_names([
+            (i["dataName"],
+             (i.get("candidate") or {}).get("displayName") or "")
+            for i in sorted(items, key=lambda i: i["dataName"])
+        ])
         for item in items:
             problems = context.recheck(item)
-            shown = (item.get("candidate") or {}).get("displayName") or ""
-            folded = style_module.fold_name(shown)
-            if folded:
-                other = seen.get(folded)
-                if other and other != item["dataName"]:
-                    problems.append({
-                        "rule": "N9",
-                        "message": f"displayName is already used by {other}",
-                    })
-                seen.setdefault(folded, item["dataName"])
+            owner = duplicates.get(item["dataName"])
+            if owner:
+                problems.append({
+                    "rule": "N9",
+                    "message": f"displayName is already used by {owner}",
+                })
             verdict = "pass" if not problems else "fail"
             if verdict != item.get("verdict"):
                 moved += 1

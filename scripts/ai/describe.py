@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v14"
+STYLE_VERSION = "style-v15"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -96,6 +96,11 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   with a description or stats, THAT is what the project delivers. Describe the
   hardware and what it lets us do, using its own words where they help. Its
   stats are the only numbers you may repeat, and only exactly as given.
+- A suffix like "T3" or "T6" in the dataName is a tier marker, and a
+  "Mk_II" on a project is a model number: both are bookkeeping. Never
+  translate them into the name -- "Cascade Extraction: Water Tier V" fails
+  `N8`, and the tree already shows the tier by position. Hardware keeps its
+  own designation ("140mm Tungsten Autocannon ETC").
 - Never end a name with "Technology". The base game does it 1 time in 947
   entries; "Advanced Quantum Core Fission Reactor Technology" is the shape
   that reads as generated. Name the thing, not the category (notes row 52).
@@ -372,6 +377,39 @@ def process_one(
     return payload
 
 
+def rejected_with_reasons(run: job_module.Run, context) -> dict[str, list]:
+    """`{entry: problems}` for drafts that do not pass today's gate.
+
+    Includes the sibling collisions the live run checks: a draft can be unique
+    against everything shipped and still repeat a name another entry in the
+    same batch took, which is how three renames became "Control Point
+    Capacity" (notes row 56). Only the later of a pair is blamed, so a repair
+    asks one of them to move instead of both.
+    """
+    results = {}
+    for name in run.manifest["items"]:
+        result = run.result(name)
+        if result:
+            results[name] = (result, context.recheck(result))
+    duplicates = style_module.duplicate_names([
+        (name, (results[name][0].get("candidate") or {}).get("displayName")
+         or "") for name in sorted(results)
+        if not results[name][1]
+    ])
+    out = {}
+    for name, (_, problems) in results.items():
+        problems = list(problems)
+        if name in duplicates:
+            problems.append({
+                "rule": "N9",
+                "message": f"displayName is already used by "
+                           f"{duplicates[name]}",
+            })
+        if problems:
+            out[name] = problems
+    return out
+
+
 def rejected_items(run: job_module.Run, context=None) -> list[str]:
     """Entries that do not pass the gate *as it is now*.
 
@@ -380,14 +418,12 @@ def rejected_items(run: job_module.Run, context=None) -> list[str]:
     allowance) arrived afterwards. Retrying only the recorded failures would
     leave a draft in place that today's gate rejects.
     """
+    if context is not None:
+        return list(rejected_with_reasons(run, context))
     out = []
     for name in run.manifest["items"]:
         result = run.result(name) or {}
-        if context is not None and result:
-            problems = context.recheck(result)
-            if not problems:
-                continue
-        elif result.get("verdict") not in ("fail", "error"):
+        if result.get("verdict") not in ("fail", "error"):
             continue
         attempts = run.manifest["items"][name].get("attempts", 0)
         if attempts >= job_module.MAX_ATTEMPTS:
@@ -404,7 +440,7 @@ def render_status(run: job_module.Run) -> str:
         f"run {counts['run']} ({counts['model']})\n"
         f"  total {counts['total']}  done {counts['done']}  "
         f"pending {counts['pending']}  exhausted {counts['exhausted']}  "
-        f"(errors on last attempt: {counts['errored']})\n"
+        f"(failed on last attempt: {counts['errored']})\n"
         f"  estimated remaining: {hours}"
     )
 
@@ -492,11 +528,12 @@ def plan_repair(source, context, limit: int) -> tuple[list[str], dict]:
     passed `style-v12` can fail `style-v14`, and handing the model yesterday's
     verdict wastes the call.
     """
-    rejected = rejected_items(source, context)[: max(limit, 0)]
+    reasons = rejected_with_reasons(source, context)
+    rejected = list(reasons)[: max(limit, 0)]
     previous_map = {}
     for name in rejected:
         previous = dict(source.result(name))
-        previous["problems"] = context.recheck(previous)
+        previous["problems"] = reasons[name]
         previous_map[name] = previous
     return rejected, previous_map
 

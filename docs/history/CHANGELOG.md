@@ -1,3 +1,28 @@
+## v2.21.0 — 2026-11-28
+
+The repair queue could not see the collisions the gate was making.
+
+**A repair run of 20 fixed 15 and left five the queue could never have
+found.** `rejected_items` graded each draft with the shipped-name check only,
+while the live gate also compares against the names drafted so far in the same
+run. `tiv review --recheck` computed both and reported 20 failures; the runner
+saw four. The rule is now one pure function — `style.duplicate_names` — used by
+both, and it blames only the later entry of a pair, so a repair asks one of two
+duplicates to move rather than telling both (which would make them swap names
+until the attempts ran out).
+
+**A tier in the dataName is not a name.** Three Cascade Extraction entries came
+back as "… Water Tier V": the dataName ends in `T5`, and the model translated
+bookkeeping into prose. The prompt now says that a `T3`/`T6` suffix is the tree's
+position, not part of the name (`style-v15`), while hardware keeps its own
+designation.
+
+**`(errors on last attempt: N)` was counting gate failures.** A status line
+that conflates "the endpoint refused" with "the gate said no" sends the reader
+looking for a server problem that does not exist; it now says `failed`.
+
+Notes row 57.
+
 ## v2.20.0 — 2026-11-28
 
 Three entries, one name.

@@ -316,6 +316,26 @@ def fold_name(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
 
 
+def duplicate_names(pairs: list[tuple[str, str]]) -> dict[str, str]:
+    """`{dataName: the entry that already took this name}` for one batch.
+
+    Only the *later* entry in a batch is blamed, so a repair tells one of the
+    two duplicates to move rather than telling both, which would make them
+    swap names until the attempts ran out.
+    """
+    owner: dict[str, str] = {}
+    out: dict[str, str] = {}
+    for name, shown in pairs:
+        folded = fold_name(shown)
+        if not folded:
+            continue
+        if folded in owner:
+            out[name] = owner[folded]
+        else:
+            owner[folded] = name
+    return out
+
+
 def load_loc(path: str) -> dict[str, str]:
     out: dict[str, str] = {}
     if not os.path.exists(path):
