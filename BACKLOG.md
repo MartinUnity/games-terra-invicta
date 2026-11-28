@@ -498,3 +498,16 @@ What this settles, and what it does not:
   explicit approval. `main` remains untouched at `b719afe`.
 - Next: content work on a fresh branch (#20/#21 first), or #28 if the naming
   reconciliation should land before new content.
+
+2026-11-28 — v2.0.0 merged to `main`: the fresh start.
+- `refactor-repo-surface` (v1.1.0 -> v2.0.0, 15 point releases, 15 annotated
+  tags) merged into `main` through a pull request, by explicit user approval.
+  Everything before it stays on `main` at `b719afe`, untouched.
+- The GitHub workflow learned from `agents-template/` is now written down in
+  `AGENTS.md` -> "Git workflow (from v2.0.0 onward)": branch per task,
+  PR per purpose, **merge commit, never squash** (squashing would orphan the
+  annotated tags), tags cut at release time and pushed with the merge, and each
+  remote-side action authorized per target rather than once per session. The
+  template folder itself was folded away during the phase-1 declutter, so the
+  rules had to stop living in a git clone and start living in the constitution.
+- From here: `main` is release-only, every change arrives by PR.

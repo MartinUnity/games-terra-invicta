@@ -140,6 +140,32 @@ git remote operation, so it is a rule rather than a footnote (notes row 36):
 - Never revert a change you did not make. New work goes on a task
   branch; `main` is for merged, verified work.
 
+## Git workflow (from v2.0.0 onward)
+
+`main` is release-only. Every change surfaces through a pull request, even a
+one-line one, so the history answers "why" without archaeology.
+
+- **Branch per task**, named `<type>/<topic>`: `refactor-repo-surface`,
+  `fix-techs-01`, `feat-missiles`. Cut it from an up-to-date `main`; never
+  commit to `main` directly.
+- **One PR, one purpose.** The body names the backlog item, says what was
+  verified and how, and lists anything deliberately left out. If the PR is
+  not self-contained, it is two PRs.
+- **Merge with a merge commit, never squash.** Annotated release tags point at
+  commits inside the branch; squashing orphans every one of them. The repo's
+  history is already merge commits, and `git log --first-parent main` is then
+  the release list.
+- **Tags are cut at release time and pushed with the merge**, annotated, via
+  `git tag -a vX.Y.Z -m "..."`. `tools/check_structure.sh --tag` must be green
+  before the push.
+- **The agent asks before anything leaves the machine**: pushes, merges, tag
+  pushes, PR creation and branch deletion are each authorized per target, not
+  once for the session. Read-only remote commands (`git ls-remote`,
+  `gh pr view`) need no approval.
+- **After a merge**: commit nothing else to the branch, delete it locally once
+  the PR is closed (the refs are already in `backup/`), and start the next task
+  from a fresh `git pull` on `main`.
+
 ## Testing
 
 - `python3 -m pytest`. Run after **any** change; extend the harness with
