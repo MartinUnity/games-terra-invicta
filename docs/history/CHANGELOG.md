@@ -1,3 +1,31 @@
+## v2.9.0 — 2026-11-28
+
+The model comparison, recorded while it is still warm.
+
+Two models on one endpoint, same 16 entries, same prompt. Inkling stopped at 8
+viable candidates (four failures: one 900 s timeout, one `502 Proxy error`, two
+`503 LLM1 failed to wake up`). Re-graded under the current rules:
+
+- **Qwen 6/8 pass, Inkling 4/8.**
+- Inkling's two extra failures are both `T4` — it writes spec sheets, quoting
+  salvo sizes and magazine depths that the stat line already shows.
+- The other two failures are shared: an empty technology description and a name
+  written as a sentence. Both were prompt bugs, fixed in v2.7.0, which means
+  neither model is to blame for them.
+- On voice they are a draw. Qwen's Bastion Protocols opens "Once a system is
+  identified as viable, the problem shifts from finding it to holding it";
+  Inkling's opens "As we push outward, the territory we hold grows faster than
+  our ability to keep it in order." Both are fine.
+- Latency: 120 s versus 275 s. The premise for the smaller model — that it would
+  be much faster — did not hold on this hardware.
+
+Decision recorded in `docs/CONTENT_PLAN.md`: Qwen stays the default for the bulk
+run; Inkling is viable but owes a fair test under the current prompt, and its
+`503 failed to wake up` errors point at on-demand loading rather than anything
+in the code.
+
+Notes row 49.
+
 # CHANGELOG
 
 One entry per version, NEWEST FIRST. Written for future maintainers: why

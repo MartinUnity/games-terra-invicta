@@ -139,6 +139,28 @@ Five real calls against `qwen3.8-flash-next-iq3_s` with the A2 bundle:
 So: model drafts, gates decide, human approves. Reviewing is the bottleneck,
 which is why the gates run first and the review store exists.
 
+## Model choice (measured 2026-11-28)
+
+Two models are served by the same endpoint. Both were given the same 16 entries
+and the same prompt; Inkling was stopped at 8 viable candidates.
+
+| | `qwen3.8-flash-next-iq3_s` | `inkling-2-mini-gsq-rco-iq3_s` |
+|---|---|---|
+| latency median | **120 s** | 275 s |
+| gate passes (current rules) | **6 / 8** | 4 / 8 |
+| distinctive failure | — | writes spec sheets ("salvo of 8 shots … magazine of 8000") |
+| shared failures | empty tech description, sentence-as-name | same (prompt bugs, fixed in v2.7.0) |
+
+Voice is a draw: both produced prose the base game would not be embarrassed by.
+Qwen is ahead on the thing that decides a 1,164-entry run — it does not need
+rescue — and it is twice as fast here.
+
+**Decision:** Qwen remains the default for the bulk run. Inkling is viable if it
+is faster once installed and kept warm (its failures included two
+`503 LLM1 failed to wake up`, i.e. on-demand loading); the honest test is 8
+entries each under the *current* prompt, which neither model has been run on
+yet.
+
 ## Phase B — peer-level balance audit
 
 Directed at the user's question: *"a tier 3 project should not give bonuses like
