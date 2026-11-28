@@ -1,3 +1,33 @@
+## v2.23.0 — 2026-11-28
+
+A table to grep, and the text the drafts were missing.
+
+**`tiv reference` is the reference point.** One row per entry the mod defines —
+1,139 projects, 25 techs, 115 effects, 219 pieces of hardware — with kind,
+dataName, display name, summary, description, what the name *was*, its length
+and its flags: `--out reviews/reference.tsv` to keep, `--grep` to search it,
+`--md` for a name-only view. Reading 1,498 rows is how a phase ends: the
+problems worth fixing are the ones visible across entries, and prose that reads
+fine one draft at a time can repeat itself across a family.
+
+**`--where TEXT` answers "did we catch all of it".** A rename is not done when
+the display name changes; it is done when nothing still says the old one.
+`tiv reference --where Maelstrom` finds 73 places, and that immediately found a
+hole: every template JSON carries its own `friendlyName` (1,139 project
+entries) and 23 carry an inline `description`, so a `.en`-only write would have
+left "an ancient weapon of unbridled rage" in the file a reader opens first.
+`apply` now edits both, by line, deleting a key rather than writing an empty
+string.
+
+**Uniqueness is within a kind.** The mod gives a technology and the project
+that unlocks it the same name on purpose — three `Quantum Cascade Drive
+Mk I/II/III` pairs ship that way — so a cross-kind rule refused renames the mod
+has always done. Within a kind it has no duplicates at all. `N9`,
+`Context.name_collision`, `style.duplicate_names` and the door check now all
+compare inside one kind.
+
+Notes rows 59 and 60.
+
 ## v2.22.0 — 2026-11-28
 
 `apply` learns to read a chain, and to check the set it is about to write.

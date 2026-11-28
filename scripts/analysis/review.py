@@ -150,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
         moved = 0
         duplicates = style_module.duplicate_names([
             (i["dataName"],
-             (i.get("candidate") or {}).get("displayName") or "")
+             (i.get("candidate") or {}).get("displayName") or "",
+             (i.get("bundle") or {}).get("kind") or "other")
             for i in sorted(items, key=lambda i: i["dataName"])
         ])
         for item in items:

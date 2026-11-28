@@ -316,23 +316,31 @@ def fold_name(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
 
 
-def duplicate_names(pairs: list[tuple[str, str]]) -> dict[str, str]:
+def duplicate_names(pairs: list[tuple[str, str, str]]) -> dict[str, str]:
     """`{dataName: the entry that already took this name}` for one batch.
 
     Only the *later* entry in a batch is blamed, so a repair tells one of the
     two duplicates to move rather than telling both, which would make them
-    swap names until the attempts ran out.
+    swap names instead of settling.
+
+    Names are compared **within a group**, because this mod deliberately gives
+    a technology and the project that unlocks it the same name: three
+    `Quantum Cascade Drive Mk I/II/III` pairs ship that way. Within a group the
+    mod has no duplicates at all -- 1,128 projects with 1,128 distinct names,
+    25 techs with 25 -- so a run that produces one is a regression (notes row
+    60).
     """
-    owner: dict[str, str] = {}
+    owner: dict[tuple[str, str], str] = {}
     out: dict[str, str] = {}
-    for name, shown in pairs:
+    for name, shown, group in pairs:
         folded = fold_name(shown)
         if not folded:
             continue
-        if folded in owner:
-            out[name] = owner[folded]
+        key = (group, folded)
+        if key in owner:
+            out[name] = owner[key]
         else:
-            owner[folded] = name
+            owner[key] = name
     return out
 
 

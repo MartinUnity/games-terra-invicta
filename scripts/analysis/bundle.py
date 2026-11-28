@@ -649,7 +649,14 @@ class Context:
         research list is worse than an imperfect unique one.
         """
         target = re.sub(r"[^a-z0-9]+", " ", proposed.lower()).strip()
-        for other in list(self.mod_projects) + list(self.mod_techs):
+        # Same kind only: a technology and the project that unlocks it share a
+        # name on purpose here (three Quantum Cascade Drive pairs), while
+        # within one kind the mod has no duplicates at all (notes row 60).
+        pool = (
+            sorted(self.mod_projects) if self.kind(name) == "project"
+            else sorted(self.mod_techs)
+        )
+        for other in pool:
             if other == name:
                 continue
             shown = self.loc.get(

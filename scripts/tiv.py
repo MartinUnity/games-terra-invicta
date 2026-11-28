@@ -137,6 +137,11 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/review.py"),
         "render a describe batch for review (drift stats, flags, --md)",
     ),
+    "reference": Command(
+        _py(f"{ANALYSIS}/reference.py"),
+        "every name and description in one table (--out/--grep), or where a "
+        "string still lives (--where)",
+    ),
     "style": Command(
         _py(f"{ANALYSIS}/style.py"),
         "house-style rules and the measurements they come from (--measure)",
@@ -256,7 +261,7 @@ COMMANDS: dict[str, Command] = {
 GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
-        "find", "graph", "bundle", "style", "review", "compare",
+        "find", "graph", "bundle", "style", "review", "compare", "reference",
         "game-log",
         "backup",
         "weapons", "armor",

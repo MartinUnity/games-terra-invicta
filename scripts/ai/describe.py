@@ -392,9 +392,10 @@ def rejected_with_reasons(run: job_module.Run, context) -> dict[str, list]:
         if result:
             results[name] = (result, context.recheck(result))
     duplicates = style_module.duplicate_names([
-        (name, (results[name][0].get("candidate") or {}).get("displayName")
-         or "") for name in sorted(results)
-        if not results[name][1]
+        (name,
+         (results[name][0].get("candidate") or {}).get("displayName") or "",
+         context.kind(name) or "other")
+        for name in sorted(results) if not results[name][1]
     ])
     out = {}
     for name, (_, problems) in results.items():

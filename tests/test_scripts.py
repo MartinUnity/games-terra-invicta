@@ -1548,3 +1548,47 @@ def test_apply_refuses_a_duplicate_name(apply_module, job, mods_copy,
         f"not silently duplicated ({claimed})"
     )
     assert snapshot(mods_copy) != before, "the accepted draft is written"
+
+
+REFERENCE = REPO / "scripts" / "analysis" / "reference.py"
+
+
+@pytest.fixture(scope="module")
+def reference():
+    return _load("reference_under_test", REFERENCE)
+
+
+def test_reference_table_lists_every_kind_with_its_text(reference, context):
+    """One table for the whole mod, hardware included.
+
+    The greps that end a phase need everything the player can read in one
+    place. Drafts only exist for projects and techs, so hardware rows carry the
+    shipped text -- and the `was` column is what makes a rename reviewable.
+    """
+    items = reference.rows(context, {})
+    kinds = {item["kind"] for item in items}
+    assert {"project", "tech"} <= kinds, kinds
+    assert "gun" in kinds or "tigun" in kinds, kinds
+    project = [i for i in items if i["kind"] == "project"][0]
+    assert project["dataName"] and project["displayName"]
+    assert project["source"] == "shipped"
+
+    table = reference.render_tsv(items[:3])
+    assert table.splitlines()[0].startswith("kind\tdataName")
+
+
+def test_duplicate_names_only_compare_within_a_kind():
+    """A technology and the project that unlocks it share a name on purpose.
+
+    Three `Quantum Cascade Drive Mk I/II/III` pairs ship that way, so a
+    cross-kind rule would refuse a rename that the mod has always done. Within
+    a kind the mod has no duplicates at all (notes row 60).
+    """
+    style = _load("style_under_test10", STYLE)
+    pairs = [
+        ("Project_A", "Quantum Cascade Drive Mk I", "project"),
+        ("Tech_A", "Quantum Cascade Drive Mk I", "tech"),
+        ("Project_B", "Quantum Cascade Drive Mk I", "project"),
+    ]
+    duplicates = style.duplicate_names(pairs)
+    assert duplicates == {"Project_B": "Project_A"}, duplicates

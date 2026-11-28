@@ -27,7 +27,9 @@ are always written.
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import sys
 import tarfile
 import time
@@ -55,6 +57,10 @@ FIELDS = ("displayName", "summary", "description")
 
 def loc_path(template: str, mods: str = MODS) -> str:
     return os.path.join(mods, "Localization", "en", f"{template}.en")
+
+
+def json_path(template: str, mods: str = MODS) -> str:
+    return os.path.join(mods, f"{template}.json")
 
 
 def read_lines(path: str) -> list[str]:
@@ -148,6 +154,52 @@ def write_lines(path: str, lines: list[str]) -> None:
     os.replace(tmp, path)
 
 
+def json_blocks(lines: list[str]) -> dict[str, tuple[int, int]]:
+    """`{dataName: (first line, last line)}` for one template file.
+
+    Every entry starts with its `dataName` and no key repeats it, so the block
+    for one entry is the span between two of those lines. Editing by line keeps
+    the diff to the fields that changed -- a `json.dump` round trip would
+    reformat 1,139 entries and hide the actual change.
+    """
+    starts = [
+        (index, match.group(1))
+        for index, line in enumerate(lines)
+        if (match := re.match(r'\s*"dataName": "([^"]+)"', line))
+    ]
+    return {
+        name: (start, starts[position + 1][0] if position + 1 < len(starts)
+               else len(lines))
+        for position, (start, name) in enumerate(starts)
+    }
+
+
+def set_json_field(lines: list[str], span: tuple[int, int], field: str,
+                   value: str | None) -> tuple[list[str], str]:
+    """Set or remove one field inside one entry block; return (lines, action).
+
+    A `None` value removes the line rather than writing an empty string: 1,105
+    of the shipped entries have no `description` key at all, so its absence is
+    a shape the game already accepts.
+    """
+    first, last = span
+    for index in range(first, last):
+        pattern = rf'^(\s*)"{field}": "(?:[^"\\]|\\.)*",?$'
+        match = re.match(pattern, lines[index])
+        if not match:
+            continue
+        if value is None:
+            return lines[:index] + lines[index + 1:], "removed"
+        indent = match.group(1)
+        lines[index] = f'{indent}"{field}": {json.dumps(value)},'
+        return lines, "replaced"
+    if value is None:
+        return lines, "absent"
+    indent = re.match(r"^(\s*)", lines[first]).group(1)
+    new = f'{indent}"{field}": {json.dumps(value)},'
+    return lines[:first] + [new] + lines[first:], "added"
+
+
 def snapshot(mods: str, backup: str = BACKUP) -> str:
     """Take today's `data-<date>.tar.gz` if it is not there yet.
 
@@ -189,7 +241,7 @@ def merge_runs(runs: list) -> tuple[dict[str, dict], dict[str, dict]]:
     return accepted, rejected
 
 
-def duplicate_drafts(entries: dict[str, dict],
+def duplicate_drafts(entries: dict[str, dict], context,
                      mods_loc: dict[str, str]) -> dict[str, str]:
     """`{dataName: why}` for drafts that would put one name on two rows.
 
@@ -199,26 +251,30 @@ def duplicate_drafts(entries: dict[str, dict],
     it checks the whole write before writing it (notes row 58).
     """
     clashes: dict[str, str] = {}
-    owner: dict[str, str] = {}
+    owner: dict[tuple[str, str], str] = {}
     for name in sorted(entries):
         shown = (entries[name].get("candidate") or {}).get("displayName")
         folded = style_module.fold_name(shown or "")
         if not folded:
             continue
-        if folded in owner and owner[folded] != name:
-            clashes[name] = f"{shown!r} is also used by {owner[folded]}"
+        key = (context.kind(name) or "other", folded)
+        if key in owner and owner[key] != name:
+            clashes[name] = f"{shown!r} is also used by {owner[key]}"
         else:
-            owner[folded] = name
-    shipped: dict[str, str] = {}
+            owner[key] = name
+    # Same kind only: a technology and its project share a name by design.
+    shipped: dict[tuple[str, str], str] = {}
     for key, value in mods_loc.items():
-        shipped.setdefault(style_module.fold_name(value),
-                           key.rsplit(".", 1)[-1])
+        template, _field, data = key.split(".", 2)
+        kind = {"TIProjectTemplate": "project",
+                "TITechTemplate": "tech"}.get(template, "other")
+        shipped.setdefault((kind, style_module.fold_name(value)), data)
     for name in entries:
         if name in clashes:
             continue
         shown = (entries[name].get("candidate") or {}).get("displayName")
         folded = style_module.fold_name(shown or "")
-        other = shipped.get(folded)
+        other = shipped.get((context.kind(name) or "other", folded))
         if folded and other and other not in entries:
             clashes[name] = f"{shown!r} is also used by {other}"
     return clashes
@@ -235,7 +291,7 @@ def grade(context, item: dict) -> list[dict]:
     return [p for p in context.recheck(item) if p["rule"] != "N9"]
 
 
-def without_collisions(eligible: list[dict],
+def without_collisions(eligible: list[dict], context,
                        args) -> tuple[list[dict], list[tuple[str, str]]]:
     """Drop drafts whose name another row would already carry."""
     if args.allow_duplicates:
@@ -247,7 +303,8 @@ def without_collisions(eligible: list[dict],
                 loc_path(template, args.mods)
             ).items() if ".displayName." in key
         })
-    clashes = duplicate_drafts({i["dataName"]: i for i in eligible}, shipped)
+    clashes = duplicate_drafts({i["dataName"]: i for i in eligible},
+                               context, shipped)
     kept, dropped = [], []
     for item in eligible:
         why = clashes.get(item["dataName"])
@@ -256,6 +313,75 @@ def without_collisions(eligible: list[dict],
         else:
             kept.append(item)
     return kept, dropped
+
+
+def plan_loc(eligible: list[dict], context,
+             args) -> tuple[dict[str, int], dict[str, list[str]]]:
+    """The `.en` line edits, and the counts the dry run prints."""
+    by_template: dict[str, list[dict]] = {}
+    for item in eligible:
+        for edit in plan_entry(context, item):
+            by_template.setdefault(edit["key"].split(".", 1)[0], []).append(
+                edit
+            )
+    counts = {"set": 0, "added": 0, "replaced": 0, "removed": 0,
+              "unchanged": 0, "absent": 0}
+    pending: dict[str, list[str]] = {}
+    for template, edits in sorted(by_template.items()):
+        path = loc_path(template, args.mods)
+        if not os.path.exists(path):
+            print(f"missing localization file: {path}")
+            continue
+        lines, report = apply_edits(read_lines(path), edits)
+        pending[path] = lines
+        for edit, (field, action, before, after) in zip(edits, report):
+            counts[action] += 1
+            if args.quiet or action in ("unchanged", "absent"):
+                continue
+            print(f"{edit['name']} {field}: {action}")
+            if before:
+                print(f"    - {before[:100]}")
+            if after:
+                print(f"    + {after[:100]}")
+    return counts, pending
+
+
+def plan_json(eligible: list[dict], context, args,
+              pending_json: dict[str, list[str]]) -> dict[str, int]:
+    """Carry the same text into the template JSON's own fields.
+
+    The text lives twice: `.en` is what the localization table shows, and the
+    template JSON carries a `friendlyName` for every entry plus an inline
+    `description` on 23 of them. Writing only `.en` leaves "an ancient weapon
+    of unbridled rage" in the file a reader opens first (notes row 59).
+    """
+    json_counts: dict[str, int] = {}
+    for item in eligible:
+        kind = context.kind(item["dataName"])
+        if kind not in TEMPLATES:
+            continue
+        template = TEMPLATES[kind]
+        path = json_path(template, args.mods)
+        if not os.path.exists(path):
+            continue
+        lines = pending_json.get(path) or read_lines(path)
+        span = json_blocks(lines).get(item["dataName"])
+        if span is None:
+            continue
+        candidate = item.get("candidate") or {}
+        for field, key in (("friendlyName", "displayName"),
+                           ("description", "description")):
+            value = candidate.get(key)
+            if field == "friendlyName" and not value:
+                continue
+            lines, action = set_json_field(
+                lines, span, field, value if value else None
+            )
+            label = f"{field} {action}"
+            json_counts[label] = json_counts.get(label, 0) + 1
+            span = json_blocks(lines).get(item["dataName"], span)
+        pending_json[path] = lines
+    return json_counts
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -316,45 +442,26 @@ def main(argv: list[str] | None = None) -> int:
             refused.append((name, f"fails today's gate ({rules})"))
         else:
             eligible.append(item)
+
+    eligible, duplicates = without_collisions(eligible, context, args)
+    for name, why in duplicates:
+        refused.append((name, why))
     for name, why in refused:
         print(f"refused {name}: {why}")
     if not eligible:
         print("nothing to apply")
         return 1 if refused else 0
 
-    eligible, duplicates = without_collisions(eligible, args)
-    for name, why in duplicates:
-        refused.append((name, why))
-
-    by_template: dict[str, list[dict]] = {}
-    for item in eligible:
-        for edit in plan_entry(context, item):
-            by_template.setdefault(edit["key"].split(".", 1)[0], []).append(
-                edit
-            )
-
-    counts = {"set": 0, "added": 0, "replaced": 0, "removed": 0,
-              "unchanged": 0, "absent": 0}
-    pending_writes: dict[str, list[str]] = {}
-    for template, edits in sorted(by_template.items()):
-        path = loc_path(template, args.mods)
-        if not os.path.exists(path):
-            print(f"missing localization file: {path}")
-            return 1
-        lines, report = apply_edits(read_lines(path), edits)
-        pending_writes[path] = lines
-        for edit, (field, action, before, after) in zip(edits, report):
-            counts[action] += 1
-            if args.quiet or action in ("unchanged", "absent"):
-                continue
-            print(f"{edit['name']} {field}: {action}")
-            if before:
-                print(f"    - {before[:100]}")
-            if after:
-                print(f"    + {after[:100]}")
+    counts, pending_writes = plan_loc(eligible, context, args)
+    pending_json: dict[str, list[str]] = {}
+    json_counts = plan_json(eligible, context, args, pending_json)
 
     summary = ", ".join(f"{count} {name}" for name, count in counts.items()
                         if count)
+    if json_counts:
+        summary += " | json: " + ", ".join(
+            f"{count} {name}" for name, count in sorted(json_counts.items())
+        )
     if not args.write:
         print(f"dry run: would change {summary} "
               f"({len(eligible)} entries)")
@@ -363,6 +470,9 @@ def main(argv: list[str] | None = None) -> int:
     archive = snapshot(args.mods, args.backup)
     print(f"snapshot: {os.path.relpath(archive, REPO_ROOT)}")
     for path, lines in sorted(pending_writes.items()):
+        write_lines(path, lines)
+        print(f"wrote {os.path.relpath(path, REPO_ROOT)}")
+    for path, lines in sorted(pending_json.items()):
         write_lines(path, lines)
         print(f"wrote {os.path.relpath(path, REPO_ROOT)}")
     print(f"applied {summary} ({len(eligible)} entries)")
