@@ -53,6 +53,7 @@ BACKUP = os.path.join(REPO_ROOT, "backup")
 
 TEMPLATES = {"project": "TIProjectTemplate", "tech": "TITechTemplate"}
 FIELDS = ("displayName", "summary", "description")
+HARDWARE_FIELDS = ("displayName", "description")
 
 
 def loc_path(template: str, mods: str = MODS) -> str:
@@ -78,6 +79,14 @@ def load_keys(lines: list[str]) -> dict[str, int]:
     return out
 
 
+def template_for(context, name: str) -> str | None:
+    """Which template file holds this entry: project, tech, or hardware."""
+    kind = context.kind(name)
+    if kind in TEMPLATES:
+        return TEMPLATES[kind]
+    return context.mod_hardware.get(name)
+
+
 def plan_entry(context, item: dict) -> list[dict]:
     """The exact line edits one draft implies, without touching anything.
 
@@ -85,13 +94,13 @@ def plan_entry(context, item: dict) -> list[dict]:
     the tests all read the same decision.
     """
     name = item["dataName"]
-    kind = context.kind(name)
-    if kind not in TEMPLATES:
+    template = template_for(context, name)
+    if template is None:
         return []
-    template = TEMPLATES[kind]
+    fields = (HARDWARE_FIELDS if context.kind(name) == "hardware" else FIELDS)
     candidate = item.get("candidate") or {}
     edits = []
-    for field in FIELDS:
+    for field in fields:
         value = candidate.get(field)
         key = f"{template}.{field}.{name}"
         if field == "description":
@@ -357,10 +366,9 @@ def plan_json(eligible: list[dict], context, args,
     """
     json_counts: dict[str, int] = {}
     for item in eligible:
-        kind = context.kind(item["dataName"])
-        if kind not in TEMPLATES:
+        template = template_for(context, item["dataName"])
+        if template is None:
             continue
-        template = TEMPLATES[kind]
         path = json_path(template, args.mods)
         if not os.path.exists(path):
             continue

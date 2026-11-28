@@ -135,6 +135,21 @@ class Context:
                 os.path.join(BASE, "TIEffectTemplate.json")
             )
         }
+        # Hardware the mod defines, and which template it lives in: guns,
+        # drives, hab modules and the rest carry their own player-visible text,
+        # which the project/tech pass never touches (notes row 61).
+        self.mod_hardware: dict[str, str] = {}
+        for filename in sorted(os.listdir(MODS)):
+            if not filename.endswith(".json"):
+                continue
+            template = filename[:-5]
+            if template in ("TIProjectTemplate", "TITechTemplate",
+                            "TIEffectTemplate"):
+                continue
+            for entry in self._entries(os.path.join(MODS, filename)):
+                name = entry.get("dataName")
+                if name:
+                    self.mod_hardware.setdefault(name, template)
         self.loc = self._loc_map()
         self._hardware: dict[tuple[str, str], dict] = {}
 
@@ -224,9 +239,17 @@ class Context:
             detail["stats"] = stats
         return detail
 
-    def mod_names(self) -> list[str]:
-        """Every entry the mod itself defines, projects then techs."""
-        return sorted(self.mod_projects) + sorted(self.mod_techs)
+    def mod_names(self, hardware: bool = False) -> list[str]:
+        """Every entry the mod itself defines, projects then techs.
+
+        `hardware=True` adds the guns, drives, hab modules and other items the
+        mod defines -- the ones whose own descriptions players read in the ship
+        designer and the hab builder (notes row 61).
+        """
+        names = sorted(self.mod_projects) + sorted(self.mod_techs)
+        if hardware:
+            names += sorted(self.mod_hardware)
+        return names
 
     def entry(self, name: str) -> dict | None:
         return self.projects.get(name) or self.techs.get(name)
@@ -236,6 +259,8 @@ class Context:
             return "project"
         if name in self.techs:
             return "tech"
+        if name in self.mod_hardware:
+            return "hardware"
         return None
 
     def in_game_name(self, name: str) -> str | None:
@@ -337,6 +362,64 @@ class Context:
     def _stem(name: str) -> str:
         stem = name.split("_", 1)[1] if name.startswith("Project_") else name
         return stem.rsplit("_", 1)[0] if "_" in stem else ""
+
+    def hardware_bundle(self, name: str, max_chars: int = 24000) -> dict:
+        """What a gun, drive or hab module needs: its own facts, and its owner.
+
+        Hardware is the entry *itself*, not a project about one, so the bundle
+        is its stats, the project that unlocks it, and its siblings --
+        enough to name a machine and say what it does in play without inventing
+        a laboratory story (notes row 61).
+        """
+        template = self.mod_hardware.get(name)
+        if not template:
+            return {"kind": "hardware", "known": False, "dataName": name}
+        entry = self.hardware().get((template, name), {})
+        current = {
+            "displayName": (
+                self.loc.get(f"{template}.displayName.{name}")
+                or entry.get("friendlyName")
+            ),
+            "description": (
+                self.loc.get(f"{template}.description.{name}")
+                or entry.get("description")
+            ),
+        }
+        stats = {}
+        for field in SIGNATURE_FIELDS.get(template, ()):
+            value = entry.get(field)
+            if value not in (None, "", []):
+                stats[field] = value
+        bundle = {
+            "kind": "hardware",
+            "template": template,
+            "dataName": name,
+            "known": True,
+            "current": current,
+            "stats": stats,
+            "description_needed": True,
+            "prereqs": [],
+            "unlocks": [],
+            "effects": [],
+        }
+        project = entry.get("requiredProjectName")
+        if project:
+            bundle["unlocked_by"] = {
+                "dataName": project,
+                "name": self.in_game_name(project) or project,
+            }
+        siblings = [
+            other for other in sorted(self.mod_hardware)
+            if other != name and self.mod_hardware[other] == template
+            and self._stem(other) == self._stem(name)
+        ][:4]
+        if siblings:
+            bundle["siblings"] = [
+                {"dataName": other,
+                 "name": self.loc.get(f"{template}.displayName.{other}")}
+                for other in siblings
+            ]
+        return bundle
 
     def bundle(self, name: str) -> dict:
         entry = self.entry(name)
@@ -687,6 +770,8 @@ class Context:
                 bundle.get("description_needed", False)
                 or bundle.get("kind") == "tech"
             ),
+            summary_required=bundle.get("kind") != "hardware",
+            shape="line" if bundle.get("kind") == "hardware" else "prose",
         )
         proposed = (candidate.get("displayName") or "").strip()
         clash = self.name_collision(item.get("dataName"), proposed) \
@@ -706,6 +791,11 @@ class Context:
             str(bundle.get("cost_to_reach") or ""),
         ]
         parts += [f"{p['name']} {p['kind']}" for p in bundle["prereqs"]]
+        owner = bundle.get("unlocked_by") or {}
+        if owner.get("name"):
+            parts.append(f"{owner['name']} project")
+        for value in (bundle.get("stats") or {}).values():
+            parts.append(str(value))
         for unlock in bundle["unlocks"]:
             parts.append(f"{unlock.get('kind')} {unlock.get('name')}")
             parts.append(unlock.get("summary") or "")

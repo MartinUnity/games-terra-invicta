@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v15"
+STYLE_VERSION = "style-v17"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -94,8 +94,11 @@ HOUSE STYLE (measured from the base game, follow it exactly):
 - Do not invent mechanics that are not in the bundle.
 - When "unlocks" contains hardware (a hab module, a weapon, a drive, a hull)
   with a description or stats, THAT is what the project delivers. Describe the
-  hardware and what it lets us do, using its own words where they help. Its
-  stats are the only numbers you may repeat, and only exactly as given.
+  hardware and what it lets us do, using its own words where they help.
+  Its stats are context for you, NOT text for the reader: never copy them into
+  the prose. "The salvo is 16 shots, with a magazine of 12000 rounds" failed
+  eleven entries in a row -- the game prints those numbers itself, one line
+  below your paragraph.
 - A suffix like "T3" or "T6" in the dataName is a tier marker, and a
   "Mk_II" on a project is a model number: both are bookkeeping. Never
   translate them into the name -- "Cascade Extraction: Water Tier V" fails
@@ -126,6 +129,34 @@ If the bundle marks description_needed false AND its kind is "project", return
 "" for description. A technology (kind "tech") always gets one: it is a named
 concept in the tree, so an empty description leaves a blank panel.
 """
+
+HARDWARE_PROMPT = """You are correcting the displayed text of ONE item of
+hardware in a Terra Invicta mod: a weapon, drive, hab module, radiator, armour
+or hull.
+This is not a project about the item -- it is the item itself.
+
+- Return ONLY {"displayName": "...", "description": "..."}. Do NOT return a
+  summary: hardware shows none in the game.
+- displayName: the machine's own designation, in the base game's style --
+  "Heavy Railgun Battery Mk2", "30mm Autocannon", "Fission Reactor Array".
+  Keep the words that say what it is and what it is for. Drop marketing
+  adjectives and quotation-marked nicknames ("Unbridled rage", the quoted
+  "Maelstrom"), and write successive models as Mk2 / Mk3, never "Version Two".
+  3-48 characters, no trailing full stop.
+- description: ONE sentence, 40-240 characters, saying what the item does in
+  play and where it fits -- "Rapid-fire autocannon useful in a defensive role
+  or against unarmored targets." is the base game's own shape for a gun.
+  Hardware gets one sentence (base median: 81 characters); a project is the
+  thing that gets paragraphs.
+- NEVER write a number or a percentage. The game prints the stat line directly
+  under your sentence. The only digits allowed are part of a designation
+  ("30mm", "Mk2" when it is already in the name).
+- Do not invent mechanics. "stats" is what the item actually does; "siblings"
+  are the neighbouring models, which must not end up with the same name.
+- "current" is the text we are replacing, written by a model with no facts.
+  Read it to see what to avoid, never to copy.
+"""
+
 
 # Two base-game entries as few-shot exemplars of the target voice: one project
 # with real prose, one hab module (short, factual). Measured, not invented --
@@ -211,7 +242,9 @@ def build_prompt(bundle: dict, context=None,
     facts = json.dumps(bundle, indent=1, ensure_ascii=False)
     examples = exemplar_block(context) if context is not None else ""
     repair = repair_block(previous)
-    return f"{STYLE_PROMPT}{examples}{repair}\nBUNDLE:\n{facts}\n"
+    body = (HARDWARE_PROMPT if bundle.get("kind") == "hardware"
+            else STYLE_PROMPT)
+    return f"{body}{examples}{repair}\nBUNDLE:\n{facts}\n"
 
 
 def parse_answer(raw: str) -> dict:
@@ -245,7 +278,11 @@ def process_one(
     by earlier entries of the same run, so a duplicate inside one batch fails
     the gate instead of shipping two identical rows to the research list.
     """
-    bundle = context.rich_bundle(name, max_chars=context_chars)
+    bundle = (
+        context.hardware_bundle(name, max_chars=context_chars)
+        if context.kind(name) == "hardware"
+        else context.rich_bundle(name, max_chars=context_chars)
+    )
     if not bundle.get("known"):
         return {
             "dataName": name,
@@ -592,7 +629,8 @@ def prepare(args, context, model, reviews: str, parser):
         return run, previous_map, None
 
     if args.new or args.all:
-        names = context.mod_names() if args.all else args.new
+        names = (context.mod_names(hardware=args.hardware) if args.all
+                 else args.new)
         if args.exclude:
             kept = exclude_recorded(names, args.exclude, reviews)
             print(f"excluding {len(names) - len(kept)} entries already "
@@ -660,6 +698,9 @@ def main(
     parser.add_argument("--rename", action="store_true",
                         help="re-draft entries whose shipped name breaks the "
                              "naming rules")
+    parser.add_argument("--hardware", action="store_true",
+                        help="include the mod's hardware entries (guns, "
+                             "drives, hab modules, ...) in the queue")
     parser.add_argument("--exclude", action="append", default=None,
                         metavar="RUN",
                         help="skip entries already recorded in this run")

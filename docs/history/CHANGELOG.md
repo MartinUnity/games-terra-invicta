@@ -1,3 +1,36 @@
+## v2.24.0 — 2026-11-28
+
+Hardware joins the pass, and a contradiction in the prompt is what was failing
+the run.
+
+**Eleven of twelve entries in the first bulk minutes failed `T4`, and the
+prompt was the cause.** One line said "its stats are the only numbers you may
+repeat, and only exactly as given"; another said never write a number. The model
+resolved it the wrong way and copied stat lines — "The salvo is 16 shots, with a
+magazine of 12000 rounds, ammo mass 2.6 kg". Removing the permission and saying
+what the stats are *for* turned the same three entries from 3 failures into 3
+passes. The batch was stopped, fixed and resumed rather than allowed to spend
+three hours producing the same defect.
+
+**Hardware is now in scope**, and it is not shaped like a project: 219 entries
+(guns, drives, hab modules, lasers, plasma, power plants, hulls, armour,
+radiators, heat sinks, missiles) get their own prompt, their own bundle — the
+item's stats, the project that unlocks it, its sibling models — and their own
+gate shape. Measured from the base game: a hardware description is **one
+sentence, median 81 characters**, 0 of 233 gun descriptions use paragraph
+breaks, and successive models are `Mk1`/`Mk2`, never "Version Two". So `D2`/`D3`
+switch to a 40-240 character single-line shape, `S1` is skipped (hardware shows
+no summary), and `Mk`+digit counts as a designation, not a statistic — which
+also stops `Heavy Railgun Battery Mk2` failing `T2`.
+
+Effects are deliberately **not** rewritten: 112 of 115 mod effect lines are
+tooltip text built from `{N}` specifiers and sprite markup ("-Mines use
+heuristic processes and will mine {3} more <sprite name=\"water\">"), where an
+LLM can only break the numbers the game fills in. Three lines carry stray prose
+and will be fixed by hand.
+
+Notes row 61.
+
 ## v2.23.0 — 2026-11-28
 
 A table to grep, and the text the drafts were missing.

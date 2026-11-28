@@ -44,6 +44,12 @@ SUMMARY_MAX = 140
 DESCRIPTION_MIN = 250
 DESCRIPTION_MAX = 1200
 MAX_PARAGRAPHS = 3
+
+# Hardware is not an entry in the research tree: the base game describes a gun
+# or a drive in one sentence (median 81 characters, 0 of 233 multi-paragraph)
+# where a project gets 2-3 paragraphs. Measured across the base templates
+# (notes row 61).
+LINE_MIN, LINE_MAX = 40, 240
 PARAGRAPH_BREAK = "<br/><br/>"
 
 # Vocabulary that belongs to the data model or to us, never to the fiction.
@@ -79,8 +85,13 @@ TASK_VERBS = (
 # not a statistic. Everything else numeric in prose is a spec sheet: "a salvo
 # of 8 shots", "4 s cooldown", "magazine of 8000", "tier 1", "2 tons"
 # (notes row 48).
+# Digits that are part of a name rather than a statistic. `Mk1`/`Mk2` is how
+# the base game labels successive hardware models (48 of 70 magnetic gun
+# names), and `30mm`/`2048 cm` are calibres, so both are designations (notes
+# row 61).
 DESIGNATION = re.compile(
-    r"\d+(?:mm|cm|km|m|MW|GW|kW|MJ|GJ|kg|kps|tons)\b", re.IGNORECASE
+    r"(?:Mk|MRK|Mark)\s*\d+|\d+\s*(?:mm|cm|km|MW|GW|kW|MJ|GJ|kg|kps|tons|m)\b",
+    re.IGNORECASE,
 )
 
 # Acronyms the mod legitimately uses; everything else shouted is a defect.
@@ -105,6 +116,8 @@ def check(
     description: str | None,
     facts: str = "",
     description_required: bool = False,
+    summary_required: bool = True,
+    shape: str = "prose",
 ) -> list[dict]:
     """Return the rule violations for one entry, empty when it passes.
 
@@ -118,8 +131,9 @@ def check(
         problems.append({"rule": rule, "message": message})
 
     _check_name(display_name, fail, facts)
-    _check_summary(summary, fail)
-    _check_description(description, description_required, fail)
+    if summary_required:
+        _check_summary(summary, fail)
+    _check_description(description, description_required, fail, shape)
     _check_text(
         (("displayName", display_name), ("summary", summary),
          ("description", description)),
@@ -213,12 +227,22 @@ def _check_summary(summary: str | None, fail) -> None:
 
 
 def _check_description(
-    description: str | None, description_required: bool, fail
+    description: str | None, description_required: bool, fail,
+    shape: str = "prose",
 ) -> None:
     # D: the description ----------------------------------------------
     if not description or not description.strip():
         if description_required:
             fail("D1", "description missing for a project that needs one")
+    elif shape == "line":
+        text = description.strip()
+        low, high = LINE_MIN, LINE_MAX
+        if not low <= len(text) <= high:
+            fail("D2", f"description length {len(text)} outside {low}-{high}")
+        if PARAGRAPH_BREAK in text:
+            fail("D3", "a hardware line is one paragraph, not several")
+        if "<br" in text:
+            fail("D5", "unexpected markup")
     else:
         text = description.strip()
         if not DESCRIPTION_MIN <= len(text) <= DESCRIPTION_MAX:
@@ -247,7 +271,12 @@ def _check_text(fields: tuple, facts: str, fail,
             if term in lowered:
                 fail("T1", f"{field} uses internal vocabulary: {term!r}")
         allowed = set(_numbers(facts))
-        invented = [n for n in _numbers(value) if n not in allowed]
+        # A name is allowed its designation: `Heavy Railgun Battery Mk2` has a
+        # digit that no facts line prints, and the base game names 48 of 70
+        # magnetic guns that way (notes row 61).
+        counted = (_numbers(DESIGNATION.sub("", value))
+                   if field == "displayName" else _numbers(value))
+        invented = [n for n in counted if n not in allowed]
         if invented:
             fail(
                 "T2",

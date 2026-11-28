@@ -1592,3 +1592,56 @@ def test_duplicate_names_only_compare_within_a_kind():
     ]
     duplicates = style.duplicate_names(pairs)
     assert duplicates == {"Project_B": "Project_A"}, duplicates
+
+
+def test_hardware_gets_one_line_not_a_paragraph(context):
+    """The base game describes hardware in one sentence: median 81 characters.
+
+    Measured across the base templates: 0 of 233 gun descriptions use
+    `<br/><br/>`, while mod projects get 2-3 paragraphs. A gun described like a
+    project is the "these don't sound like the game" complaint in reverse
+    (notes row 61).
+    """
+    bundle = context.hardware_bundle("HypervelocityKineticCannon_Maelstrom")
+    assert bundle["kind"] == "hardware"
+    assert bundle["stats"]["salvo_shots"] == 3
+    assert bundle["unlocked_by"]["name"]
+
+    line = ("A spinal kinetic cannon that trades rate of fire for a single "
+            "heavy strike against armoured targets.")
+    problems = context.recheck({
+        "dataName": "HypervelocityKineticCannon_Maelstrom",
+        "candidate": {"displayName": "Hypervelocity Kinetic Cannon Mk1",
+                      "description": line},
+        "bundle": bundle,
+    })
+    assert not problems, problems
+
+    essay = line + "<br/><br/>" + line
+    problems = context.recheck({
+        "dataName": "HypervelocityKineticCannon_Maelstrom",
+        "candidate": {"displayName": "Hypervelocity Kinetic Cannon Mk1",
+                      "description": essay},
+        "bundle": bundle,
+    })
+    assert "D3" in [p["rule"] for p in problems], problems
+
+
+def test_apply_writes_hardware_text_into_its_own_template(apply_module,
+                                                          context):
+    """Hardware lives in its own `.en` and JSON, not the project file."""
+    edits = apply_module.plan_entry(context, {
+        "dataName": "HypervelocityKineticCannon_Maelstrom",
+        "candidate": {
+            "displayName": "Hypervelocity Kinetic Cannon Mk1",
+            "description": "A spinal kinetic cannon built around one heavy "
+                           "strike against armoured hulls.",
+        },
+    })
+    keys = {edit["key"] for edit in edits}
+    assert keys == {
+        "TIGunTemplate.displayName.HypervelocityKineticCannon_Maelstrom",
+        "TIGunTemplate.description.HypervelocityKineticCannon_Maelstrom",
+    }, keys
+    assert apply_module.template_for(
+        context, "HypervelocityKineticCannon_Maelstrom") == "TIGunTemplate"
