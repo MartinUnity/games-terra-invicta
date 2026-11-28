@@ -1225,3 +1225,23 @@ def test_apply_refuses_a_failed_draft(apply_module, job, mods_copy, tmp_path):
     ])
     assert code == 1
     assert snapshot(mods_copy) == before
+
+
+def test_n7_rejects_a_name_that_ends_in_technology():
+    """The base game says "Technology" in a name 1 time in 947 entries.
+
+    Measured on both localization trees (0/193 base techs, 1/754 base
+    projects). The model kept "Advanced Quantum Core Fission Reactor
+    Technology" verbatim, which is the shape that reads as generated, so the
+    gate has to say so rather than relying on the prompt (notes row 52).
+    """
+    style = _load("style_under_test4", STYLE)
+    summary = "We build a reactor around a quantum core."
+    problems = style.check(
+        "Advanced Quantum Core Fission Reactor Technology", summary, None,
+        facts="",
+    )
+    assert [p["rule"] for p in problems] == ["N7"], problems
+    assert not style.check("Quantum Core Reactor", summary, None, facts="")
+    assert not style.check("Applied Quantum Technology Group", summary, None,
+                           facts=""), "only the trailing word is a tell"

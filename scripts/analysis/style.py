@@ -157,6 +157,11 @@ def _check_name(display_name: str | None, fail, facts: str = "") -> None:
             fail("N5", f"unrecognised acronym(s) in name: {shouted}")
         if name.endswith("."):
             fail("N6", "displayName ends with a full stop")
+        # N7: the base game says "Technology" in a name 1 time in 947 entries
+        # (0 of 193 techs, 1 of 754 projects). A name ending in it is the
+        # shape that made the tree read like a generated list (notes row 52).
+        if name.lower().endswith("technology"):
+            fail("N7", "displayName ends with 'Technology'")
 
 
 def _check_summary(summary: str | None, fail) -> None:

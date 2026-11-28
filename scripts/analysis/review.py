@@ -53,6 +53,10 @@ def drift(items: list[dict]) -> dict:
     decided = sum(
         1 for i in items if "name_from_rule" in (i.get("flags") or [])
     )
+    rules = Counter(
+        problem["rule"] for item in items
+        for problem in (item.get("problems") or [])
+    )
     lengths = [
         len((i.get("candidate") or {}).get("description") or "")
         for i in items
@@ -64,6 +68,8 @@ def drift(items: list[dict]) -> dict:
         "names_unchanged": names,
         "names_decided_by_data": decided,
         "openings": dict(openings),
+        "problems_by_rule": dict(rules.most_common()),
+        "errors": sum(1 for i in items if i.get("verdict") == "error"),
         "description_lengths": {
             "n": len(lengths),
             "min": min(lengths) if lengths else 0,
@@ -83,6 +89,10 @@ def render_markdown(items: list[dict], stats: dict, title: str) -> str:
         f"(plus {stats['names_decided_by_data']} decided by data)"
     )
     lines.append(f"- summary openings: {stats['openings']}")
+    lines.append(
+        f"- gate failures by rule: {stats['problems_by_rule'] or 'none'}"
+        f" (transport errors: {stats['errors']})"
+    )
     lines.append(f"- description lengths: {stats['description_lengths']}")
     lines.append("")
     for item in items:
@@ -152,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
           f"data decided it: {stats['names_decided_by_data']}   "
           f"openings: {stats['openings']}")
     print(f"  description lengths: {stats['description_lengths']}")
+    print(f"  gate failures by rule: {stats['problems_by_rule'] or 'none'}"
+          f"   transport errors: {stats['errors']}")
     for item in items:
         candidate = item.get("candidate") or {}
         current = item.get("current") or {}

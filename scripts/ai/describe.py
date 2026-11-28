@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v12"
+STYLE_VERSION = "style-v13"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -93,6 +93,9 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   with a description or stats, THAT is what the project delivers. Describe the
   hardware and what it lets us do, using its own words where they help. Its
   stats are the only numbers you may repeat, and only exactly as given.
+- Never end a name with "Technology". The base game does it 1 time in 947
+  entries; "Advanced Quantum Core Fission Reactor Technology" is the shape
+  that reads as generated. Name the thing, not the category (notes row 52).
 - A name is a LABEL, not a sentence: no qualifiers, no "only for ...", no
   "for use in ...", no trailing clause. "Automated Point Defense Array" is a
   name; "Automated Point Defense Array - only for small autonomous bases or

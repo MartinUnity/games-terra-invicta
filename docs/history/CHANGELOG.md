@@ -1,3 +1,25 @@
+## v2.13.0 — 2026-11-28
+
+The first bulk entries show what the model will not fix on its own.
+
+**A name ending in "Technology" is a tell, and now a rule.** Four entries into
+the Inkling batch the model had kept every existing name, including "Advanced
+Quantum Core Fission Reactor Technology". Measuring the base game settles
+whether that is taste or evidence: it ends a *tech* name with "Technology" 0
+times in 193, and a *project* name 1 time in 754 — against 2 of 25 and 2 of
+1128 in the mod. So `N7` rejects it, the prompt says so in one line, and
+"Advanced " as a prefix is left alone (15/193 base techs use it, 20/754 base
+projects). `STYLE_VERSION` is `style-v13`; the run in flight keeps `style-v12`
+in its manifest, which is why the version is recorded there at all.
+
+**`tiv review` counts the residue by rule.** A batch-level tally of
+`problems_by_rule` plus transport errors, in both the compact table and `--md`.
+The question the sweep has to answer is "which rule is eating the retries",
+and that is a count, not sixty-five paragraphs to read.
+
+Notes row 52. One test pins `N7` in both directions: the trailing word fails,
+usage in the middle of a name does not.
+
 ## v2.12.0 — 2026-11-28
 
 The step where drafted text becomes the mod's text.
