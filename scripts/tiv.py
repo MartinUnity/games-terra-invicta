@@ -117,6 +117,11 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/analyze_all_effects.py"),
         "all effects across every project, with value conversion",
     ),
+    "game-log": Command(
+        _py(f"{ANALYSIS}/game_log.py"),
+        "read the game's live Player.log: mod load, merged templates, "
+        "errors, verdict",
+    ),
     "analyze-priority": Command(
         _py(f"{ANALYSIS}/analyze_effects.py"),
         "priority-effect distribution from data/project_effects.txt",
@@ -211,7 +216,7 @@ COMMANDS: dict[str, Command] = {
 
 GROUPS = [
     ("Validation and reporting (read-only)", [
-        "validate", "loc", "cost", "effects", "exotic", "outline",
+        "validate", "loc", "cost", "effects", "exotic", "outline", "game-log",
         "weapons", "armor", "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",

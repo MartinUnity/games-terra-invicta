@@ -6,6 +6,61 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.7.0 — 2026-11-28
+
+The last three tractable open items, and the scope decision that makes
+v2.0.0 well-defined.
+
+**#24 — read the live log instead of a pasted copy.** `GameLog.log` in the
+repo root has always been a symlink to the running game's `Player.log`; the
+analysis it used to feed ran off `log_errors.txt`, a hand-pasted excerpt that
+was six builds and one DLC stale. `scripts/analysis/game_log.py` (`tiv
+game-log`) now reads the symlink (falling back to the Proton path, and
+`--path` for anything else) and reports what the game actually loaded from the
+mod, which templates it merged, its error lines with two lines of context, and
+its own verdict on the previous launch.
+
+That last part produced a finding worth more than the tool: the log says, per
+template, `Successfully Merged Mod Template: <path>`, and says once per
+scenario load `Previous launch failed due to bad mod templates: False`. So the
+engine has been confirming merge semantics in plain text on every launch since
+the mod was installed — v1.2.1's deliberate in-game probe need never have been
+necessary to know it (notes row 34). The tool also flags a log that predates a
+change to `Mods/`, because a stale verdict is exactly the failure the pasted
+log caused.
+
+**#13 — stale branches pruned.** User's call: "kill the stale branches; they'll
+be hopelessly outdated no matter what." All 34 local branches except `main` and
+`refactor-repo-surface` were deleted — February to July 2026 work, none merged
+or tagged. A `git bundle` of every ref was written and verified first
+(`/home/martin/src/games/terra-invicta-refs-20261128.bundle`, 24 MB, "records a
+complete history"), so the deletion is reversible and the recovery path is
+recorded in the backlog row. **Remote branches are untouched**: `origin` still
+carries 32 refs, and removing those means pushing deletions to GitHub — a
+shared-system action that deserves its own decision rather than riding along.
+
+**#3 stays open.** The localization specifier table (`{8}` vs `{3}`) is still
+inherited rather than measured; the user is checking it in game. Nothing in
+this release depends on it.
+
+## Scope for v2.0.0, set now
+
+v2.0.0 is the **structural-integrity gate**: it ships when item #3 closes and
+not before, with the repo layout, harness, docs and tooling trustworthy and
+every base-game override partial. Content that changes how an existing
+campaign plays waits for v2+:
+
+- #20 (12 missile variants) and #21 (gun MRK tiers) are **additive** — new
+  equipment, no existing project moves — so they are v2.0.0 work.
+- #22's tech-tree migration is **v2+**: it moves projects players are already
+  researching, which changes the game under them and needs to be announced as
+  a content release rather than a tidy-up.
+
+Verification, output read: `pytest` 60 passed 1 skipped; `lint --strict` clean
+on `tests/` with the ratchet held at 1298; `tiv validate` and `tiv loc` exit 0;
+`check_structure` green; `tiv game-log` reports the real session (33,140 bytes,
+618 lines, 52 merge confirmations, verdict `False` in 8 scenario loads).
+
 ## v1.6.0 — 2026-11-28
 
 Item #7: `scripts/one_off/` is triaged. It was never one thing — 15 scripts

@@ -155,6 +155,7 @@ Safe to run any time: nothing here imports a writer, and every script exits
 | `analyze_powerplant_balance.py` | `analyze-powerplants` | Mod vs base output, efficiency, crew, output/cost per class. |
 | `analyze_radiator_balance.py` | `analyze-radiators` | Specific power, temperature, vulnerability, power/cost. |
 | `analyze_heatsink_balance.py` | `analyze-heatsinks` | Capacity, mass, capacity/cost per sink. |
+| `game_log.py` | `game-log` | The live `Player.log`: mod files loaded, per-template merge confirmations, error lines with context, and the engine's own `bad mod templates` verdict. Read-only; warns when the log predates a change to `Mods/` (notes row 34). |
 | `common.py` | — | Shared loading: the merged base⊕mod project-cost table these three comparisons price against. |
 
 Two rules learned the hard way (notes row 32): base-game data lives behind

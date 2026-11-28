@@ -27,6 +27,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 MODS = REPO / "Mods"
 TIV = REPO / "scripts" / "tiv.py"
+GAME_LOG = REPO / "scripts" / "analysis" / "game_log.py"
 
 
 def run_tiv(
@@ -315,6 +316,92 @@ def test_deprecated_scripts_still_parse():
         except SyntaxError as exc:
             problems.append(f"{path.name}:{exc.lineno}: {exc.msg}")
     assert not problems, problems
+
+
+# A log shaped like the real one, trimmed to the lines this tool reads. The
+# live file is machine state (it changes every launch), so the parser is
+# pinned against this and the real path is exercised only when present.
+SYNTHETIC_LOG = """Mono path[0] = 'S:/steamapps/common/Terra Invicta/x'
+Initialize engine version: 2020.3.49f1 (18249dd5551b)
+Adding Enabled Mod Directory: Mods/Enabled/LongWar
+Mods/Enabled/LongWar/TIProjectTemplate.json
+Mods/Enabled/LongWar/TIEffectTemplate.json
+Mods/Enabled/LongWar/Localization
+Previous launch failed due to bad mod templates: False
+Successfully Merged Mod Template: Mods/Enabled/LongWar/TIProjectTemplate.json
+Successfully Merged Mod Template: Mods/Enabled/LongWar/TIEffectTemplate.json
+Error initializing animator: null _animator
+OnApplicationQuit
+"""
+
+
+def write_log(tmp_path: Path, text: str = SYNTHETIC_LOG) -> Path:
+    path = tmp_path / "Player.log"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_game_log_reads_merge_confirmations_and_verdict(tmp_path):
+    """The engine's own words: templates are MERGED, and whether they were bad.
+
+    `Successfully Merged Mod Template: <path>` is the game confirming, per
+    file, that it merged our entry into the base one -- the same conclusion
+    the v1.2.1 in-game probe reached, this time logged on every launch (notes
+    rows 24, 34). `Previous launch failed due to bad mod templates: False` is
+    the game's verdict on the previous session, which no amount of local
+    validation can substitute for.
+    """
+    log = write_log(tmp_path)
+    proc = subprocess.run(
+        [sys.executable, str(GAME_LOG), "--path", str(log), "--mod"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr[-1500:]
+    assert "Successfully" not in proc.stdout or "Templates:" in proc.stdout
+    assert "TIProjectTemplate.json" in proc.stdout
+    assert "reported False" in proc.stdout
+    assert "2 merge(s) of 2 file(s)" in proc.stdout
+
+
+def test_game_log_reports_errors_and_context(tmp_path):
+    """An error line is worth its following lines, not just its own text."""
+    log = write_log(tmp_path)
+    proc = subprocess.run(
+        [sys.executable, str(GAME_LOG), "--path", str(log), "--errors"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr[-1500:]
+    assert "Error initializing animator" in proc.stdout
+    assert "OnApplicationQuit" in proc.stdout, "context lines were not printed"
+
+
+def test_game_log_missing_explicit_path_fails(tmp_path):
+    """An explicitly passed log must not silently fall back to another one.
+
+    Falling back would report a different session's errors as if they were
+    the ones just produced -- the whole class of mistake this tool exists to
+    remove (the pasted `log_errors.txt` was six builds stale).
+    """
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(GAME_LOG),
+            "--path",
+            str(tmp_path / "definitely-not-here.log"),
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 2, proc.stdout[-1500:]
+    assert "No game log found" in proc.stderr
 
 
 @pytest.mark.parametrize(
