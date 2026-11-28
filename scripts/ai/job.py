@@ -198,17 +198,29 @@ class Run:
         ]
 
     def counts(self) -> dict:
+        """Partition every entry into exactly one of done/pending/exhausted.
+
+        `failed` used to be counted both as a failure and as still pending,
+        which printed a negative `exhausted`. These numbers answer "how much
+        work is left", so they have to add up: done + pending + exhausted ==
+        total, with `errored` as a clearly-overlapping diagnostic (v2.6.0).
+        """
         total = len(self.manifest["items"])
         done = sum(1 for name in self.manifest["items"] if self.is_done(name))
         pending = len(self.pending())
+        errored = sum(
+            1 for name in self.manifest["items"]
+            if not self.is_done(name)
+            and (self.result(name) or {}).get("status") == FAILED
+        )
         return {
             "run": self.manifest.get("run_id"),
             "model": self.manifest.get("model"),
             "total": total,
             "done": done,
             "pending": pending,
-            "failed": len(self.failed()),
-            "exhausted": total - done - pending - len(self.failed()),
+            "exhausted": total - done - pending,
+            "errored": errored,
         }
 
     def eta_seconds(self) -> float | None:

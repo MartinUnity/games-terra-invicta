@@ -6,6 +6,41 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.6.0 — 2026-11-28
+
+Operational hardening, learned by running 16 entries for real.
+
+**A slow endpoint must not end the batch.** At entry 7 a 300-second read
+timeout raised out of the loop and killed the run. Nothing was lost — the state
+is the filesystem, so six finished entries survived and the resume continued
+from the gap — but a multi-day job against an endpoint shared with the user's
+other work will see timeouts again. Calls now default to 900 s, and a failing
+call is recorded as an error (`X3`) with the loop carrying on to the next entry;
+the failed entry stays retryable.
+
+**`--model` recorded a model it never used.** The flag went into the run
+manifest and was never passed to the request, so a run labelled
+`qwen3.8-flash-next-iq3_s` was produced by whatever `TI_AI_MODEL` or
+`llm-config.yml` pointed at. That would have silently invalidated the planned
+comparison against a smaller model — the one thing a model comparison cannot
+tolerate. Fixed, with a test that asserts the flag reaches the call.
+
+**Progress numbers have to add up.** `counts()` printed `exhausted -2` because a
+failure was counted once as a failure and once as still pending. It is now a
+partition — `done + pending + exhausted == total` — with `errored` reported
+separately as the overlapping diagnostic it is.
+
+**`tiv compare`** answers "did the model change?" for two runs: per-entry name
+and length deltas plus batch measures — names changed, opening mix, description
+median and range, median latency. Built for the upcoming three-way comparison
+(two models, one judge) and usable between any two runs, including two runs of
+the same model under different prompts.
+
+Also recorded per entry: token usage, so a slow entry can be attributed to
+thinking rather than network.
+
+Notes row 45.
+
 ## v2.5.0 — 2026-11-28
 
 Names stop being a writing task, and batches become reviewable.

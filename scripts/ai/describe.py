@@ -184,6 +184,8 @@ def process_one(
     dry_run: bool = False,
     context_chars: int = 24000,
     reasoning_effort: str | None = "xhigh",
+    model: str | None = None,
+    timeout: int = 900,
 ) -> dict:
     """One entry: bundle, ask, gate, record. Returns what was recorded."""
     bundle = context.rich_bundle(name, max_chars=context_chars)
@@ -203,8 +205,30 @@ def process_one(
         }
 
     started = time.time()
-    raw = chat(prompt, temperature=temperature,
-               reasoning_effort=reasoning_effort)
+    usage: dict = {}
+    try:
+        raw = chat(prompt, temperature=temperature,
+                   usage_out=usage,
+                   reasoning_effort=reasoning_effort, model=model,
+                   timeout=timeout)
+    except Exception as exc:  # noqa: BLE001 - one entry must not end the run
+        # A read timeout killed a 16-entry batch at entry 7 while the user was
+        # away; the work already done was fine, the run just stopped. An
+        # endpoint that is slow, restarting or serving someone else is the
+        # normal case for this job, so the failure is recorded and the loop
+        # moves on (the job retries it later).
+        payload = {
+            "dataName": name,
+            "status": job_module.FAILED,
+            "verdict": "error",
+            "error": f"{type(exc).__name__}: {exc}",
+            "latency_s": round(time.time() - started, 1),
+            "timestamp": job_module.now_iso(),
+            "problems": [{"rule": "X3", "message": "model call failed"}],
+            "bundle": bundle,
+        }
+        run.record(name, payload)
+        return payload
     latency = time.time() - started
     try:
         answer = parse_answer(raw)
@@ -257,6 +281,7 @@ def process_one(
         "style_version": STYLE_VERSION,
         "prompt_sha": PROMPT_SHA,
         "latency_s": round(latency, 1),
+        "usage": usage,
         "timestamp": job_module.now_iso(),
         "bundle": bundle,
     }
@@ -271,8 +296,8 @@ def render_status(run: job_module.Run) -> str:
     return (
         f"run {counts['run']} ({counts['model']})\n"
         f"  total {counts['total']}  done {counts['done']}  "
-        f"pending {counts['pending']}  failed {counts['failed']}  "
-        f"exhausted {counts['exhausted']}\n"
+        f"pending {counts['pending']}  exhausted {counts['exhausted']}  "
+        f"(errors on last attempt: {counts['errored']})\n"
         f"  estimated remaining: {hours}"
     )
 
@@ -305,6 +330,8 @@ def main(
                         help="build prompts, call nothing, write nothing")
     parser.add_argument("--context-chars", type=int, default=24000,
                         help="budget for the per-entry context block")
+    parser.add_argument("--timeout", type=int, default=900,
+                        help="seconds per model call (rich prompts are slow)")
     parser.add_argument("--reasoning-effort", default="xhigh",
                         help="sent to the endpoint; measured no-op at xhigh")
     args = parser.parse_args(argv)
@@ -380,6 +407,8 @@ def main(
                 name, context, run, chat_fn, args.temperature,
                 context_chars=args.context_chars,
                 reasoning_effort=args.reasoning_effort,
+                model=run.manifest.get("model"),
+                timeout=args.timeout,
             )
             processed += 1
             verdict = payload.get("verdict", "error")

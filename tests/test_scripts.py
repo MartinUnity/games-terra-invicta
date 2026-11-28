@@ -895,3 +895,76 @@ def test_describe_all_queues_only_mod_authored_entries(describe, tmp_path):
     base_only = set(context.projects) - set(context.mod_projects)
     assert base_only, "the fixture assumes a base game is installed"
     assert not base_only & set(names)
+
+
+def test_describe_sends_the_model_it_records(describe, job, tmp_path):
+    """`--model` must reach the request, not just the manifest.
+
+    It was recorded and never sent, so a run labelled with one model was
+    actually produced by whichever model the environment pointed at -- which
+    would have silently invalidated a model comparison (v2.6.0).
+    """
+    seen = {}
+
+    def fake_chat(prompt, **kwargs):
+        seen.update(kwargs)
+        return json.dumps(GOOD_ANSWER)
+
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1",
+         "--model", "some-other-model"],
+        chat=fake_chat,
+        reviews=str(tmp_path),
+    )
+    assert seen.get("model") == "some-other-model"
+    run = job.Run.latest(str(tmp_path))
+    assert run.manifest["model"] == "some-other-model"
+
+
+def test_job_counts_add_up(job, tmp_path):
+    """done + pending + exhausted == total, always.
+
+    A negative `exhausted` was printed when a failure was counted twice; the
+    number answers "how much is left", so it has to be a partition.
+    """
+    run = job.Run.create(
+        ["A", "B", "C"], model="m", style_version="s", prompt_sha="p",
+        parent=str(tmp_path),
+    )
+    run.record("A", {"dataName": "A", "status": job.DONE})
+    run.record("B", {"dataName": "B", "status": job.FAILED})
+    counts = run.counts()
+    assert counts["total"] == 3
+    assert counts["done"] == 1
+    assert counts["pending"] == 2
+    assert counts["exhausted"] == 0
+    assert counts["done"] + counts["pending"] + counts["exhausted"] == 3
+
+
+def test_describe_survives_an_endpoint_error(describe, job, tmp_path):
+    """One failed call records an error and the loop carries on.
+
+    A read timeout killed a 16-entry batch at entry 7. The endpoint is shared
+    and will time out again; the run must lose the call, not the batch.
+    """
+
+    def flaky(prompt, **kwargs):
+        # Match the bundle's dataName, not "25mm": the style prompt mentions a
+        # 25mm autocannon as an example, so a loose match fails both entries.
+        if '"dataName": "Project_25mmAutocannon"' in prompt:
+            raise RuntimeError("read timed out")
+        return json.dumps(GOOD_ANSWER)
+
+    describe.main(
+        ["--new", "Project_25mmAutocannon",
+         "Project_HidingInPlainSight_Intermediate", "--limit", "2"],
+        chat=flaky,
+        reviews=str(tmp_path),
+    )
+    run = job.Run.latest(str(tmp_path))
+    counts = run.counts()
+    assert counts["done"] == 1, "the second entry must still be processed"
+    errored = run.result("Project_25mmAutocannon")
+    assert errored["verdict"] == "error"
+    assert "read timed out" in errored["error"]
+    assert counts["pending"] == 1, "a failed call stays retryable"

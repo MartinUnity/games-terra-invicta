@@ -160,6 +160,7 @@ def chat(
     timeout: int = DEFAULT_TIMEOUT,
     max_tokens: Optional[int] = None,
     reasoning_effort: Optional[str] = None,
+    usage_out: Optional[dict] = None,
     api_key: Optional[str] = None,
     config: Optional[dict] = None,
     post: Optional[Callable[..., Any]] = None,
@@ -209,6 +210,11 @@ def chat(
         payload_out = response.json()
     except Exception as exc:
         raise ModelError(f"POST {url} returned non-JSON: {exc}") from exc
+    if usage_out is not None:
+        # Recording usage is how a run explains its own latency: a 12k-token
+        # reasoning pass is a different thing from a slow network, and only
+        # the token counts tell them apart (notes row 45).
+        usage_out.update(payload_out.get("usage") or {})
     return extract_content(payload_out)
 
 
