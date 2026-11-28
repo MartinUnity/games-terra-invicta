@@ -159,6 +159,7 @@ def chat(
     temperature: float = 0.5,
     timeout: int = DEFAULT_TIMEOUT,
     max_tokens: Optional[int] = None,
+    reasoning_effort: Optional[str] = None,
     api_key: Optional[str] = None,
     config: Optional[dict] = None,
     post: Optional[Callable[..., Any]] = None,
@@ -182,6 +183,12 @@ def chat(
     }
     if max_tokens is not None:
         payload["max_tokens"] = max_tokens
+    if reasoning_effort is not None:
+        # Measured: the endpoint accepts this and returns the same output as
+        # sending nothing, i.e. the model is already at its configured effort
+        # (notes row 43). Sending it explicitly keeps that from silently
+        # depending on a server default we cannot see.
+        payload["reasoning_effort"] = reasoning_effort
 
     key = api_key or os.environ.get(ENV_API_KEY)
     headers = {"Content-Type": "application/json"}

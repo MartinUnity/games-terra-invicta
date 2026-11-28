@@ -6,6 +6,38 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.4.0 — 2026-11-28
+
+Context in layers, and the reasoning effort made explicit.
+
+The user's ruling on the previous release was unambiguous: "since prefill is
+cheap on the model and we will do this only once; I think we should add as much
+information as possible". So the per-entry package now carries, cheapest first:
+
+1. the base facts (as in v2.3.0);
+2. **same-category base-game entries quoted in full** — the voice of *this*
+   domain, not just the game's voice — topped up with base entries whose effects
+   touch the same systems, because written prose is scarce (57 base
+   descriptions across 7 categories) while summaries exist for 754;
+3. **peers** at the same depth and cost band;
+4. **the chain up and down, two hops each way**, so a tier reads as a step;
+5. **one more hop through the hardware**, so the prose can say what the module
+   or weapon actually enables.
+
+Prompts grew to ~6.8k characters (~1.7k tokens) per entry, and the layering is
+deliberate rather than "dump everything": two probes showed the endpoint caches
+prompt prefixes (`cached_tokens: 54 of 59` on a repeat call), so the constant
+preamble — style, examples, glossary — is nearly free and only the entry block
+is re-read. Anything appended below the entry would have paid full price on
+every call.
+
+`reasoning_effort` is now sent explicitly as `xhigh`. Measurement: with and
+without the parameter the endpoint returns identical output and the same 28
+reasoning tokens, so the model is already at its configured effort — but the
+request no longer depends on an invisible server default.
+
+Notes rows 42-43.
+
 ## v2.3.0 — 2026-11-28
 
 The bundle now carries what the thing *is*, not just its name.

@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v5"
+STYLE_VERSION = "style-v6"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -165,9 +165,11 @@ def process_one(
     chat,
     temperature: float,
     dry_run: bool = False,
+    context_chars: int = 24000,
+    reasoning_effort: str | None = "xhigh",
 ) -> dict:
     """One entry: bundle, ask, gate, record. Returns what was recorded."""
-    bundle = context.bundle(name)
+    bundle = context.rich_bundle(name, max_chars=context_chars)
     if not bundle.get("known"):
         return {
             "dataName": name,
@@ -184,7 +186,8 @@ def process_one(
         }
 
     started = time.time()
-    raw = chat(prompt, temperature=temperature)
+    raw = chat(prompt, temperature=temperature,
+               reasoning_effort=reasoning_effort)
     latency = time.time() - started
     try:
         answer = parse_answer(raw)
@@ -272,6 +275,10 @@ def main(
     parser.add_argument("--model", default=None)
     parser.add_argument("--dry-run", action="store_true",
                         help="build prompts, call nothing, write nothing")
+    parser.add_argument("--context-chars", type=int, default=24000,
+                        help="budget for the per-entry context block")
+    parser.add_argument("--reasoning-effort", default="xhigh",
+                        help="sent to the endpoint; measured no-op at xhigh")
     args = parser.parse_args(argv)
 
     if args.status:
@@ -327,7 +334,8 @@ def main(
     if args.dry_run:
         for name in pending:
             info = process_one(
-                name, context, run, chat_fn, args.temperature, dry_run=True
+                name, context, run, chat_fn, args.temperature, dry_run=True,
+                context_chars=args.context_chars,
             )
             print(f"  would write {info['dataName']} "
                   f"({info['prompt_chars']} char prompt)")
@@ -341,7 +349,9 @@ def main(
             if stop.requested:
                 break
             payload = process_one(
-                name, context, run, chat_fn, args.temperature
+                name, context, run, chat_fn, args.temperature,
+                context_chars=args.context_chars,
+                reasoning_effort=args.reasoning_effort,
             )
             processed += 1
             verdict = payload.get("verdict", "error")

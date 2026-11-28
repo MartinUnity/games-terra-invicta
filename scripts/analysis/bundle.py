@@ -401,7 +401,137 @@ class Context:
             "current": self._current(name),
         }
 
-    def _summary_of(self, name: str) -> str | None:
+    def one_line(self, name: str, limit: int = 220) -> str | None:
+        """A short "what is this" for a related entry, project or tech."""
+        return self._summary_of(name, limit)
+
+    def text_of(self, name: str, field: str = "description") -> str | None:
+        template = "TITechTemplate" if self.kind(name) == "tech" \
+            else "TIProjectTemplate"
+        text = self.loc.get(f"{template}.{field}.{name}")
+        return text.strip() if text else None
+
+    def category_examples(self, category: str | None, limit: int = 3,
+                          min_chars: int = 150) -> list[dict]:
+        """Base-game entries from the same category, with their real prose.
+
+        The two generic exemplars teach the voice; these teach what a
+        Materials or Xenology entry sounds like specifically. Base game only:
+        the mod's own text is what we are replacing.
+        """
+        if not category:
+            return []
+        found = []
+        for name in self.projects:
+            if name in self.mod_projects:
+                continue
+            entry = self.projects[name]
+            if entry.get("techCategory") != category:
+                continue
+            description = self.text_of(name, "description")
+            if not description or len(description) < min_chars:
+                continue
+            found.append({
+                "name": self.in_game_name(name) or name,
+                "summary": self.one_line(name, 160),
+                "description": description[:1200],
+            })
+            if len(found) >= limit:
+                break
+        return found
+
+    def contexts_of(self, name: str) -> set[str]:
+        entry = self.entry(name) or {}
+        return {
+            context
+            for effect in entry.get("effects") or []
+            for context in (self.effects.get(effect) or {}).get(
+                "contexts") or []
+        }
+
+    def context_examples(self, name: str, limit: int = 3) -> list[dict]:
+        """Base-game entries whose effects touch the same systems.
+
+        Written prose is scarce (57 base descriptions across 7 categories), so
+        on top of the category sample this adds same-domain *summaries*, which
+        exist for 754 entries: the short form is most of what a writer needs to
+        sound native to a domain.
+        """
+        wanted = self.contexts_of(name)
+        if not wanted:
+            return []
+        found = []
+        for other in self.projects:
+            if other in self.mod_projects or other == name:
+                continue
+            if not self.contexts_of(other) & wanted:
+                continue
+            summary = self.one_line(other, 160)
+            if not summary:
+                continue
+            found.append({
+                "name": self.in_game_name(other) or other,
+                "summary": summary,
+                "description": (self.text_of(other) or "")[:600] or None,
+            })
+            if len(found) >= limit:
+                break
+        return found
+
+    def peer_examples(self, name: str, limit: int = 3) -> list[dict]:
+        """Comparable entries (same category, neighbouring depth/cost)."""
+        out = []
+        for peer in self.graph.peers(name)[:limit]:
+            out.append({
+                "name": self.in_game_name(peer) or peer,
+                "depth": self.graph.depth(peer),
+                "cost": (self.entry(peer) or {}).get("researchCost"),
+                "summary": self.one_line(peer, 160),
+            })
+        return out
+
+    def chain(self, name: str, up: int = 2, down: int = 2) -> dict:
+        """What leads here and what leaves here, two hops each way.
+
+        The point is progression: a tier-3 entry that unlocks the tier-4 one
+        should read like a step, and a step needs to know what came before.
+        """
+        def walk(start: str, hops: int, direction: str) -> list[list[dict]]:
+            levels: list[list[dict]] = []
+            frontier = [start]
+            seen = {start}
+            for _ in range(hops):
+                nxt = []
+                layer = []
+                for node in frontier:
+                    edges = []
+                    if direction == "up":
+                        entry = self.entry(node) or {}
+                        edges = [p for p in entry.get("prereqs") or []]
+                    else:
+                        edges = [
+                            u for u in self.graph.unlocks(node)
+                            if "." not in u
+                        ]
+                    for edge in edges:
+                        if edge in seen:
+                            continue
+                        seen.add(edge)
+                        nxt.append(edge)
+                        layer.append({
+                            "name": self.in_game_name(edge) or edge,
+                            "summary": self.one_line(edge, 140),
+                        })
+                if layer:
+                    levels.append(layer)
+                frontier = nxt
+                if not frontier:
+                    break
+            return levels
+
+        return {"up": walk(name, up, "up"), "down": walk(name, down, "down")}
+
+    def _summary_of(self, name: str, limit: int = 220) -> str | None:
         """What a related entry is, one line, for context not copy."""
         template = "TITechTemplate" if self.kind(name) == "tech" \
             else "TIProjectTemplate"
@@ -409,7 +539,7 @@ class Context:
         if not text:
             return None
         text = text.strip()
-        return text if len(text) <= 220 else text[:217] + "..."
+        return text if len(text) <= limit else text[: limit - 3] + "..."
 
     def _current(self, name: str) -> dict:
         """What ships today. Techs use their own template's keys."""
@@ -422,6 +552,57 @@ class Context:
                 f"{template}.description.{name}"
             ),
         }
+
+    def rich_bundle(self, name: str, max_chars: int = 24000) -> dict:
+        """Everything we can cheaply tell a writer about one entry.
+
+        Layers, cheapest-to-cache first (the prompt puts the constant preamble
+        before this, so the endpoint's prefix cache absorbs it):
+
+        1. the base facts (`bundle`)
+        2. same-category base-game entries, quoted, as local exemplars
+        3. comparable entries at the same depth/cost, as peers
+        4. the chain up and down, two hops, so progression reads as a step
+        5. hardware detail for everything it unlocks, one hop further
+        """
+        base = self.bundle(name)
+        if not base.get("known"):
+            return base
+        rich = dict(base)
+        examples = self.category_examples(base["category"])
+        if len(examples) < 2:
+            examples += self.context_examples(name)
+        rich["category_examples"] = examples
+        rich["peers"] = self.peer_examples(name)
+        rich["chain"] = self.chain(name)
+
+        hardware_hops = []
+        for unlock in base["unlocks"]:
+            template = unlock.get("template")
+            data_name = unlock.get("dataName")
+            if not template or not data_name:
+                continue
+            entry = self.hardware().get((template, data_name), {})
+            further = [
+                u for u in self.graph.unlocks(data_name) if u != name
+            ]
+            hardware_hops.append({
+                "name": unlock.get("name"),
+                "enables": [
+                    self.in_game_name(other) or other for other in further[:6]
+                ],
+                "upgrade_of": entry.get("requiredProjectName"),
+            })
+        rich["hardware_chain"] = hardware_hops
+
+        # Budget: drop the least specific layers first rather than truncating
+        # a sentence in the middle, so the prompt stays coherent.
+        for key in ("category_examples", "peers", "hardware_chain"):
+            while len(json.dumps(rich, ensure_ascii=False)) > max_chars:
+                if not rich.get(key):
+                    break
+                rich[key] = rich[key][:-1]
+        return rich
 
     def facts_text(self, bundle: dict) -> str:
         """Every number a truthful entry may quote, as one string."""

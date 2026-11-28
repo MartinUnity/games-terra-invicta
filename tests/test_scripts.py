@@ -820,7 +820,7 @@ def test_describe_records_a_passing_candidate(describe, job, tmp_path):
     before = snapshot(MODS)
     code = describe.main(
         ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
-        chat=lambda prompt, temperature=0.4: json.dumps(GOOD_ANSWER),
+        chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
         reviews=str(tmp_path),
     )
     assert code == 0
@@ -851,7 +851,7 @@ def test_describe_fails_a_candidate_quoting_numbers(describe, job,
     )
     describe.main(
         ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
-        chat=lambda prompt, temperature=0.4: json.dumps(bad),
+        chat=lambda prompt, **k: json.dumps(bad),
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
