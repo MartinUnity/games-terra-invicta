@@ -1,97 +1,11 @@
 [
   {
     "dataName": "LayeredDefenseArray",
-    "friendlyName": "Layered Defense Array",
-    "coreModule": false,
-    "habType": "Any",
-    "onePerHab": false,
-    "automated": false,
-    "allowsShipConstruction": false,
-    "allowsResupply": false,
-    "mine": false,
-    "noBuild": false,
-    "destroyed": false,
-    "tier": 2,
-    "upgradesFromName": "PointDefenseArray",
-    "requiredProjectName": "Project_LayeredDefenseArray",
-    "crew": 15,
-    "power": -40,
-    "baseMass_tons": 500,
-    "buildTime_Days": 90,
-    "spaceCombatModule": true,
-    "constructionTimeModifier": 1,
-    "miningModifier": 0,
-    "controlPointCapacity": 0,
-    "techBonuses": [],
-    "specialRules": ["PowerFirst", "FleetTargeting", "FleetECM"],
-    "specialRulesValue": 0.14,
-    "supportMaterials_month": {
-      "money": 10,
-      "volatiles": 1,
-      "metals": 1,
-      "nobleMetals": 0.5
-    },
-    "weightedBuildMaterials": {
-      "water": 0,
-      "volatiles": 0.22,
-      "metals": 0.76,
-      "nobleMetals": 0.02
-    },
-    "baseIconResource": "habmodules/base_T2_LayeredDefenseArray",
-    "stationIconResource": "habmodules/station_T2_LayeredDefenseArray",
-    "stationModelResource": "habmodules/station_T2_LayeredDefenseArray_Module",
-    "stationDestructionResource": "habmodules/stationdestruction_T2_generic",
-    "alertWorthy": true,
-    "alienModule": false,
-    "objectiveModule": false,
-    "disable": false
+    "specialRulesValue": 0.14
   },
   {
     "dataName": "Battlestations",
-    "friendlyName": "Battlestations",
-    "coreModule": false,
-    "habType": "Any",
-    "onePerHab": false,
-    "automated": false,
-    "allowsShipConstruction": false,
-    "allowsResupply": false,
-    "mine": false,
-    "noBuild": false,
-    "destroyed": false,
-    "tier": 3,
-    "upgradesFromName": "LayeredDefenseArray",
-    "requiredProjectName": "Project_Battlestations",
-    "crew": 75,
-    "power": -240,
-    "baseMass_tons": 4000,
-    "buildTime_Days": 180,
-    "spaceCombatModule": true,
-    "constructionTimeModifier": 1,
-    "miningModifier": 0,
-    "controlPointCapacity": 0,
-    "techBonuses": [],
-    "specialRules": ["PowerFirst", "FleetTargeting", "FleetECM"],
-    "specialRulesValue": 0.2,
-    "supportMaterials_month": {
-      "money": 30,
-      "volatiles": 3,
-      "metals": 3,
-      "nobleMetals": 1
-    },
-    "weightedBuildMaterials": {
-      "water": 0,
-      "volatiles": 0.22,
-      "metals": 0.76,
-      "nobleMetals": 0.02
-    },
-    "baseIconResource": "habmodules/base_T3_Battlestations",
-    "stationIconResource": "habmodules/station_T3_Battlestations",
-    "stationModelResource": "habmodules/station_T3_Battlestations_Module",
-    "stationDestructionResource": "habmodules/stationdestruction_T3_generic",
-    "alertWorthy": true,
-    "alienModule": false,
-    "objectiveModule": false,
-    "disable": false
+    "specialRulesValue": 0.2
   },
   {
     "dataName": "PointDefenseArray_T0",
@@ -116,7 +30,11 @@
     "miningModifier": 0,
     "controlPointCapacity": 0,
     "techBonuses": [],
-    "specialRules": ["PowerFirst", "FleetTargeting", "FleetECM"],
+    "specialRules": [
+      "PowerFirst",
+      "FleetTargeting",
+      "FleetECM"
+    ],
     "specialRulesValue": 0.005,
     "supportMaterials_month": {
       "money": 1,
@@ -140,49 +58,8 @@
   },
   {
     "dataName": "PointDefenseArray",
-    "friendlyName": "Point Defense Array",
-    "coreModule": false,
-    "habType": "Any",
-    "onePerHab": false,
-    "automated": false,
-    "allowsShipConstruction": false,
-    "allowsResupply": false,
-    "mine": false,
-    "noBuild": false,
-    "destroyed": false,
-    "tier": 1,
-    "upgradesFromName": "PointDefenseArray_T0",
-    "requiredProjectName": "Project_PointDefenseArray",
-    "crew": 3,
-    "power": -10,
-    "baseMass_tons": 100,
-    "buildTime_Days": 30,
-    "spaceCombatModule": true,
-    "constructionTimeModifier": 1,
-    "miningModifier": 0,
-    "controlPointCapacity": 0,
-    "techBonuses": [],
-    "specialRules": ["PowerFirst", "FleetTargeting", "FleetECM"],
     "specialRulesValue": 0.07,
-    "supportMaterials_month": {
-      "money": 2,
-      "volatiles": 0.1,
-      "metals": 0.1
-    },
-    "weightedBuildMaterials": {
-      "water": 0,
-      "volatiles": 0.22,
-      "metals": 0.76,
-      "nobleMetals": 0.02
-    },
-    "baseIconResource": "habmodules/base_T1_PointDefenseArray",
-    "stationIconResource": "habmodules/station_T1_PointDefenseArray",
-    "stationModelResource": "habmodules/station_T1_PointDefenseArray_Module",
-    "stationDestructionResource": "habmodules/stationdestruction_T1_generic",
-    "alertWorthy": true,
-    "alienModule": false,
-    "objectiveModule": false,
-    "disable": false
+    "upgradesFromName": "PointDefenseArray_T0"
   },
   {
     "dataName": "MiningRefiningModule_lvl1",
@@ -206,7 +83,9 @@
     "miningModifier": 0,
     "controlPointCapacity": 0,
     "techBonuses": [],
-    "specialRules": ["Efficiency"],
+    "specialRules": [
+      "Efficiency"
+    ],
     "specialRulesValue": 0.15,
     "supportMaterials_month": {
       "money": 3,
@@ -253,7 +132,9 @@
     "miningModifier": 0,
     "controlPointCapacity": 0,
     "techBonuses": [],
-    "specialRules": ["Efficiency"],
+    "specialRules": [
+      "Efficiency"
+    ],
     "specialRulesValue": 0.3,
     "supportMaterials_month": {
       "money": 14,
@@ -300,7 +181,9 @@
     "miningModifier": 0,
     "controlPointCapacity": 0,
     "techBonuses": [],
-    "specialRules": ["Efficiency"],
+    "specialRules": [
+      "Efficiency"
+    ],
     "specialRulesValue": 0.5,
     "supportMaterials_month": {
       "money": 30,
@@ -346,7 +229,9 @@
     "miningModifier": 0,
     "controlPointCapacity": 0,
     "techBonuses": [],
-    "specialRules": ["Efficiency"],
+    "specialRules": [
+      "Efficiency"
+    ],
     "specialRulesValue": 0.3,
     "supportMaterials_month": {
       "money": 0
@@ -609,7 +494,11 @@
     "miningModifier": 0,
     "controlPointCapacity": 0,
     "techBonuses": [],
-    "specialRules": ["PowerFirst", "FleetTargeting", "FleetECM"],
+    "specialRules": [
+      "PowerFirst",
+      "FleetTargeting",
+      "FleetECM"
+    ],
     "specialRulesValue": 0.005,
     "supportMaterials_month": {
       "money": 1,

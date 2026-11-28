@@ -6,6 +6,77 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.3.0 — 2026-11-28
+
+Item #25(b): every override of base-game content is now **partial**, and the
+harness validates the **merged** view the engine actually uses. No gameplay
+value changed; what changed is what the mod pins down.
+
+v1.2.1 proved the engine merges a partial override into the base entry. That
+made the full-object form the *riskier* one: a full override silently freezes
+every base field it copies — `researchCost`, `prereqs`, `deltaUnlockChance` —
+so a future game patch to those projects would be overwritten by our stale
+copy with nothing to show for it. The user's call was "All overrides partial",
+on the reasoning that an override should say only what it changes.
+
+Inventory went **17 overrides across 4 template files → 14 across 2**:
+
+- `TIProjectTemplate.json` — the 11 drive overrides reduced to
+  `{dataName, initialUnlockChance: 100, maxUnlockChance: 100,
+  factionAvailableChance: 100}`. Category, prereqs and cost now come from base.
+- `TIHabModuleTemplate.json` — the 3 base-module overrides (`Battlestations`
+  +20%, `LayeredDefenseArray` +14%, `PointDefenseArray` +7% and its
+  `upgradesFromName`) reduced to the fields they set.
+- `TIEffectTemplate.json` — `Effect_ImprovedSpaceCombatDamageControl5`
+  removed (116 → 115). It was byte-identical to the base entry, so the
+  override did nothing.
+- `TIRegionTemplate.json` — **deleted**. Its only content was two forgotten
+  test overrides (Denmark, Greenland); the user confirmed "the region changes
+  were tests I forgot about". Base regions are untouched again.
+
+Removing that effect override exposed a second, invisible override: our
+`Localization/en/TIEffectTemplate.en` still carried the key, and it did not
+match the base text (`-Improved Space Combat Damage Control by {8}` vs base
+`-Our damage control teams conduct repairs {8} faster`). A localization key
+survives the removal of its template entry and keeps overriding the base
+wording, so the line was deleted too. The file is now exactly 1:1 with the
+115 effects the mod defines.
+
+**Correction to my own v1.1.x report.** I had recorded the two region
+overrides as having "nulled" `localizationAlias`/`referenceAlias`. They had
+not: the keys were *absent*, and I read them with a `.get()` that cannot tell
+missing from null. There was never an alias bug — only a script that printed
+one. The region overrides are reverted on their merits, not because of a
+defect that did not exist.
+
+The harness had to follow the data. `tests/conftest.py` gained a
+`merged_projects` fixture (base first, mod `.update()`d over it) and the
+completeness, category and prereq checks moved onto it — checking raw mod
+entries would now report all 14 overrides as broken, which is the exact false
+alarm to avoid. Two checks are deliberately base-exempt: `effects` (480 of the
+750 base projects omit the key) and `prereqs` (14 base roots have none). The
+project-only prereq false-alarm constant moved 233 → 532 on the merged view,
+and the override allowlist shrank to one file pair with a
+`PERMITTED_OVERRIDE_FIELDS` guard that fails if an override starts carrying a
+field it does not change.
+
+`scripts/mods/validate.py` needed the same lesson, and only `pytest` passing
+hid it: `tiv validate` began exiting **1** with `ERROR: TIProjectTemplate.json`
+/ `ERROR: TIHabModuleTemplate.json` because it demanded `friendlyName`,
+`AI_techRole` and `AI_criticalTech` on every entry. Those fields are now
+inherited, so a `dataName` that also exists in the base game is exempt from
+them; mod-authored entries still must supply them, which was proven by
+appending a bare `{"dataName": "Project_ZzBogusNew"}` to a copy of `Mods/` and
+watching the same two errors come back, exit 1.
+
+Verification, output read: `pytest` 20 passed; `lint --strict` clean on
+`tests/`, ratchet **lowered 1323 → 1319** (the deleted long lines); `tiv
+validate` exits 0 with "All templates match localization. Clean." and `tiv loc`
+likewise; `tiv sync` dry run announced exactly one deletion
+(`TIRegionTemplate.json`) before `--apply`, and the installed copy was
+inspected directly — `Project_CavityDrive` present as the 4-field partial
+object, `WorkshopItemInfo.xml` and `ItemData.txt` survived.
+
 ## v1.2.1 — 2026-07-24
 
 Answered item #25(a) in game rather than by argument, and reverted the

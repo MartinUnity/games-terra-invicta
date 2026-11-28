@@ -71,6 +71,21 @@ def base_techs() -> set[str]:
 
 
 @pytest.fixture(scope="session")
+def merged_projects(projects, base_projects) -> dict[str, dict]:
+    """The effective project table the game builds.
+
+    Base entries first, then the mod's *partial* overrides layered on top,
+    because that is what the engine does (merge semantics, notes row 24).
+    Validating raw mod entries would flag every partial override as
+    incomplete, when in fact it inherits the rest.
+    """
+    out = {p["dataName"]: dict(p) for p in base_projects}
+    for p in projects:
+        out.setdefault(p["dataName"], {}).update(p)
+    return out
+
+
+@pytest.fixture(scope="session")
 def prereq_namespace(
     project_names, mod_techs, base_projects, base_techs
 ) -> set[str]:

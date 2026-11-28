@@ -25,12 +25,26 @@ part of backlog items #7 and #11.
   cost displayed the marker cost *and* the base category and base prereq.
   Consequence: an override should carry **only the fields it intends to
   change**; restating inherited fields pins them, and the pin goes stale
-  when the game patches that project.
+  when the game patches that project. Since v1.3.0 that is the shipped
+  form: 14 partial overrides across `TIProjectTemplate.json` and
+  `TIHabModuleTemplate.json`, nothing else in `Mods/` shadows base content.
+- **Anything that inspects an override must inspect the merged view.**
+  A partial override has no `friendlyName`, `techCategory`, `prereqs` or
+  cost of its own, so a check written against raw mod entries reports
+  correct data as broken (notes row 26). `tests/conftest.py` merges base
+  then mod for exactly this reason, and `scripts/mods/validate.py` exempts
+  a `dataName` that exists in the base game from the fields it inherits —
+  while still demanding them from mod-authored entries.
+- **A localization key outlives its template entry.** Removing an override
+  from a `TI*.json` file does not remove the mod's claim on that
+  `dataName`'s strings: `Mods/Localization/en/{Template}.en` keeps
+  overriding the base text (notes row 27). When retiring an override, grep
+  the loc tree for the `dataName` too.
 - **Data + localization are a pair.** A project is not finished until
   both `Mods/TIProjectTemplate.json` and the matching `.en` keys exist;
   the game renders a blank name otherwise.
 - **Style:** 4 spaces, 79 columns, enforced by `tools/lint.sh`, which
-  ratchets rather than blocks (1358 pre-existing violations).
+  ratchets rather than blocks (1319 pre-existing violations at v1.3.0).
 - **Naming:** `snake_case` functions, `PascalCase` classes, `UPPER_CASE`
   constants. Data names use `Project_<PascalCase>` for projects,
   `Effect_<name>` for effects, `Effect_X_lvlN` for levelled effects.

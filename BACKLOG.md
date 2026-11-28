@@ -51,7 +51,7 @@ is **triaged, not deleted**.
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
 | 23 | Add the DLC scenario namespaces to the harness | open | Notes row 18: `DLC_Content/DarkSkies/{2003,Broken_Earth}_Scenario/Templates` overlay their own projects and techs (30+16 projects and 3+1 techs not in the StreamingAssets base set). No mod prereq resolves only there today, so nothing is broken — but the four-part namespace is not the full universe. Must skip cleanly when the DLC is absent. |
 | 26 | Explain `WorkshopItemInfo.xml` and `ItemData.txt` | open | Both live only in the installed mod directory, not in the repo (notes row 22). `sync_mods.sh` now excludes them so a sync cannot delete them, but nobody knows whether they are Steam-generated, game-generated, or hand-made — and whether they should be tracked here either. Needed before the next Workshop upload. |
-| 25 | Stop overriding core content | open | **(a) DONE — the engine merges** (notes row 24): a partial override is filled in from the base entry, so the 11 drive overrides were working all along and the v1.1.3 alarm was a hypothetical that did not obtain. **(b) still open:** 17 overrides across four template files (notes row 20) — projects, three hab modules, two regions, one effect. Two sub-decisions: (i) return the 11 to *partial* overrides, since merge semantics makes partial the lighter form and stops the mod pinning base fields (cost, prereqs, deltaUnlockChance) that a future game patch may change; (ii) find a non-shadowing mechanism for the hab/region/effect overrides, or accept them as deliberate. The harness allowlist keeps the inventory from growing by accident. |
+| 25 | Stop overriding core content | done | **(a) the engine merges** (notes row 24), so partial overrides were always safe. **(b) DONE in v1.3.0:** all remaining overrides converted to partial form — 17 across four template files down to 14 across two (11 drive projects, 3 hab modules). The dead `Effect_ImprovedSpaceCombatDamageControl5` override and its localization line were removed, and `TIRegionTemplate.json` was deleted (two forgotten test overrides). The harness now validates the *merged* view (notes row 26), and the allowlist plus `PERMITTED_OVERRIDE_FIELDS` keep the inventory from growing or from carrying fields an override does not change. **Accepted as deliberate:** these 14 overrides still shadow base content, but each now states only the field it changes, so a base patch reaches every field we do not touch; no non-shadowing mechanism exists in the engine. |
 | 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
 Item lifecycle:
 - A NEW task starts as the next numbered row, status `open`. The user can
@@ -290,3 +290,37 @@ What this settles, and what it does not:
 - Next: item #25(b) in full — (i) partial vs full for the 11, (ii) what to
   do about the hab/region/effect overrides. Then Phase 4 (harness depth +
   DLC namespaces).
+
+2026-11-28 — session on item #25(b), partial overrides:
+- Version `v1.3.0`. User's decision on the full-vs-partial question for the
+  11 drive overrides: **all overrides partial**. Rationale in the changelog:
+  a full override pins base `researchCost`/`prereqs`/`deltaUnlockChance`, so
+  a future game patch to those projects would be silently ignored.
+- Inventory 17 overrides / 4 files -> **14 overrides / 2 files**. Habs
+  reduced to the fields they set; `Effect_ImprovedSpaceCombatDamageControl5`
+  removed (byte-identical to base); `TIRegionTemplate.json` deleted after the
+  user confirmed the Denmark/Greenland edits were forgotten tests.
+- **Correction owed:** the v1.1.x report of "nulled" region aliases was
+  wrong — the keys were *absent* and a `.get()` conflated missing with null.
+  No alias bug ever existed.
+- New finding (notes row 27): a localization key outlives its template
+  entry. Removing the effect override left its `.en` line still overriding
+  the base wording, with different text. Deleted; the loc file is 1:1 again.
+- Harness: `merged_projects` fixture (base then mod `.update()`), completeness
+  / category / prereq checks moved onto it, `effects` and `prereqs` checks
+  base-exempt (480 base entries omit `effects`, 14 base roots have no
+  `prereqs`). Merged-view project-only prereq false-alarm constant: 532.
+- `scripts/mods/validate.py` also had to learn the rule: it demanded
+  `friendlyName`/`AI_*` on every entry and so exited 1 once overrides went
+  partial. Base-derived dataNames are now exempt; mod-authored entries are
+  not (mutation-tested by appending a bare `{"dataName": ...}` — the errors
+  came back, exit 1).
+- Verified by execution, output read: `pytest` 20 passed, `lint --strict`
+  clean on `tests/` with the ratchet lowered 1323 -> 1319, `tiv validate` and
+  `tiv loc` exit 0 ("All templates match localization. Clean."), `tiv sync`
+  dry run announced exactly one deletion before `--apply`, and the installed
+  copy was inspected directly (partial `Project_CavityDrive`, workshop
+  metadata intact).
+- Next: Phase 4 — item #2 (harness depth beyond data integrity) and item #23
+  (DLC scenario namespaces). Item #5 still blocks any use of the local model:
+  `scripts/ai/` is Ollama-native and the endpoint is OpenAI-compatible only.

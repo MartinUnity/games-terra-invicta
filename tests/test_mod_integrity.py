@@ -25,17 +25,17 @@ from conftest import BASE, LOC, MODS, REPO, load_json, parse_loc
 # the suite, because overriding core techs is a thing we have decided we
 # do not want to keep doing (backlog #25). Shrink it, never grow it.
 #
-# Overrides exist in four files, not just projects (notes row 20). Every
-# one is grandfathered here pending review in backlog #25 -- this mapping
-# is the guardrail against a NEW accidental override sneaking in.
+# Overrides are a deliberate exception, allowlisted file by file. The
+# inventory started at 17 across four files (notes row 20) and is now 14
+# across two: the two region overrides turned out to be forgotten test
+# values and were removed, and the single effect "override" was identical
+# to the base entry, so it changed nothing. Guardrail against a NEW
+# accidental one appearing: nothing not listed here may override base
+# data.
 ALLOWED_OVERRIDES: dict[str, frozenset] = {
-    "TIEffectTemplate.json": frozenset(
-        {"Effect_ImprovedSpaceCombatDamageControl5"}
-    ),
     "TIHabModuleTemplate.json": frozenset(
         {"Battlestations", "LayeredDefenseArray", "PointDefenseArray"}
     ),
-    "TIRegionTemplate.json": frozenset({"2026_Denmark", "2026_Greenland"}),
     "TIProjectTemplate.json": frozenset(
         {
             "Project_CavityDrive",
@@ -55,6 +55,19 @@ ALLOWED_OVERRIDES: dict[str, frozenset] = {
 
 BASE_OVERRIDES = ALLOWED_OVERRIDES["TIProjectTemplate.json"]
 
+# An override may carry ONLY the fields it intends to change; everything
+# else is inherited from the base entry at load time (notes row 24,
+# docs/MODULES.md). Restating inherited fields pins them, and the pin goes
+# stale whenever the game patches that project.
+PERMITTED_OVERRIDE_FIELDS: dict[str, frozenset] = {
+    "TIProjectTemplate.json": frozenset(
+        {"initialUnlockChance", "maxUnlockChance", "factionAvailableChance"}
+    ),
+    "TIHabModuleTemplate.json": frozenset(
+        {"specialRulesValue", "upgradesFromName"}
+    ),
+}
+
 EFFECT_LOC = LOC / "TIEffectTemplate.en"
 PLACEHOLDER_RE = re.compile(r"\{\d+\}")
 
@@ -62,8 +75,11 @@ PLACEHOLDER_RE = re.compile(r"\{\d+\}")
 def test_every_mod_json_file_parses():
     """All 18 mod JSON files must be valid JSON (notes row 8)."""
     files = sorted(MODS.glob("*.json"))
-    assert len(files) >= 18, (
-        f"expected the full template set, got {len(files)}"
+    # 17 of the game's 18 templates ship in the mod. TIRegionTemplate.json
+    # was deleted in v1.3.0: its only entries were two forgotten test
+    # overrides for Denmark/Greenland.
+    assert len(files) >= 17, (
+        f"expected the mod's template set, got {len(files)}"
     )
     broken = {}
     for f in files:
@@ -81,13 +97,17 @@ def test_project_datanames_are_unique(projects):
 
 
 def test_prereqs_resolve_against_four_part_namespace(
-    projects, prereq_namespace
+    merged_projects, prereq_namespace
 ):
     """Every prereq must resolve somewhere in the four-part namespace.
 
-    This is Golden Rule 1. Against the union, zero may be unresolved.
+    This is Golden Rule 1. Run against the merged table, because a partial
+    override contributes no prereqs of its own and the inherited ones are
+    just as capable of being wrong.
     """
-    refs = {r for p in projects for r in (p.get("prereqs") or [])}
+    refs = {
+        r for p in merged_projects.values() for r in (p.get("prereqs") or [])
+    }
     unresolved = sorted(refs - prereq_namespace)
     assert not unresolved, (
         f"{len(unresolved)} prereq(s) resolve nowhere: {unresolved[:10]}"
@@ -95,7 +115,7 @@ def test_prereqs_resolve_against_four_part_namespace(
 
 
 def test_project_only_prereq_view_would_be_a_false_alarm(
-    projects, project_names, prereq_namespace
+    merged_projects, project_names, prereq_namespace
 ):
     """Documents the trap that almost caused a mass data rewrite.
 
@@ -105,12 +125,14 @@ def test_project_only_prereq_view_would_be_a_false_alarm(
     failing because the number moved, re-read those rows before touching
     any prereq -- the narrowing may be the bug, not the data.
     """
-    refs = {r for p in projects for r in (p.get("prereqs") or [])}
+    refs = {
+        r for p in merged_projects.values() for r in (p.get("prereqs") or [])
+    }
     project_only_unresolved = refs - project_names
     truly_unresolved = refs - prereq_namespace
 
     assert truly_unresolved == set()
-    assert len(project_only_unresolved) == 233, (
+    assert len(project_only_unresolved) == 532, (
         "the project-only false-positive count changed "
         f"({len(project_only_unresolved)}); re-verify notes rows 2-3"
     )
@@ -118,55 +140,74 @@ def test_project_only_prereq_view_would_be_a_false_alarm(
     assert project_only_unresolved <= prereq_namespace
 
 
-def test_every_project_has_a_tech_category(projects):
-    """No project may be uncategorized.
+def test_every_project_has_a_tech_category(merged_projects):
+    """No project may be uncategorized, in the view the game actually sees.
 
-    11 entries used to be empty shells carrying only unlock chances; they
-    are now full definitions (notes row 19). A new one failing here is
-    silent content loss -- it would show in the tree with no category.
+    This must run against the merged table: the 11 drive overrides are
+    deliberately partial and inherit their category from the base entry
+    (notes rows 24-25). Checking raw mod entries would report all 11 as
+    uncategorized, which is exactly the false alarm this replaces.
     """
     missing = sorted(
-        p["dataName"] for p in projects if not p.get("techCategory")
+        name
+        for name, p in merged_projects.items()
+        if not p.get("techCategory")
     )
     assert not missing, (
         f"{len(missing)} project(s) have no techCategory: {missing}"
     )
 
 
-def test_every_project_is_fully_populated(projects):
-    """Cost, category and prereqs are mandatory on every project."""
+def test_mod_authored_projects_are_fully_populated(
+    merged_projects, base_projects
+):
+    """Cost, category and prereqs are mandatory on every authored project.
+
+    Scoped to mod-authored entries. Base-game roots such as
+    Project_AlienMasterProject carry no `prereqs` at all -- 14 of them --
+    and that is the game's data, not ours to fill in.
+    """
+    base_names = {p["dataName"] for p in base_projects}
     problems = []
-    for p in projects:
+    for name, p in merged_projects.items():
+        if name in base_names:
+            continue
         missing = [
             field
             for field in ("researchCost", "techCategory", "prereqs")
             if p.get(field) is None
         ]
         if missing:
-            problems.append((p["dataName"], missing))
+            problems.append((name, missing))
     assert not problems, (
         f"{len(problems)} project(s) missing mandatory fields: "
         f"{problems[:10]}"
     )
 
 
-def test_every_project_declares_effects(projects):
-    """`effects` must be present on every project, even when empty.
+def test_mod_authored_projects_declare_effects(merged_projects, base_projects):
+    """Every project the MOD authors must carry an `effects` key.
 
     Equipment unlocks happen through `requiredProjectName` on the
     equipment template, so an unlock project legitimately has no effects
-    -- but it must still carry `effects: []` explicitly. Three projects
-    omitted the key while 129 siblings had it (notes row 19).
+    -- but it must say so with `effects: []` (notes row 19).
+
+    Base-game entries are exempt: 480 of them omit the key entirely, and
+    that is the game's data, not ours to normalise. Base-derived projects
+    inherit whatever base has.
     """
+    base_names = {p["dataName"] for p in base_projects}
     missing = sorted(
-        p["dataName"] for p in projects if p.get("effects") is None
+        name
+        for name, p in merged_projects.items()
+        if name not in base_names and p.get("effects") is None
     )
     assert not missing, (
         f"{len(missing)} project(s) omit the effects key entirely: {missing}"
     )
 
 
-def test_equipment_unlock_projects_grant_no_effects(projects):
+def test_equipment_unlock_projects_grant_no_effects(merged_projects):
     """Projects that exist only to unlock gear should not also buff stats.
 
     120 projects are referenced by some template's `requiredProjectName`
@@ -187,7 +228,7 @@ def test_equipment_unlock_projects_grant_no_effects(projects):
             if isinstance(e, dict) and e.get("requiredProjectName"):
                 unlockers.add(e["requiredProjectName"])
 
-    by_name = {p["dataName"]: p for p in projects}
+    by_name = merged_projects
     offenders = sorted(
         n
         for n in unlockers & set(by_name)
@@ -257,28 +298,57 @@ def test_no_new_base_project_overrides(projects, base_projects):
     )
 
 
-def test_base_project_overrides_keep_their_definition(projects, base_projects):
-    """An override may change unlock chances, never cost or category.
+def test_overrides_carry_only_the_fields_they_change():
+    """A partial override must not restate inherited fields.
 
-    This is what the 11 partial overrides got wrong: they dropped every
-    field except the chances (notes row 19).
+    Merge semantics means anything omitted comes from the base entry. A
+    full copy would pin those values, so a future game patch to the entry
+    would be silently ignored by the mod.
     """
-    base_by_name = {p["dataName"]: p for p in base_projects}
     problems = []
-    for p in projects:
-        if p["dataName"] not in BASE_OVERRIDES:
+    for fname, allowed in PERMITTED_OVERRIDE_FIELDS.items():
+        mf = MODS / fname
+        if not mf.exists():
             continue
-        b = base_by_name[p["dataName"]]
-        for field in ("researchCost", "techCategory", "prereqs", "effects"):
-            # `effects: []` and an absent `effects` mean the same thing --
-            # no stat bonus. The override is expected to normalise to []
-            # (see test_every_project_declares_effects).
-            if (p.get(field) or []) != (b.get(field) or []):
-                problems.append((p["dataName"], field))
+        for e in load_json(mf):
+            name = e.get("dataName")
+            if name not in ALLOWED_OVERRIDES.get(fname, frozenset()):
+                continue
+            extra = sorted(set(e) - {"dataName"} - allowed)
+            if extra:
+                problems.append((fname, name, extra))
     assert not problems, (
-        f"{len(problems)} override field(s) changed beyond unlock chances: "
-        f"{problems[:10]}"
+        f"{len(problems)} override(s) restate inherited fields: "
+        f"{problems[:6]}"
     )
+
+
+def test_overrides_actually_change_something():
+    """An override identical to its base entry is dead weight.
+
+    This is not hypothetical: `Effect_ImprovedSpaceCombatDamageControl5`
+    was overridden for months while being byte-identical to the base
+    entry, so it changed nothing and was removed (v1.3.0).
+    """
+    dead = []
+    for fname, names in ALLOWED_OVERRIDES.items():
+        base_file = BASE / fname
+        if not base_file.exists():
+            continue
+        base_by_name = {
+            e["dataName"]: e
+            for e in load_json(base_file)
+            if isinstance(e, dict) and e.get("dataName")
+        }
+        for e in load_json(MODS / fname):
+            name = e.get("dataName")
+            if name not in names or name not in base_by_name:
+                continue
+            merged = dict(base_by_name[name])
+            merged.update(e)
+            if merged == base_by_name[name]:
+                dead.append(f"{fname}:{name}")
+    assert not dead, f"override(s) identical to base: {dead}"
 
 
 def test_project_localization_covers_every_mod_project(
