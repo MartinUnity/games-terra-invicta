@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v6"
+STYLE_VERSION = "style-v9"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -59,8 +59,21 @@ HOUSE STYLE (measured from the base game, follow it exactly):
 - displayName: a short technical name, 3-48 characters, Title Case, no
   "Project " prefix, no full stop, no marketing words. Keep the mechanic in the
   name: if it unlocks a 25mm ETC autocannon, the name says 25mm and ETC.
+- If "name_rule.kind" is "hardware", the name is DECIDED: use
+  "name_rule.suggested" exactly, character for character. That is the house
+  rule, not a suggestion -- in the base game 214 of 246 projects that unlock
+  a single item carry that item's name.
+- Otherwise "current.displayName" is a DRAFT, not the answer. Keep it only
+  if it already matches the mechanics. If it names the wrong thing -- wrong
+  calibre, wrong weapon, wrong module, a tier that does not exist, a mechanic
+  it does not have -- replace it. Saying the same thing more neatly is not
+  the job.
 - summary: ONE sentence, 20-140 characters, describing what the work does.
-  This is what the research list shows.
+  This is what the research list shows. Do not open with a task verb
+  ("Develop...", "Improve...", "Automate..."): use a noun phrase ("A bridge
+  from Europe to Africa."), first person ("We track signs of alien
+  activity."), or an in-world statement. Vary the opening between entries;
+  a list of "We ..." lines reads like one author on one afternoon.
 - description: 2-3 paragraphs of 250-1200 characters total, separated by the
   literal token <br/><br/>. Sober in-world engineering prose, first person
   plural. Explain what the work achieves and why it matters.
@@ -74,6 +87,10 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   with a description or stats, THAT is what the project delivers. Describe the
   hardware and what it lets us do, using its own words where they help. Its
   stats are the only numbers you may repeat, and only exactly as given.
+- "current.summary" and "current.description" are the text we are REPLACING,
+  written by a model that had no facts. Do not inherit their claims: after the
+  name rule renamed the 25mm autocannon correctly, the prose still repeated the
+  old text's "ETC" (notes row 44). Read them to see what to avoid, not to copy.
 - Never guess at engineering detail the bundle does not contain: no feedstock,
   no catalysts, no specific machinery that is not in the hardware description.
 - Never enumerate what the project unlocks, or the "affects" list. The game
@@ -211,12 +228,23 @@ def process_one(
         answer.get("summary"),
         answer.get("description"),
         facts=context.facts_text(bundle),
-        description_required=bundle.get("description_needed", False),
+        description_required=(
+            bundle.get("description_needed", False)
+            or bundle.get("kind") == "tech"
+        ),
     )
+    flags = []
+    current_name = (bundle.get("current") or {}).get("displayName") or ""
+    if current_name and (answer.get("displayName") or "").strip() == \
+            current_name.strip():
+        flags.append("name_unchanged")
+    if style_module.opening_kind(answer.get("summary")) == "first_person":
+        flags.append("we_opening")
     payload = {
         "dataName": name,
         "status": job_module.DONE if not problems else job_module.FAILED,
         "verdict": "pass" if not problems else "fail",
+        "flags": flags,
         "candidate": {
             "displayName": answer.get("displayName"),
             "summary": answer.get("summary"),

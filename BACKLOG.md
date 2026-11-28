@@ -579,3 +579,21 @@ What this settles, and what it does not:
 - Next: re-sample ~16 entries with the new bundle for a fresh verdict, then
   decide who writes what (see the discussion: local model for the bulk, agent
   for the ~150 hardware/mechanic entries, gates + sampling for the rest).
+
+2026-11-28 — names derived from data, task verbs gated, batch reviewer (v2.5.0):
+- The 16-entry sample showed the real problem was not prose quality but that
+  names never changed (13/16) — including the 25mm project whose name
+  contradicts the gun it unlocks. Measured the base game: 214 of 246
+  single-hardware projects use the item's own name verbatim, the mod 50 of 99.
+  So `name_rule` now decides the name when a project unlocks exactly one item
+  (collision-guarded), and the prompt says it is decided. Verified live: 25mm ->
+  "25mm Light Rapid Autocannon", AutomatedRefinery -> "Small Automated Mining &
+  Refining Module".
+- `S5` gate rejects task-verb summary openings (19% of the batch); a later run
+  returned 5/5 noun phrases. `tiv review` renders a batch with drift stats
+  (names changed, opening mix, description lengths) for the periodic reviews.
+- Prompt-only and NOT yet re-tested: "current text is what we are replacing"
+  (the no-longer-correct "ETC" leaked from the old summary into the new prose).
+  The next batch tests it.
+- Next: a fresh 16 with v2.5.0; if it holds, bulk-run the 1,040 non-1:1 entries
+  in chunks, then build `--apply` and the dataName migration (#31).

@@ -63,6 +63,18 @@ BANNED_TERMS = (
     "mod ",
 )
 
+# Openings that read like a task list rather than in-world prose. The base
+# game writes noun phrases ("A training regimen and ship module design ..."),
+# first-person ("We track signs of alien activity ...") and in-world news
+# ("China seeks hegemony over all of East Asia.") -- never an imperative, and
+# never the third-person "Develops ..." the old model produced 1128 times.
+TASK_VERBS = (
+    "Develop", "Develops", "Improve", "Improves", "Increase", "Increases",
+    "Automate", "Automates", "Build", "Builds", "Research", "Researches",
+    "Unlock", "Unlocks", "Reduce", "Reduces", "Provide", "Provides",
+    "Create", "Creates", "Enable", "Enables", "Expand", "Expands",
+)
+
 # Acronyms the mod legitimately uses; everything else shouted is a defect.
 ALLOWED_ACRONYMS = {
     "ETC", "MC", "EMP", "EW", "AI", "NATO", "UN", "USA", "US", "UK", "EU",
@@ -147,6 +159,13 @@ def _check_summary(summary: str | None, fail) -> None:
             fail("S3", "summary is more than one sentence")
         if "%" in text:
             fail("S4", "summary states a percentage")
+        first = text.split()[0].strip(",.")
+        if first in TASK_VERBS:
+            fail(
+                "S5",
+                f"summary opens with a task verb ({first!r}); the base game "
+                "uses a noun phrase, first person, or in-world news",
+            )
 
 
 def _check_description(
@@ -191,6 +210,26 @@ def _check_text(fields: tuple, facts: str, fail) -> None:
             )
         if "  " in value:
             fail("T3", f"{field} contains a double space")
+
+
+def opening_kind(summary: str | None) -> str:
+    """How a summary opens: first_person, noun_phrase, task_verb, other.
+
+    Used to measure drift across a batch. The base game's mix is 23%
+    first-person; a run that returns 90% "We ..." is homogenising even though
+    every line passes the gate on its own.
+    """
+    text = (summary or "").strip()
+    if not text:
+        return "empty"
+    first = text.split()[0].strip(",.")
+    if text.startswith("We "):
+        return "first_person"
+    if first in TASK_VERBS:
+        return "task_verb"
+    if text[0].isupper() and first[0].isupper():
+        return "noun_phrase"
+    return "other"
 
 
 def description_needed(unlocks: list[str], effects: list[str]) -> bool:

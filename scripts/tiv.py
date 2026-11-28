@@ -129,6 +129,10 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/bundle.py"),
         "context package for one entry: facts, effects, family, current text",
     ),
+    "review": Command(
+        _py(f"{ANALYSIS}/review.py"),
+        "render a describe batch for review (drift stats, flags, --md)",
+    ),
     "style": Command(
         _py(f"{ANALYSIS}/style.py"),
         "house-style rules and the measurements they come from (--measure)",
@@ -241,7 +245,8 @@ COMMANDS: dict[str, Command] = {
 GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
-        "find", "graph", "bundle", "style", "game-log", "backup",
+        "find", "graph", "bundle", "style", "review", "game-log",
+        "backup",
         "weapons", "armor",
         "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",

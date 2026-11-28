@@ -6,6 +6,39 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.5.0 — 2026-11-28
+
+Names stop being a writing task, and batches become reviewable.
+
+Three findings from the 16-entry batch, each turned into a rule rather than a
+note to remember:
+
+**Hardware names are data.** Of the base game's 246 projects that unlock exactly
+one item, **214 use that item's name verbatim**; the mod does it 50 times and
+differs 46 times, which is exactly why `Project_25mmAutocannon` ("…ETC
+Autocannon") unlocks a gun called "25mm Light Rapid Autocannon". A model asked
+to invent that name kept the wrong "ETC" twice, with the correct name in front
+of it. So `tiv bundle` now emits a `name_rule`: one unlocked item decides the
+name (collision-guarded), everything else stays model-named. Live re-runs
+returned "25mm Light Rapid Autocannon" and "Small Automated Mining & Refining
+Module" — both correct.
+
+**Task verbs are not voice.** 19% of the batch opened with "Develop…" or
+"Improve…", the same imperious register the old model used 1128 times. Rule `S5`
+now rejects it; the next run returned 5/5 noun-phrase openings.
+
+**The current text is what we are replacing.** After the rename, prose still
+repeated the old summary's "ETC", so the prompt now says so explicitly. That one
+is prompt-only and not yet re-tested — the next batch is its test.
+
+`tiv review` renders a finished run as one table with drift statistics no single
+line reveals: how many names changed, the mix of summary openings (the base game
+is 23% first-person; a batch that is 90% "We …" is homogenising even when every
+line passes), and description-length distribution. `--flagged`, `--failed` and
+`--md` for pasting into a review session.
+
+Notes row 44.
+
 ## v2.4.0 — 2026-11-28
 
 Context in layers, and the reasoning effort made explicit.

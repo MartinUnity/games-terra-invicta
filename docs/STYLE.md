@@ -35,7 +35,7 @@ Ids are stable; the gate reports them verbatim, so a reviewer can look one up.
 | Id | Applies to | Rule |
 |---|---|---|
 | `N1`–`N6` | displayName | Not empty; no leading/trailing space; no `Project ` prefix; 3–48 chars; no unrecognised ALL-CAPS acronyms; no trailing full stop |
-| `S1`–`S4` | summary | Not empty; 20–140 chars; one sentence; no `%` |
+| `S1`–`S5` | summary | Not empty; 20–140 chars; one sentence; no `%`; **no task-verb opening** ("Develop…", "Improve…", "Automate…") |
 | `D1`–`D5` | description | Present when required (see `D0`); 250–1200 chars; max 3 paragraphs split by `<br/><br/>`; no empty paragraph; no stray markup |
 | `T1` | all three | No internal vocabulary: `multiplier`, `effect`, `contexts`, `alien hate`, `dataName`, `techCategory`, `researchCost`, `factionAvailableChance`, "as an AI", … |
 | `T2` | all three | No number that is absent from the facts. The bundle is the only source of truth for digits, which is how "cuts the signal by 28%" is caught even when 28 is correct arithmetic |
@@ -46,6 +46,19 @@ entry unlocks something concrete or has effects** (`style.description_needed`).
 Pure percentage bonuses keep a summary only. On the current data that reserves
 descriptions for the projects where a paragraph carries information — the same
 choice the base game made 59 times out of 754.
+
+## Names are decided by data, not by the writer
+
+Measured on the base game: of **246** projects that unlock exactly one hardware
+item, **214 carry that item's name verbatim** (11 contain it, 21 differ). The
+mod does this 50 times and differs 46 — which is where "25mm Light Rapid **ETC**
+Autocannon" unlocking the gun "25mm Light Rapid Autocannon" comes from.
+
+So `tiv bundle` emits a `name_rule`: when a project unlocks exactly one item the
+name is *decided* by that item (with a collision guard, because two mod modules
+are both near "Small … Refining Module"), and only the prose is written. The
+other 1,040 mod projects are not 1:1 and remain model-named, which is where
+review attention belongs.
 
 ## What the numbers in a tooltip mean
 

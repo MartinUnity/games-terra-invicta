@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Render a finished batch as something a human can actually review.
+
+The workflow this exists for: the local model drafts hundreds of entries over
+days, and the reviews happen in sittings. Reading `reviews/<run>/items/*.json`
+one file at a time is not a sitting, it is a chore. This prints one table:
+current text against the candidate, with gate failures and the two drift flags
+that matter more than any single line.
+
+    ./scripts/tiv.py review                 # newest run, everything
+    ./scripts/tiv.py review --flagged       # only name_unchanged / we_opening
+    ./scripts/tiv.py review --failed        # only gate failures
+    ./scripts/tiv.py review --md > batch.md # paste-able for a session
+
+Read-only. It never writes to `reviews/` or `Mods/`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from collections import Counter
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
+for extra in (os.path.join(REPO_ROOT, "scripts", "ai"), SCRIPT_DIR):
+    if extra not in sys.path:
+        sys.path.insert(0, extra)
+
+import job as job_module  # noqa: E402
+import style as style_module  # noqa: E402
+
+
+def load_items(run: job_module.Run) -> list[dict]:
+    items = []
+    for name in sorted(run.manifest["items"]):
+        result = run.result(name)
+        if result:
+            items.append(result)
+    return items
+
+
+def drift(items: list[dict]) -> dict:
+    """Batch-level measures: the failures a single line cannot show."""
+    openings = Counter(
+        style_module.opening_kind((i.get("candidate") or {}).get("summary"))
+        for i in items
+    )
+    names = sum(
+        1 for i in items if "name_unchanged" in (i.get("flags") or [])
+    )
+    lengths = [
+        len((i.get("candidate") or {}).get("description") or "")
+        for i in items
+    ]
+    lengths = [n for n in lengths if n]
+    return {
+        "entries": len(items),
+        "passed": sum(1 for i in items if i.get("verdict") == "pass"),
+        "names_unchanged": names,
+        "openings": dict(openings),
+        "description_lengths": {
+            "n": len(lengths),
+            "min": min(lengths) if lengths else 0,
+            "median": sorted(lengths)[len(lengths) // 2] if lengths else 0,
+            "max": max(lengths) if lengths else 0,
+        },
+    }
+
+
+def render_markdown(items: list[dict], stats: dict, title: str) -> str:
+    lines = [f"# {title}", "", "## Batch drift", ""]
+    lines.append(
+        f"- entries: {stats['entries']} (passed {stats['passed']})"
+    )
+    lines.append(f"- names unchanged: {stats['names_unchanged']}")
+    lines.append(f"- summary openings: {stats['openings']}")
+    lines.append(f"- description lengths: {stats['description_lengths']}")
+    lines.append("")
+    for item in items:
+        candidate = item.get("candidate") or {}
+        current = item.get("current") or {}
+        flags = ", ".join(item.get("flags") or []) or "-"
+        heading = f"{item['dataName']}  ({item.get('verdict')}; {flags})"
+        lines.append(f"## {heading}")
+        lines.append("")
+        lines.append(f"- was: **{current.get('displayName')}**")
+        lines.append(f"- now: **{candidate.get('displayName')}**")
+        lines.append(f"- summary: {candidate.get('summary')}")
+        description = (candidate.get("description") or "").replace(
+            "<br/><br/>", "\n\n  "
+        )
+        lines.append(f"- description: {description or '(none)'}")
+        problems = item.get("problems") or []
+        if problems:
+            lines.append("- gate: " + "; ".join(
+                f"{p['rule']} {p['message']}" for p in problems
+            ))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Render a review batch as a table."
+    )
+    parser.add_argument("--run", metavar="DIR", help="a specific run")
+    parser.add_argument("--flagged", action="store_true",
+                        help="only entries with drift flags")
+    parser.add_argument("--failed", action="store_true",
+                        help="only entries that failed the gate")
+    parser.add_argument("--md", action="store_true",
+                        help="markdown instead of a compact table")
+    parser.add_argument("--limit", type=int, default=0,
+                        help="stop after N entries (0 = all)")
+    args = parser.parse_args(argv)
+
+    run = (
+        job_module.Run.open(args.run) if args.run
+        else job_module.Run.latest()
+    )
+    if run is None:
+        print("no runs under reviews/ yet")
+        return 0
+
+    items = load_items(run)
+    stats = drift(items)
+    if args.flagged:
+        items = [i for i in items if i.get("flags")]
+    if args.failed:
+        items = [i for i in items if i.get("verdict") != "pass"]
+    if args.limit:
+        items = items[: args.limit]
+
+    if args.md:
+        title = f"Review batch {run.manifest.get('run_id')}"
+        print(render_markdown(items, stats, title))
+        return 0
+
+    run_id = run.manifest.get("run_id")
+    print(f"run {run_id}  ({stats['entries']} entries, "
+          f"{stats['passed']} passed)")
+    print(f"  names unchanged: {stats['names_unchanged']}   "
+          f"openings: {stats['openings']}")
+    print(f"  description lengths: {stats['description_lengths']}")
+    for item in items:
+        candidate = item.get("candidate") or {}
+        current = item.get("current") or {}
+        flags = ",".join(item.get("flags") or []) or "-"
+        print(f"\n{item['dataName']}  [{item.get('verdict')}; {flags}]")
+        print(f"  name: {current.get('displayName')}  ->  "
+              f"{candidate.get('displayName')}")
+        print(f"  sum : {candidate.get('summary')}")
+        description = (candidate.get("description") or "").replace(
+            "<br/><br/>", " / "
+        )
+        print(f"  desc: {description[:400] or '(none)'}")
+        if item.get("problems"):
+            print("  gate: " + "; ".join(
+                p["rule"] for p in item["problems"]
+            ))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

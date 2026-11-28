@@ -594,6 +594,7 @@ class Context:
                 "upgrade_of": entry.get("requiredProjectName"),
             })
         rich["hardware_chain"] = hardware_hops
+        rich["name_rule"] = self.name_rule(name)
 
         # Budget: drop the least specific layers first rather than truncating
         # a sentence in the middle, so the prompt stays coherent.
@@ -603,6 +604,62 @@ class Context:
                     break
                 rich[key] = rich[key][:-1]
         return rich
+
+    def name_rule(self, name: str) -> dict:
+        """Whether the name is decided by data, or up to the writer.
+
+        Measured on the base game: of 246 projects that unlock exactly one
+        hardware item, **214 carry that item's name verbatim** (11 contain it,
+        21 differ). Consistency of hardware names is therefore a data rule, not
+        a writing choice -- and asking a model to invent one is how the mod
+        ended up with "25mm Light Rapid ETC Autocannon" unlocking a gun called
+        "25mm Light Rapid Autocannon" (notes row 44).
+        """
+        hardware = [
+            u for u in self.graph.unlocks(name) if "." in u
+        ]
+        if len(hardware) != 1:
+            return {"kind": "free"}
+        template, data_name = hardware[0].split(".", 1)
+        detail = self.hardware_detail(template, data_name)
+        suggested = detail.get("name")
+        if not suggested or suggested == data_name:
+            return {"kind": "free"}
+        clash = self.name_collision(name, suggested)
+        if clash:
+            return {
+                "kind": "free",
+                "note": f"the unlocked hardware is called {suggested!r}, but "
+                        f"{clash} already uses that name -- choose carefully",
+            }
+        return {
+            "kind": "hardware",
+            "suggested": suggested,
+            "reason": (
+                f"it unlocks {suggested}, and in the base game 214 of 246 "
+                "single-hardware projects use the item's own name"
+            ),
+        }
+
+    def name_collision(self, name: str, proposed: str) -> str | None:
+        """Another entry already shown under this name?
+
+        Two modules in the mod are both close to "Small ... Refining Module",
+        so the derived name needs a guard: a duplicate shown twice in the
+        research list is worse than an imperfect unique one.
+        """
+        target = re.sub(r"[^a-z0-9]+", " ", proposed.lower()).strip()
+        for other in list(self.mod_projects) + list(self.mod_techs):
+            if other == name:
+                continue
+            shown = self.loc.get(
+                f"TIProjectTemplate.displayName.{other}"
+            ) or self.loc.get(f"TITechTemplate.displayName.{other}")
+            if shown and re.sub(
+                r"[^a-z0-9]+", " ", shown.lower()
+            ).strip() == target:
+                return other
+        return None
 
     def facts_text(self, bundle: dict) -> str:
         """Every number a truthful entry may quote, as one string."""
