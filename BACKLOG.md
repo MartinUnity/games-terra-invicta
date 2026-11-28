@@ -22,14 +22,16 @@ Decisions taken when the plan was agreed: version baseline `v1.0.0` at old
 `main` HEAD; local LLMs are re-aligned now rather than parked; `one_off/`
 is **triaged, not deleted**.
 
-**v2.0.0 is the structural-integrity gate, not a content release.** It ships
-when the last of the six open items is closed and not before: the repo layout,
-harness, docs and tooling are trustworthy and every base-game override is
-partial. Any change that would alter how the mod plays for an existing
+**v2.0.0 is the structural-integrity gate, not a content release — and it is
+cut (2026-11-28).** The repo layout, harness, docs and tooling are trustworthy
+and every base-game override is partial; the six open items that defined the
+gate are closed. Any change that alters how the mod plays for an existing
 campaign — new tech trees, projects moved between trees, new equipment tiers —
-waits for v2+. The reason is the one item #22 raised: a player mid-game sees
+waits for v2.1+. The reason is the one item #22 raised: a player mid-game sees
 the research tree change under them, which is a different kind of release and
-needs to be announced as one.
+needs to be announced as one. #20 and #21 (the 12 missile variants and the ETC
+gun MRK tiers) were pencilled in for v2.0.0 mid-session and moved to **v2.1**
+when the user ruled that v2.0.0 stays content-free.
 
 ## Open items
 
@@ -54,8 +56,8 @@ needs to be announced as one.
 | 17 | Duplicate localization key | done | v1.1.3. `TIProjectTemplate.description.Project_PointDefenseArray_T0` is defined twice in `Mods/Localization/en/TIProjectTemplate.en`; the second silently wins. No decision was needed after all: both occurrences held **identical text**, so the second was a pure copy-paste and was deleted. The file has no duplicate keys now. |
 | 19 | Decide what `Mods/longwar.png` is for | done | v1.6.0. Same question as #26, now answered: it is the Steam-sized derivative of `assets/longwar.png` — 845x461 / 710 KB against the original's 2816x1536 / 8.7 MB, scaled down because the Workshop caps preview images near 1 MB (the bytes differ, the picture does not). The shipped copy is tracked in git since v1.5.0, and `LocalSaves/` (the AI worker's backup dir) is ignored. |
 | 18 | Consolidate the docs into the canonical five | done | v1.1.2.  Phase 2. Sources to fold in: `README.md` (script table, superseded by `docs/SCRIPTS.md`), `MOD_SUMMARY.md` (player-facing intro — keep, but fix the 1128/1139 ambiguity per notes row 12), `docs/one_off_docs.md`, `docs/adding_projects.md` (already folded into `docs/MODULES.md` Part 4), `docs/ai_guidelines.md` (describes a `docs/generate_projects_outline.py` that lives at `scripts/tools/generate_outline.py`), `docs/log_errors.txt` (17KB of runtime errors), and `Mods/ModInfo.json`'s TODO payload (item #14). Folded: the field breakdown now sits in `docs/MODULES.md` as a project field reference, the `balance_prereqs`/`generate_content` recipes and the outline-generator description in `docs/SCRIPTS.md`. Deleted: `adding_projects.md`, `ai_guidelines.md`, `one_off_docs.md`, `log_errors.txt`. |
-| 20 | Implement the 12 missile variants from the old ModInfo list | deferred | From the migrated payload (notes row 16). `MicroMissile_LightningMRK1..3`, `Swarmer_ThunderheadMRK1..3`, `Armored_BearMRK1..3`, `Hammerhead_ShadowMRK1..3` (the last three "pure kinetic"). The mod ships exactly one missile, `MicroMissileBayMRK1`, so this is unstarted work, not a checkbox. **Target: v2.0.0** — new equipment is additive and does not change any existing project's availability. |
-| 21 | Add MRK 1-3 variants for the three ETC guns | deferred | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. **Target: v2.0.0** — same reasoning as #20: additive equipment, no existing content moves. |
+| 20 | Implement the 12 missile variants from the old ModInfo list | deferred | From the migrated payload (notes row 16). `MicroMissile_LightningMRK1..3`, `Swarmer_ThunderheadMRK1..3`, `Armored_BearMRK1..3`, `Hammerhead_ShadowMRK1..3` (the last three "pure kinetic"). The mod ships exactly one missile, `MicroMissileBayMRK1`, so this is unstarted work, not a checkbox. **Target: v2.1** — new equipment is additive and does not change any existing project's availability. |
+| 21 | Add MRK 1-3 variants for the three ETC guns | deferred | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. **Target: v2.1** — same reasoning as #20: additive equipment, no existing content moves. |
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | deferred | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects, and it re-shuffles the tree that existing players are already researching, so the user has ruled it **v2+ (not v2.0.0)**. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — an in-game probe, exactly the kind of engine fact that belongs in `docs/notes.md` once measured; can be done whenever the game is open, independent of the release. |
 | 23 | Add the DLC scenario namespaces to the harness | done | v1.4.0. Notes row 18: DarkSkies overlays 30+16 projects and 3+1 techs that exist nowhere in `StreamingAssets`, under `DLC_Content/<dlc>/<scenario>_Scenario/Templates`. The harness now discovers them (`dlc_template_dirs`, `dlc_names`) and asserts the mod's own prereqs never resolve *only* there — a DLC-only prereq is invisible to every player without the DLC, so the mod must stay vanilla-playable. Skips cleanly when no DLC is installed. Reaching the DLC at all needed `.resolve()` on the `Game-ModsDir` symlink (notes row 29). |
 | 26 | Unexplained workshop files in the mod dir | done | v1.5.0. `WorkshopItemInfo.xml` and `ItemData.txt` exist only in the installed copy and are excluded from the sync, because they are Steam Workshop metadata that rsync `--delete` used to remove (notes row 22, executable as `test_sync_apply_preserves_workshop_metadata`). The second PNG is explained too: `assets/longwar.png` is the original at 2816x1536 / 8.7 MB, which exceeds what Steam accepts for a preview, so `Mods/longwar.png` is the same picture at 845x461 / 710 KB. The shipped copy is now tracked in git for the first time -- before this the mod synced an image that a fresh clone would not have had. |
@@ -480,3 +482,19 @@ What this settles, and what it does not:
 - Next: decide whether v2.0.0 is cut now as the structural gate, or after the
   additive content (#20 missiles, #21 gun MRK tiers) that was pencilled in for
   v2.0.0 earlier in the session.
+
+2026-11-28 — v2.0.0 cut (the structural-integrity gate):
+- Version `v2.0.0`, tagged. The gate was defined by a rule, not a date, and the
+  six open items it named are closed: layout, harness, docs, tooling, partial
+  overrides, verified specifier semantics. #28 stays open as the only remaining
+  item (a data/maintainability decision, not a gate).
+- #20 and #21 retargeted **v2.1** at the user's ruling that v2.0.0 ships
+  content-free; #22 remains v2+. The "Target: v2.0.0" note written earlier in
+  the session is superseded.
+- Verified: `pytest` 64 passed 1 skipped, `lint --strict` clean, `lint` at
+  baseline 1298, `tiv validate`/`loc` exit 0, `check_structure --tag` green,
+  `tiv sync --apply` done.
+- Pushed `refactor-repo-surface` to `origin` (branch only, **no tags**), by
+  explicit approval. `main` remains untouched at `b719afe`.
+- Next: content work on a fresh branch (#20/#21 first), or #28 if the naming
+  reconciliation should land before new content.

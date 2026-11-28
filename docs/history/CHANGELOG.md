@@ -6,6 +6,61 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.0.0 — 2026-11-28
+
+The structural-integrity gate. Nothing in this release changes how the mod
+plays; everything in it is the reason the last 14 point releases were safe to
+make.
+
+**What the gate means.** v2.0.0 was defined by a rule, not a date: it ships when
+the repo layout, the test harness, the docs and the tooling are trustworthy, and
+when every base-game override in `Mods/` is a *partial* override that the engine
+merges rather than a full definition that replaces the base entry. That is now
+true and it is checked, not asserted:
+
+- **`Mods/` is data; tooling is replaceable.** All 14 overrides were rewritten to
+  ship only the fields they change (v1.3.0), because the engine merges them — a
+  fact confirmed three ways: a deliberate in-game probe (notes rows 24-25), the
+  game's own log line `Successfully Merged Mod Template:` per template per
+  scenario load, and `Previous launch failed due to bad mod templates: False`
+  (row 34, readable at any time with `tiv game-log`).
+- **Every claim has a probe behind it.** The specifier table is now verified in
+  game rather than inherited: `{3}` = value×100, `{8}` = (value−1)×100 and
+  `{18}` = (1/value−1)×100, read off two tooltips that carry all three at once
+  (row 39). The vanilla `// 18:` annotation disagrees and is wrong; golden rule 3
+  says so, so the 8 effects using `{18}` are not "fixed" back.
+- **One entry point and a ratchet.** Every script is a `tiv` command
+  (`scripts/tiv.py`), grouped by whether it writes; 15 `one_off/` scripts were
+  triaged into `analysis/`, `content/` and `deprecated/` (row 33); the three that
+  had already produced the current data were retired rather than left looking
+  runnable. Lint is a ratchet at 1298 violations that may only fall, and
+  `tests/` is strict-clean.
+- **Behaviour is tested, and the tests are mutation-tested.** 64 tests: every
+  script parses, every write command refuses a bare run *and* leaves `Mods/`
+  byte-identical, `sync` defaults to a dry run and preserves the Steam Workshop
+  metadata on apply, and the release gate itself is asserted.
+- **Nothing is lost.** Recovery material lives in the gitignored `backup/`
+  (audited by `tiv backup`), including a full bundle of the 34 pruned branches;
+  `sync_mods.sh` is relocatable and warns about strays.
+
+**What is deliberately not in it.** #20 (12 missile variants), #21 (ETC gun MRK
+tiers) and #22 (moving projects into their own tech trees) all change the
+research tree a player is already part-way through, so they wait for v2.1. The
+user's ruling, made when the content items were first scoped: "v2.0.0 should
+only be structural integrity for the mod, all content changes should be saved
+for v2+."
+
+**The one item left open is #28**, and it is documentation of a real quirk
+rather than a gate: 81 of 1139 projects render under a `displayName` that differs
+from their `friendlyName` field, which is why `tiv find` searches all three names
+and why golden rule 2 exists. Deciding whether `friendlyName` should be generated
+from `displayName` or dropped touches data, so it belongs with the content work.
+
+Verified at the cut: `pytest` 64 passed / 1 skipped, `tools/lint.sh --strict`
+clean, `tools/lint.sh` at baseline 1298, `tiv validate` and `tiv loc` exit 0,
+`tools/check_structure.sh --tag` green against `v2.0.0`, and the synced install
+in the game's `Mods/Enabled/LongWar` matches `Mods/`.
+
 ## v1.9.1 — 2026-11-28
 
 `{18}` is settled: it renders the inverse, and the game's own comment about it
