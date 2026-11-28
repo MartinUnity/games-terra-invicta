@@ -22,6 +22,18 @@ from typing import Any, Optional, cast, Dict, List
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 AI_DIR = os.path.dirname(os.path.abspath(__file__))
 
+# Running this file as a script puts its own directory on sys.path, not the
+# repo root, so `import scripts.ai.*` below would fail -- which is exactly how
+# `tiv ai` crashed before v1.5.0 (ModuleNotFoundError: No module named
+# 'scripts', then ImportError on the relative-import fallback). Bootstrap the
+# repo root first; keep this above the import block.
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+
 # import helpers (try short path first)
 try:
     from scripts.ai.helpers import (
@@ -155,18 +167,16 @@ def run_cycle(args) -> dict:
         prompt = build_prompt(requirements_md, prompt_template)
         print("Calling model", args.model)
         try:
-            probe_wait = getattr(args, "probe_wait", 6.0)
             retry_sleep_base = getattr(args, "retry_sleep_base", 0.25)
             out, candidate = generate_and_extract(
                 args.model,
                 prompt,
                 temperature=args.temperature,
-                ollama_url=getattr(args, "ollama_url", None),
+                base_url=getattr(args, "base_url", None),
                 attempts=2,
                 simplified_prompt=None,
                 ai_dir=AI_DIR,
                 debug=getattr(args, "debug", False),
-                probe_wait=probe_wait,
                 retry_sleep_base=retry_sleep_base,
             )
         except Exception:
@@ -276,19 +286,17 @@ def run_cycle(args) -> dict:
             simplified = build_simplified_fill_prompt(chosen_effect, target_cost)
 
         try:
-            # pass probe_wait and retry_sleep_base from CLI args if provided
-            probe_wait = getattr(args, "probe_wait", 6.0)
+            # retry_sleep_base comes from the CLI when given
             retry_sleep_base = getattr(args, "retry_sleep_base", 0.25)
             out, small = generate_and_extract(
                 args.model,
                 small_prompt,
                 temperature=args.temperature,
-                ollama_url=getattr(args, "ollama_url", None),
+                base_url=getattr(args, "base_url", None),
                 attempts=2,
                 simplified_prompt=simplified,
                 ai_dir=AI_DIR,
                 debug=getattr(args, "debug", False),
-                probe_wait=probe_wait,
                 retry_sleep_base=retry_sleep_base,
             )
         except Exception:
@@ -513,12 +521,11 @@ def run_cycle(args) -> dict:
                         args.model,
                         loc_prompt,
                         temperature=args.temperature,
-                        ollama_url=getattr(args, "ollama_url", None),
+                        base_url=getattr(args, "base_url", None),
                         attempts=1,
                         simplified_prompt=simplified_loc,
                         ai_dir=AI_DIR,
                         debug=getattr(args, "debug", False),
-                        probe_wait=getattr(args, "probe_wait", 6.0),
                         retry_sleep_base=getattr(args, "retry_sleep_base", 0.25),
                     )
                 except Exception:

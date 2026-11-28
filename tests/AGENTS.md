@@ -57,5 +57,9 @@ Run with `python3 -m pytest` from the repo root, after ANY change to
 - No end-to-end check that the game actually loads the mod. That can only
   be verified in-game; see backlog #3 for the specifier question.
 - `scripts/data/extraction.py` / `show-data.py` are unverified (need savegames).
+- The model client's *transport* is fully pinned (URL forms, request body,
+  `content`-vs-`reasoning_content`, error paths) but the *content* the model
+  produces is only checked by the opt-in live test (`TI_AI_LIVE=1`), and
+  candidate quality is not asserted anywhere.
 - The DLC fixtures prove the mod does not *depend* on DLC content; nothing
   asserts the mod's content is coherent *inside* a DLC scenario.

@@ -13,11 +13,20 @@ import re
 
 from typing import Any, Dict, List, Tuple, Optional
 import shutil
-import subprocess
-import requests
 import sys
 
 from jsonschema import Draft7Validator
+
+# The one model transport (notes rows 9-11). Imported at module level with
+# the same fallback chain worker.py/runner.py already use, so this file works
+# whether it is imported as `scripts.ai.helpers` or run from scripts/ai/.
+try:
+    from scripts.ai import client
+except Exception:  # pragma: no cover - depends on how the caller starts
+    try:
+        from . import client  # type: ignore
+    except Exception:
+        import client  # type: ignore
 
 
 def load_text(path: str) -> str:
@@ -63,119 +72,27 @@ def extract_json(text: str) -> Any:
     raise ValueError("unable to extract JSON from text")
 
 
-def call_model_via_cli(model: str, prompt: str, temperature: float = 0.5, timeout: int = 300) -> str:
-    cmd = ["ollama", "run", model]
-    try:
-        proc = subprocess.run(cmd, input=prompt, text=True, capture_output=True, timeout=timeout)
-    except FileNotFoundError:
-        raise RuntimeError("ollama CLI not found in PATH")
-    stdout = proc.stdout or ""
-    stderr = proc.stderr or ""
-    if proc.returncode != 0:
-        # include stdout for debugging convenience
-        raise RuntimeError(f"ollama run failed: {stderr.strip()}\nSTDOUT:\n{stdout.strip()}")
-    # return stdout and any stderr appended for additional diagnostic info
-    if stderr.strip():
-        return stdout + "\n\n[stderr]\n" + stderr
-    return stdout
-
-
-def call_model_via_http(url: Optional[str], model: str, prompt: str, temperature: float = 0.5, timeout: int = 300) -> str:
-    if not url:
-        raise RuntimeError("No Ollama URL provided")
-    endpoint = url.rstrip("/")
-    if not endpoint.endswith("/api/generate"):
-        endpoint = endpoint + "/api/generate"
-    params = {"model": model}
-    payload = {"prompt": prompt, "temperature": temperature}
-    try:
-        resp = requests.post(endpoint, params=params, json=payload, timeout=timeout)
-        resp.raise_for_status()
-        return resp.text
-    except requests.RequestException as e:
-        raise RuntimeError(f"Ollama HTTP request failed: {e}")
-
-
 def call_model(
     model: str,
     prompt: str,
     temperature: float = 0.5,
     timeout: int = 300,
-    ollama_url: Optional[str] = None,
-    probe_wait: float = 6.0,
+    base_url: Optional[str] = None,
 ) -> str:
-    """Call model using HTTP then CLI fallback.
+    """Ask the endpoint for one answer and return its text.
 
-    probe_wait controls how long we probe the Ollama service for model
-    readiness before attempting an HTTP call. Increasing this can reduce
-    transient "pull model manifest" failures when models are being pulled.
+    Every transport detail lives in `client.py`: this used to have three
+    paths (Ollama HTTP, `ollama run`, and an `ollama list` probe) and all
+    three were dead against an OpenAI-compatible endpoint that exposes no
+    Ollama route and has no CLI models pulled (notes rows 9-11).
     """
-    ollama_url = ollama_url or os.environ.get("OLLAMA_URL")
-    if not ollama_url:
-        ollama_url = "http://localhost:11434"
-    # best-effort probe to reduce transient errors when models are being pulled
-    try:
-        try:
-            if not probe_ollama_model(model, ollama_url, total_wait=probe_wait):
-                # model not present (or service unreachable) — continue and let
-                # the underlying call produce an error which will be recorded.
-                pass
-        except Exception:
-            pass
-        return call_model_via_http(ollama_url, model, prompt, temperature, timeout)
-    except Exception:
-        try:
-            return call_model_via_cli(model, prompt, temperature, timeout)
-        except Exception as e:
-            raise RuntimeError(f"Model call failed (HTTP and CLI attempts): {e}")
-
-
-def probe_ollama_model(model: str, ollama_url: Optional[str], total_wait: float = 6.0) -> bool:
-    """Probe Ollama for model availability using HTTP `/api/models` or
-    the `ollama list` CLI. Returns True if the model is present; False if the
-    probe completes without finding the model. This is best-effort.
-    """
-    start = time.time()
-    ollama_url = ollama_url or os.environ.get("OLLAMA_URL") or "http://localhost:11434"
-    while time.time() - start < total_wait:
-        # Try HTTP endpoint first
-        try:
-            endpoint = ollama_url.rstrip("/")
-            url = endpoint + "/api/models"
-            resp = requests.get(url, timeout=2)
-            if resp.status_code == 200:
-                try:
-                    data = resp.json()
-                    if isinstance(data, list):
-                        names = [m.get("name") if isinstance(m, dict) else str(m) for m in data]
-                        if model in names:
-                            return True
-                        return False
-                    if isinstance(data, dict):
-                        models = data.get("models") or data.get("models_list") or []
-                        if isinstance(models, list):
-                            names = [m.get("name") if isinstance(m, dict) else str(m) for m in models]
-                            if model in names:
-                                return True
-                        return True
-                except Exception:
-                    return True
-        except Exception:
-            pass
-
-        # Try CLI list as a fallback
-        try:
-            proc = subprocess.run(["ollama", "list"], capture_output=True, text=True, timeout=4)
-            out = (proc.stdout or "") + "\n" + (proc.stderr or "")
-            if model in out:
-                return True
-            if proc.returncode == 0 and out.strip():
-                return False
-        except Exception:
-            pass
-
-        time.sleep(0.5)
-    return False
+    return client.chat(
+        prompt,
+        model=model or None,
+        base_url=base_url,
+        temperature=temperature,
+        timeout=timeout,
+    )
 
 
 def generate_and_extract(
@@ -183,12 +100,11 @@ def generate_and_extract(
     prompt: str,
     temperature: float = 0.5,
     timeout: int = 300,
-    ollama_url: Optional[str] = None,
+    base_url: Optional[str] = None,
     attempts: int = 2,
     simplified_prompt: Optional[str] = None,
     ai_dir: Optional[str] = None,
     debug: bool = False,
-    probe_wait: float = 6.0,
     retry_sleep_base: float = 0.25,
 ) -> tuple[str, Any]:
     """Call the model up to `attempts` times, trying the provided prompt first and
@@ -205,8 +121,7 @@ def generate_and_extract(
                 used_prompt,
                 temperature=temperature,
                 timeout=timeout,
-                ollama_url=ollama_url,
-                probe_wait=probe_wait,
+                base_url=base_url,
             )
             last_raw = raw
         except Exception as e:
@@ -232,8 +147,8 @@ def generate_and_extract(
             # if we have a simplified prompt and haven't used it yet, switch to it next
             if simplified_prompt and used_prompt != simplified_prompt:
                 used_prompt = simplified_prompt
-                # small pause before retrying with the simplified prompt to
-                # allow transient model readiness issues to clear up
+                # small pause before retrying with the simplified prompt, so a
+                # transient endpoint hiccup does not burn both attempts
                 try:
                     sleep_for = min(5.0, retry_sleep_base * (2 ** attempt))
                     time.sleep(sleep_for)

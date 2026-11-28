@@ -181,8 +181,8 @@ COMMANDS: dict[str, Command] = {
     ),
     "ai": Command(
         _py("scripts/ai/worker.py"),
-        "generate staged project candidates (AI pipeline is broken, "
-        "backlog #5)",
+        "generate staged project candidates with the local model "
+        "(needs --dry-run/--apply)",
         writes=WRITES_MODS,
     ),
     # --- writes the save directory ------------------------------------

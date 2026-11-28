@@ -5,6 +5,7 @@ python_files = ["test_*.py"]
 addopts = "-q --strict-markers"
 markers = [
     "requires_game: needs the Terra Invicta install behind Game-ModsDir",
+    "requires_llm: needs the local model endpoint (set TI_AI_LIVE=1)",
 ]
 
 [tool.black]

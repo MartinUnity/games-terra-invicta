@@ -15,7 +15,7 @@ a phase before the previous one is verified.
 | 2 | Docs merge: fold README/`MOD_SUMMARY`/`one_off_docs`/`adding_projects`/`ai_guidelines`/`log_errors` into the canonical five; delete the rest | **done** (v1.1.2, items #14, #18) |
 | 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | **done** (v1.2.0, items #11, #15) |
 | 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | **done** (v1.4.0, items #2, #12, #23) |
-| 5 | LLM layer: OpenAI-compatible client against the live endpoint, config reconciled | open — items #5, #6 |
+| 5 | LLM layer: OpenAI-compatible client against the live endpoint, config reconciled | **done** (v1.5.0, items #5, #6) |
 | 6 | Mod content work | not started |
 
 Decisions taken when the plan was agreed: version baseline `v1.0.0` at old
@@ -30,7 +30,7 @@ is **triaged, not deleted**.
 | 2 | Build a real test harness (`tests/`) with the mutation rule wired in | done | Phase 0 built the data half; **v1.4.0 built the behaviour half** in `tests/test_scripts.py`: every script in `scripts/` must parse; `tiv`'s usage listing must cover its own command table; every write command must refuse a bare run *and* leave `Mods/` byte-identical; `sync` must default to a dry run and must preserve the workshop metadata on a real apply (aimed at a temp destination via `SYNC_DEST`); `validate` must accept the partial overrides *and* still reject a mod-authored entry missing fields; `loc` must flag an orphan key; the release gate and the lint ratchet must pass. Every new assertion was mutation-tested (notes rows 28-29). |
 | 3 | Verify the localization specifier semantics in-game | open | notes row 5 is inherited and unverified. Load a project whose effect uses `value: 1.12` and read the tooltip: `{8}` must render `+12%`, `{3}` would render `112%`. Blocks nothing, but two docs rest on it. |
 | 4 | Complete or remove the 11 empty drive projects | done | v1.1.3, Option A. notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. Independently confirmed by `scripts/mods/validate.py` once its own path bug was fixed (notes row 15). **Root cause found, notes row 19**: they were broken partial overrides of real base-game projects, not new content — the mod kept only the three unlock-chance fields and dropped cost/category/prereqs/name. All 11 were rebuilt from their base definitions with only the chances forced to 100, preserving the original intent (a playthrough showed these drives were missable). 56 base-game templates unlock through these projects, so deleting them was never the right call. |
-| 5 | Rewrite `scripts/ai/` against the OpenAI-compatible endpoint | open | notes rows 9-11. Target `https://ai.skytech.dk/v1/chat/completions`, model `qwen3.8-flash-next-iq3_s`, no key. Replace the `/api/generate` client in `helpers.py` and the hardcoded URL in `swarm.py`; parse `content` and ignore `reasoning_content`; drop the dead `ollama run`/`ollama list` CLI paths. |
+| 5 | Rewrite `scripts/ai/` against the OpenAI-compatible endpoint | done | v1.5.0. New `scripts/ai/client.py` is the only transport: OpenAI chat-completions, endpoint/model resolved as argument > `TI_AI_BASE_URL`/`TI_AI_MODEL` > `llm-config.yml` > default (`https://ai.skytech.dk`, `qwen3.8-flash-next-iq3_s`). Reads `content` and raises rather than falling back to `reasoning_content`. The Ollama-native paths (`/api/generate`, `ollama run`, `ollama list` probe) are gone; `--ollama-url` became `--base-url` in all three CLIs, `--probe-wait` died with the probe, and `swarm.py`'s two local model names became the one id the endpoint serves. Verified end to end: `tiv ai --dry-run --once` staged a real candidate (notes row 30). Also fixed the missing import bootstrap that made `tiv ai` die on line 29 before ever calling the model (notes row 31). |
 | 6 | Reconcile mod docs with measured reality | done | v1.1.2. `MOD_SUMMARY.md`'s "1,128" is correct as *categorized* projects (notes row 12), so it was left alone as a player-facing figure; the 11 skeletons are dev detail tracked in #4. `README.md` rewritten around the real layout and now states plainly that the AI pipeline is broken rather than documenting a model name that cannot be reached. |
 | 7 | Triage `scripts/one_off/` (~5k lines, self-described "may be broken at any time") | open | Decision: triage, **do not delete**. Split read-only analysis from mutating scripts, document each in `docs/MODULES.md`, flag unreferenced ones as deprecated. Note `generate_content.py` (1497 lines) and `balance_prereqs.py` (909) are load-bearing despite living here. |
 | 8 | Merge `ai-worker/` into `scripts/ai/` | done | v1.1.1. `llm-config.yml`, `prompts.md`, `schema.json`, `effect_whitelist.txt` and `staging/` now sit beside the code; `ai-worker/` is gone. `README.md` (documented files that never existed) and `requirements.txt` (its 3 deps were already in the root one) were dropped. `AI_DIR` in `worker.py`/`runner.py` is now the module's own directory. |
@@ -50,7 +50,7 @@ is **triaged, not deleted**.
 | 21 | Add MRK 1-3 variants for the three ETC guns | open | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. |
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
 | 23 | Add the DLC scenario namespaces to the harness | done | v1.4.0. Notes row 18: DarkSkies overlays 30+16 projects and 3+1 techs that exist nowhere in `StreamingAssets`, under `DLC_Content/<dlc>/<scenario>_Scenario/Templates`. The harness now discovers them (`dlc_template_dirs`, `dlc_names`) and asserts the mod's own prereqs never resolve *only* there — a DLC-only prereq is invisible to every player without the DLC, so the mod must stay vanilla-playable. Skips cleanly when no DLC is installed. Reaching the DLC at all needed `.resolve()` on the `Game-ModsDir` symlink (notes row 29). |
-| 26 | Explain `WorkshopItemInfo.xml` and `ItemData.txt` | open | Both live only in the installed mod directory, not in the repo (notes row 22). `sync_mods.sh` now excludes them so a sync cannot delete them, but nobody knows whether they are Steam-generated, game-generated, or hand-made — and whether they should be tracked here either. Needed before the next Workshop upload. |
+| 26 | Unexplained workshop files in the mod dir | done | v1.5.0. `WorkshopItemInfo.xml` and `ItemData.txt` exist only in the installed copy and are excluded from the sync, because they are Steam Workshop metadata that rsync `--delete` used to remove (notes row 22, executable as `test_sync_apply_preserves_workshop_metadata`). The second PNG is explained too: `assets/longwar.png` is the original at 2816x1536 / 8.7 MB, which exceeds what Steam accepts for a preview, so `Mods/longwar.png` is the same picture at 845x461 / 710 KB. The shipped copy is now tracked in git for the first time -- before this the mod synced an image that a fresh clone would not have had. |
 | 25 | Stop overriding core content | done | **(a) the engine merges** (notes row 24), so partial overrides were always safe. **(b) DONE in v1.3.0:** all remaining overrides converted to partial form — 17 across four template files down to 14 across two (11 drive projects, 3 hab modules). The dead `Effect_ImprovedSpaceCombatDamageControl5` override and its localization line were removed, and `TIRegionTemplate.json` was deleted (two forgotten test overrides). The harness now validates the *merged* view (notes row 26), and the allowlist plus `PERMITTED_OVERRIDE_FIELDS` keep the inventory from growing or from carrying fields an override does not change. **Accepted as deliberate:** these 14 overrides still shadow base content, but each now states only the field it changes, so a base patch reaches every field we do not touch; no non-shadowing mechanism exists in the engine. |
 | 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
 Item lifecycle:
@@ -352,3 +352,34 @@ What this settles, and what it does not:
 - Next: phase 5 (item #5) — replace the Ollama-native client in `scripts/ai/`
   with an OpenAI-compatible one for `qwen3.8-flash-next-iq3_s`, parsing
   `content` and ignoring `reasoning_content` (notes rows 9-11).
+
+2026-11-28 — session on phase 5 (LLM layer):
+- Version `v1.5.0`. `scripts/ai/client.py` is now the one transport for model
+  calls: OpenAI-compatible, `/v1/chat/completions`, endpoint and model
+  resolved as argument > `TI_AI_BASE_URL`/`TI_AI_MODEL` > `llm-config.yml` >
+  default. `llm-config.yml` had never been read by any code and named
+  `gemma2:2b`; it is live config now and names the real model.
+- The response rule is enforced and tested: `content` is the answer,
+  `reasoning_content` is chain of thought, and an empty `content` raises
+  instead of falling back (notes row 10).
+- **The pipeline was never only transport-broken.** `python
+  scripts/ai/worker.py` — exactly how `tiv ai` runs it — put `scripts/ai` on
+  sys.path, so `import scripts.ai.helpers` failed and the relative-import
+  fallback failed too. The script died on line 29 and never reached a model.
+  Fixed with a repo-root bootstrap in all three entry points; the new
+  `test_ai_entry_points_start` runs `--help` on each (notes row 31).
+- Removed with the Ollama layer: `/api/generate`, `ollama run`, the
+  `ollama list` probe, `--probe-wait`, `call_model_via_cli`,
+  `call_model_via_http`, the unused `DEFAULT_CONFIG`/`PROMPTS_MD` constants,
+  and `swarm.py`'s `qwen2.5-coder` model names (the endpoint serves one
+  usable model). `--ollama-url`/`--brain-ollama-url`/`--worker-ollama-url`
+  are now `--base-url`/`--brain-base-url`/`--worker-base-url`.
+- Verified against the real server, not a mock: `/v1/models` still lists
+  `qwen3.8-flash-next-iq3_s`; `tiv ai --dry-run --once` staged a
+  schema-shaped candidate; the live smoke test passes under `TI_AI_LIVE=1`.
+  `pytest` 47 passed 1 skipped (the live one, opt-in); `lint --strict` clean
+  on `tests/`; `tiv validate`/`loc` exit 0.
+- Also: `Mods/longwar.png` (the Steam-sized derivative, 845x461) is tracked
+  now; `assets/longwar.png` is the 8.7 MB original it was scaled from.
+- Next: mod content work, or item #7 (triage `scripts/one_off/`, ~5k lines)
+  which is the last blocker before mutating scripts can be tested at all.

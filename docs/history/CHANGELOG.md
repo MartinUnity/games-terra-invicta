@@ -6,6 +6,59 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.5.0 — 2026-11-28
+
+Phase 5: the AI pipeline answers. `scripts/ai/client.py` is now the only
+transport — OpenAI chat-completions against the project's endpoint — and the
+Ollama layer that made every call fail is gone.
+
+The client resolves the endpoint and model in a fixed order: argument, then
+`TI_AI_BASE_URL`/`TI_AI_MODEL`, then `scripts/ai/llm-config.yml`, then the
+default (`https://ai.skytech.dk`, `qwen3.8-flash-next-iq3_s`). That file had
+never been opened by any code and named `gemma2:2b` on a local Ollama that
+has no models pulled, so it told anyone reading it to target a model that
+cannot answer. It is real config now, and a test asserts it names the live
+endpoint rather than drifting back.
+
+The response rule is the part worth protecting. `choices[0].message.content`
+is the answer; `choices[0].message.reasoning_content` is the model's chain of
+thought. The client reads only `content` and **raises** when it is empty
+instead of falling back, because concatenating or falling back feeds the JSON
+extractor the answer twice, once inside its own working-out (notes row 10).
+
+Removed with the Ollama layer: `/api/generate`, `ollama run`, the
+`ollama list` probe, `call_model_via_cli`, `call_model_via_http`, the
+`--probe-wait` flag, and `swarm.py`'s two `qwen2.5-coder` model names (the
+endpoint serves one usable model). `--ollama-url`, `--brain-ollama-url` and
+`--worker-ollama-url` became `--base-url`, `--brain-base-url` and
+`--worker-base-url` in all three CLIs.
+
+**The pipeline had a second, earlier failure nobody had measured.**
+`python scripts/ai/worker.py` — which is exactly how `tiv ai` runs it — puts
+`scripts/ai` on `sys.path`, so `import scripts.ai.helpers` failed with
+`No module named 'scripts'` and the relative-import fallback failed too.
+The script died on line 29 and never reached a model, which means the
+transport had been getting the blame for a layer below it (notes row 31).
+Fixed with a repo-root bootstrap above the import block in `worker.py`,
+`runner.py` and `swarm.py`; `test_ai_entry_points_start` runs `--help` on the
+argparse entry points so it cannot silently regress.
+
+Verification against the real server, not a mock: `/v1/models` still lists
+`qwen3.8-flash-next-iq3_s`; a single chat call returns `{"ok":true}` in
+`content` with 112 chars in `reasoning_content`; `tiv ai --dry-run --once`
+completed a full cycle and staged a schema-shaped candidate
+(`Project_EconomicStabilization_I`, one whitelisted effect) with its raw
+output and metadata; the opt-in live test passes under `TI_AI_LIVE=1`.
+`pytest` 47 passed 1 skipped, `lint --strict` clean on `tests/`,
+`tiv validate` and `tiv loc` exit 0.
+
+Unrelated but settled in the same pass: `Mods/longwar.png` (845×461, 710 KB)
+is the Steam-sized derivative of `assets/longwar.png` (2816×1536, 8.7 MB) —
+the original exceeds what the Workshop accepts for a preview, so it was
+scaled down rather than replaced. The shipped copy is tracked in git for the
+first time; before this, a fresh clone plus `tiv sync` would have pushed a
+mod with no preview image.
+
 ## v1.4.0 — 2026-11-28
 
 Phase 4: the harness now covers the tooling, not just the data — and the

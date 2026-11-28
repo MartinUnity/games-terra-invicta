@@ -82,10 +82,12 @@ file's own location. The other three import it. |
 
 ## AI pipeline — `scripts/ai/` (code and config together)
 
-Generates staged candidate projects for review. **Currently broken
-against the live endpoint**: the HTTP client speaks Ollama-native
-`/api/generate` and hardcodes `localhost:11434`, while the project's
-endpoint is OpenAI-compatible only (notes rows 9-11, backlog item #5).
+Generates staged candidate projects for review. All model traffic goes
+through `client.py`, which speaks the OpenAI-compatible API of the
+project's endpoint (`https://ai.skytech.dk`, model
+`qwen3.8-flash-next-iq3_s`) and reads the answer from `content`, ignoring
+`reasoning_content` (notes rows 9-11, 30). Endpoint and model resolve as
+argument > `TI_AI_BASE_URL`/`TI_AI_MODEL` > `llm-config.yml` > default.
 
 | Script | Writes | Purpose |
 |---|---|---|

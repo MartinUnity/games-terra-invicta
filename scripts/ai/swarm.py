@@ -15,40 +15,63 @@ import sys
 import time
 from datetime import datetime, timezone
 
-import requests
 import hashlib
 import re
 from math import inf
 import concurrent.futures
 
-# Configuration
-OLLAMA_API = "http://localhost:11434/api/generate"
+# Running this file as a script puts its own directory on sys.path, not the
+# repo root, so `import scripts.ai.*` below would fail -- which is exactly how
+# `tiv ai` crashed before v1.5.0 (ModuleNotFoundError: No module named
+# 'scripts', then ImportError on the relative-import fallback). Bootstrap the
+# repo root first; keep this above the import block.
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
-BRAIN_MODEL = "qwen2.5-coder:14b"
-WORKER_MODEL = "qwen2.5-coder:1.5b"
+
+# Configuration. The endpoint this project uses is OpenAI-compatible only
+# and serves one usable model (notes rows 9-11, 30), so brain and worker
+# default to the same id -- the old split into two local Ollama models named
+# models that exist nowhere.
+try:
+    from scripts.ai import client
+except Exception:  # pragma: no cover - depends on how the caller starts
+    try:
+        from . import client  # type: ignore
+    except Exception:
+        import client  # type: ignore
+
+BRAIN_MODEL = client.DEFAULT_MODEL
+WORKER_MODEL = client.DEFAULT_MODEL
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Swarm AI worker that uses Ollama HTTP API")
+    p = argparse.ArgumentParser(description="Swarm AI worker that uses the OpenAI-compatible endpoint")
     p.add_argument(
-        "--ollama-url",
-        default=os.environ.get("OLLAMA_URL", "http://localhost:11434"),
-        help="Base URL for Ollama (e.g. http://host:11434 or http://host:11434/api/generate)",
+        "--base-url",
+        default=None,
+        help=(
+            "OpenAI-compatible base URL (host, /v1 root, or full "
+            f"chat/completions URL). Default {client.DEFAULT_BASE_URL}."
+        ),
     )
     p.add_argument(
-        "--brain-ollama-url",
+        "--brain-base-url",
         default=None,
-        help="Optional separate Ollama base URL (or full /api/generate) for the brain model",
+        help="Optional separate endpoint for the brain model",
     )
     p.add_argument(
-        "--worker-ollama-url",
+        "--worker-base-url",
         default=None,
-        help="Optional separate Ollama base URL (or full /api/generate) for the worker model",
+        help="Optional separate endpoint for the worker model",
     )
     p.add_argument("--brain-model", default=BRAIN_MODEL, help="Model to use for the brain/generation step")
     p.add_argument("--worker-model", default=WORKER_MODEL, help="Model to use for the worker/extraction step")
-    p.add_argument("--timeout", type=int, default=300, help="HTTP timeout seconds for Ollama requests")
-    p.add_argument("--brain-timeout", type=int, default=900, help="HTTP timeout seconds for Brain Ollama requests (default 900s)")
+    p.add_argument("--timeout", type=int, default=300, help="HTTP timeout seconds for model requests")
+    p.add_argument("--brain-timeout", type=int, default=900, help="HTTP timeout seconds for brain requests (default 900s)")
     # Probing removed (was opt-in). If you need health checks, use --probe in earlier versions.
     p.add_argument(
         "--persistent",
@@ -71,32 +94,25 @@ def ask_agent(
     prompt: str,
     temperature: float = 0.5,
     timeout: int = 300,
-    ollama_api: Optional[str] = None,
+    base_url: Optional[str] = None,
 ) -> Tuple[str, float]:
-    """Sends a task to a specific Ollama model and returns response + elapsed time.
+    """Ask the endpoint for one answer; returns (text, elapsed seconds).
 
-    If `ollama_api` is provided it overrides the module-level `OLLAMA_API`.
+    Returns "" on failure rather than raising: the swarm treats an empty
+    answer as "retry", which is what the caller already handles.
     """
-    payload = {
-        "model": model_name,
-        "prompt": prompt,
-        "stream": False,
-        "options": {
-            "temperature": temperature,
-            "num_ctx": 8192,
-        },
-    }
-
-    api = ollama_api or OLLAMA_API
-
     start_time = time.time()
     try:
-        response = requests.post(api, json=payload, timeout=timeout)
-        response.raise_for_status()
-        elapsed = time.time() - start_time
-        return response.json().get("response", "").strip(), elapsed
-    except requests.exceptions.RequestException as e:
-        print(f"❌ Ollama API error: {e}")
+        text = client.chat(
+            prompt,
+            model=model_name,
+            base_url=base_url,
+            temperature=temperature,
+            timeout=timeout,
+        )
+        return text, time.time() - start_time
+    except client.ModelError as e:
+        print(f"❌ model call failed: {e}")
         return "", time.time() - start_time
 
 
@@ -106,14 +122,14 @@ def ask_agent_with_retry(
     temperature: float = 0.5,
     max_attempts: int = 3,
     timeout: int = 300,
-    ollama_api: Optional[str] = None,
+    base_url: Optional[str] = None,
 ) -> Tuple[str, float]:
-    """Retry ask_agent with exponential backoff. Pass `ollama_api` to target a specific server."""
+    """Retry ask_agent with exponential backoff."""
     elapsed_total = 0.0
     response_text = ""
     for attempt in range(1, max_attempts + 1):
         print(f"🔄 Attempt {attempt}/{max_attempts}")
-        response_text, elapsed = ask_agent(model_name, prompt, temperature, timeout=timeout, ollama_api=ollama_api)
+        response_text, elapsed = ask_agent(model_name, prompt, temperature, timeout=timeout, base_url=base_url)
         elapsed_total += elapsed
         if response_text:
             return response_text, elapsed_total
@@ -165,16 +181,8 @@ def main():
     # parse CLI args and configure endpoint/models
     args = parse_args()
 
-    # normalize provided ollama URLs to the API endpoint if necessary
-    def normalize(base: str) -> str:
-        if not base:
-            return OLLAMA_API
-        if base.endswith("/api/generate"):
-            return base
-        return base.rstrip("/") + "/api/generate"
-
-    brain_api = normalize(args.brain_ollama_url or args.ollama_url)
-    worker_api = normalize(args.worker_ollama_url or args.ollama_url)
+    brain_api = args.brain_base_url or args.base_url
+    worker_api = args.worker_base_url or args.base_url
 
     # update module-level defaults for models
     global BRAIN_MODEL, WORKER_MODEL
@@ -231,7 +239,7 @@ Be creative and specific. Use technical terms naturally.
 
     if not lore:
         print(f"🧠 Using model: {BRAIN_MODEL} @ {brain_api}")
-        lore, brain_time = ask_agent_with_retry(BRAIN_MODEL, brain_prompt, temperature=0.8, timeout=brain_timeout, ollama_api=brain_api)
+        lore, brain_time = ask_agent_with_retry(BRAIN_MODEL, brain_prompt, temperature=0.8, timeout=brain_timeout, base_url=brain_api)
         print(f"\n✅ Brain finished in {brain_time:.1f}s")
         print(f"\n{lore}\n")
         if persistent:
@@ -276,7 +284,7 @@ Example format:
 
     def run_worker_instance(i: int) -> Tuple[int, str, float]:
         # each worker gets the same prompt + lore for this simulation
-        out, wt = ask_agent_with_retry(WORKER_MODEL, worker_prompt, temperature=worker_temp, timeout=timeout, ollama_api=worker_api)
+        out, wt = ask_agent_with_retry(WORKER_MODEL, worker_prompt, temperature=worker_temp, timeout=timeout, base_url=worker_api)
         return i, out, wt
 
     json_output = None

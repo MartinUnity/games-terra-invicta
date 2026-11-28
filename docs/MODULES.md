@@ -124,13 +124,21 @@ it is **225** — all false positives. ✓ (rows 2-3) Guarded by
 |---|---|
 | Loads | Prompt templates, schema and config from its own directory. |
 | Owns | `scripts/ai/staging/` (gitignored). Nothing writes to `Mods/` without `--auto-apply`. |
-| Calls | An LLM over HTTP. See Notes. |
-| Data | Candidate JSON validated against `scripts/ai/schema.json`, effect names restricted by `scripts/ai/effect_whitelist.txt`. *unverified* — read once, not exercised. |
-| Notes | **Broken as of row 11.** The client is Ollama-native (`/api/generate`, hardcoded `localhost:11434`), the endpoint is OpenAI-compatible only, and `scripts/ai/llm-config.yml` names `gemma2:2b` while the real model is `qwen3.8-flash-next-iq3_s`. The pipeline must parse the response's `content` field and ignore `reasoning_content`. Backlog #5. |
+| Calls | The endpoint through `scripts/ai/client.py` — the one transport. Nothing else in the tree speaks HTTP to a model. |
+| Data | Candidate JSON validated against `scripts/ai/schema.json`, effect names restricted by `scripts/ai/effect_whitelist.txt`. Verified end to end since v1.5.0: one `tiv ai --dry-run --once` cycle produced a staged candidate from the real endpoint. |
+| Config | `client.py` resolves endpoint and model in this order: argument, then `TI_AI_BASE_URL`/`TI_AI_MODEL`, then `scripts/ai/llm-config.yml`, then the built-in default (`https://ai.skytech.dk`, `qwen3.8-flash-next-iq3_s`). |
+| Notes | **The response rule is the fragile part.** `choices[0].message.content` is the answer; `choices[0].message.reasoning_content` is the model's chain of thought. The client reads only `content` and raises rather than falling back — concatenating them feeds the JSON extractor the answer twice, once inside its own working-out (notes row 10). |
 
-Entry points: `worker.py` (one cycle), `swarm.py` (multi-model),
-`runner.py` (`run_cycle` core), `helpers.py` (transport — the file to
-change), `prompts.py`, `selection.py`, `mining_leveler.py`.
+Entry points: `worker.py` (one cycle, the `tiv ai` target), `swarm.py`
+(multi-model), `runner.py` (`run_cycle` core), `client.py` (**transport**),
+`helpers.py` (extraction, validation, staging), `prompts.py`,
+`selection.py`, `mining_leveler.py`.
+
+Each of the three runnable entry points boots the repo root onto `sys.path`
+before importing `scripts.ai.*`, because `python scripts/ai/worker.py` puts
+its own directory on the path instead. Without that bootstrap the import
+failed with `No module named 'scripts'`, the relative fallback failed too,
+and `tiv ai` died on line 29 (notes row 31).
 
 ### `scripts/mods/`
 

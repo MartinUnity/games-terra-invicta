@@ -118,7 +118,8 @@ my_nations:
 
 The pipeline lives in `scripts/ai/` (code, config, prompts and schema
 together) and stages candidates for review; nothing reaches `Mods/`
-without an explicit apply. **It is currently broken**: the HTTP client
-speaks Ollama's native `/api/generate`, while the project's model endpoint
-is OpenAI-compatible only. See `docs/notes.md` rows 9-11 and backlog item
-#5.
+without an explicit apply. It talks to the project's model endpoint
+(`https://ai.skytech.dk`, model `qwen3.8-flash-next-iq3_s`) through
+`scripts/ai/client.py`, which is OpenAI-compatible and reads the answer
+from `content` while ignoring `reasoning_content`. `./scripts/tiv.py ai
+--dry-run --once` runs one cycle; see `docs/notes.md` rows 9-11 and 30.

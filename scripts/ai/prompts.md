@@ -6,7 +6,7 @@ This file supplies the base prompt fragments the worker will combine with the ou
 Model output requirements (script expects JSON):
 
 - The model MUST return a single TOP-LEVEL JSON object representing a new project. The object MUST include all these keys: `dataName`, `friendlyName`, `techCategory`, `researchCost`, `prereqs`, `oneTimeGlobally`, `repeatable`, `factionAvailableChance`, `initialUnlockChance`, `deltaUnlockChance`, `maxUnlockChance`, `resourcesGranted`, and `effects`.
-- `effects` MUST be an array containing one or more existing effect IDs (strings) that exactly match entries in `/home/martin/Games/TerraInvicta/templates/TIEffectTemplate.json`. Do NOT invent new effect IDs or full effect objects.
+- `effects` MUST be an array containing one or more existing effect IDs (strings) that exactly match entries in `Game-ModsDir/TIEffectTemplate.json` (the repo's symlink into the game's `StreamingAssets/Templates`). Do NOT invent new effect IDs or full effect objects.
 
 The worker will validate the result against a JSON Schema. If the model cannot return a full project object that includes a valid `effects` array mapping to existing effect IDs, it must return a JSON object with a single `error` key explaining the problem, e.g. `{ "error": "explanation" }`.
 To make the required shape explicit, include this example JSON in the prompt and return a complete object following the same structure (you should vary values, names, and choose an appropriate `contexts` value):
