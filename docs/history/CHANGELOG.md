@@ -1,3 +1,15 @@
+## v2.25.0 — 2026-11-28
+
+Item #30 says where the work actually stands.
+
+The phase now has a shape that survives a session boundary: what is in scope
+(1,139 projects, 25 techs, 219 hardware; effects validated rather than
+rewritten), which run is moving (`20261128T170334Z`, resumable with
+`--status`), what comes after it (repair, hardware batch, its repair, the
+reference table, one `apply` of the whole chain), and which residue a reviewer
+should look at in that table. Nothing here is new tooling — it is the handover
+the next session needs to resume without re-deriving the plan.
+
 ## v2.24.0 — 2026-11-28
 
 Hardware joins the pass, and a contradiction in the prompt is what was failing
