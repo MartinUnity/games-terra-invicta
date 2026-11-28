@@ -1,3 +1,34 @@
+## v2.10.0 — 2026-11-28
+
+Per-model settings, and a measurement that reverses yesterday's conclusion.
+
+**Correctly installed, the smaller model is the better one.** Inkling's first run
+was cold and unconfigured: two `503 LLM1 failed to wake up`, `xhigh` reasoning on
+a 16K window, and 275 s per entry. Installed properly (`inkling-2-mini-sq-10`,
+thinking `low`): all 16 entries completed with no errors, **39.1 s** median
+against Qwen's 119.9 s, description median 624 against 566, and prose that is at
+least as good — "the quiet cost that keeps a frontier from fraying" against
+Qwen's "the problem shifts from finding it to holding it" for the same entry.
+
+What it loses is cleanliness: 11/16 gate passes against 13/16, and every one of
+its failures is mechanical — three stat dumps, one sentence-name, one acronym.
+The acronym was our fault: `N5` rejected "GDP", the game's own word, so an
+acronym appearing in an entry's facts now counts as vocabulary.
+
+**Per-model profiles.** `scripts/ai/llm-config.yml` gains a `profiles:` map, and
+the thinking level, timeout and context budget now resolve from the model id
+(flags still win). The two models genuinely differ — 256K/xhigh against 16K/low —
+and a run that forgets one produces truncated output or a forty-minute silence.
+Inkling's 16K window also caps the bundle budget to 8k characters, which lands
+per-entry prompts near 2k tokens and leaves room for reasoning.
+
+**A stronger no-numbers rule**, because the stat dumping was the one defect that
+kept recurring: the prompt now names the offending patterns ("salvo of 8",
+"different tier") and says what to write instead. On a four-entry retest that
+converted two of the four remaining failures to passes.
+
+Notes row 50. Decision recorded in `docs/CONTENT_PLAN.md`.
+
 ## v2.9.0 — 2026-11-28
 
 The model comparison, recorded while it is still warm.

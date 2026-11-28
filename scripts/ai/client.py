@@ -103,6 +103,29 @@ def resolve_model(model: Optional[str] = None, config: Optional[dict] = None) ->
     )
 
 
+def profile_for(model: str | None = None,
+                config: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """Per-model defaults from `llm-config.yml` (`profiles:`), or `{}`.
+
+    Reasons this exists rather than three flags per run: the two models differ
+    in thinking level and context window (xhigh / 256K against low / 16K),
+    and a run that forgets one produces either truncated output or a
+    40-minute silence. Resolving it from the model id means the right setting
+    travels with the model (notes row 50).
+    """
+    config = config if config is not None else load_config()
+    name = model or resolve_model(None, config)
+    profiles = config.get("profiles") or {}
+    if name in profiles:
+        return dict(profiles[name] or {})
+    for key, value in profiles.items():
+        # Tolerate a re-tagged model: `inkling-2-mini-sq-10` vs
+        # `inkling-2-mini-gsq-rco-iq3_s` differ in the middle, not the stem.
+        if key.split("-")[:3] == name.split("-")[:3]:
+            return dict(value or {})
+    return {}
+
+
 def _endpoint(base_url: str, tail: str) -> str:
     """Accept a host, a `/v1` root, or a full URL; return the full URL.
 

@@ -1003,3 +1003,26 @@ def test_style_rejects_stat_sheets_but_allows_designations():
         facts=facts + " 8 4 8000 2",
     )
     assert any(p["rule"] == "T4" for p in statsheet), statsheet
+
+
+def test_style_allows_acronyms_the_game_itself_uses():
+    """`N5` was rejecting the game's own vocabulary.
+
+    "Gibraltar GDP Surge" failed because GDP was not in the allowlist, although
+    the effect it describes is literally a GDP effect. If the acronym appears
+    in the entry's facts, it is vocabulary (v2.10.0).
+    """
+    style = _load("style_under_test2", STYLE)
+    problems = style.check(
+        "Gibraltar GDP Surge",
+        "A one-time GDP lift for the region.",
+        "A fixed crossing turns a maritime barrier into a land route, and the "
+        "regional economy grows with it.<br/><br/>Trade that used to cross by "
+        "sea now moves overland, and the corridor supports the industries "
+        "already established on both shores.",
+        facts="<region> gains a one-time 10% increase in GDP",
+    )
+    assert not [p for p in problems if p["rule"] == "N5"], problems
+
+    unknown = style.check("Gibraltar QXV Surge", "A one-time lift.", None)
+    assert any(p["rule"] == "N5" for p in unknown), unknown

@@ -139,27 +139,39 @@ Five real calls against `qwen3.8-flash-next-iq3_s` with the A2 bundle:
 So: model drafts, gates decide, human approves. Reviewing is the bottleneck,
 which is why the gates run first and the review store exists.
 
-## Model choice (measured 2026-11-28)
+## Model choice (measured 2026-11-28, revised the same day)
 
-Two models are served by the same endpoint. Both were given the same 16 entries
-and the same prompt; Inkling was stopped at 8 viable candidates.
+Both models run from the same endpoint. Same 16 entries, same bundle; the second
+Inkling run used its real installation (`inkling-2-mini-sq-10`, thinking `low`,
+600 s timeout).
 
-| | `qwen3.8-flash-next-iq3_s` | `inkling-2-mini-gsq-rco-iq3_s` |
+| | `qwen3.8-flash-next-iq3_s` | `inkling-2-mini-sq-10` |
 |---|---|---|
-| latency median | **120 s** | 275 s |
-| gate passes (current rules) | **6 / 8** | 4 / 8 |
-| distinctive failure | — | writes spec sheets ("salvo of 8 shots … magazine of 8000") |
-| shared failures | empty tech description, sentence-as-name | same (prompt bugs, fixed in v2.7.0) |
+| latency median | 119.9 s | **39.1 s** (~13 h for 1,164 entries vs ~39 h) |
+| gate passes | **13 / 16** | 11 / 16 |
+| description median | 566 chars | **624 chars** |
+| openings | 16 noun phrase | 14 noun phrase, 2 first person |
+| failure modes | empty tech description, sentence-name | stat dumps (3), sentence-name, one acronym |
+| voice | strong | **at least equal, often better** |
 
-Voice is a draw: both produced prose the base game would not be embarrassed by.
-Qwen is ahead on the thing that decides a 1,164-entry run — it does not need
-rescue — and it is twice as fast here.
+The first Inkling run was misleading: it was running cold (two `503 LLM1 failed
+to wake up`), uninstalled, and under `xhigh` reasoning on a 16K window. Correctly
+installed it is three times faster and writes at least as well — "Control points
+are the anchors of our occupied territories, and their upkeep is the quiet cost
+that keeps a frontier from fraying" is better than what Qwen produced for the
+same entry.
 
-**Decision:** Qwen remains the default for the bulk run. Inkling is viable if it
-is faster once installed and kept warm (its failures included two
-`503 LLM1 failed to wake up`, i.e. on-demand loading); the honest test is 8
-entries each under the *current* prompt, which neither model has been run on
-yet.
+Its failures are all mechanical, and the gate catches every one: three stat dumps
+(`T4`), one sentence-name (`N4`/`N6`), one acronym (`N5`, which was the gate's
+fault — `GDP` is the game's word). One prompt iteration fixed two of the four
+remaining failures.
+
+**Decision:** Inkling becomes the default for the bulk run: three times the
+throughput matters more than two extra gate rejections on a 1,164-entry job, and
+the prose is equal or better. Qwen stays configured as the fallback, and remains
+the better choice if a run must minimise rejections. Per-model settings live in
+`scripts/ai/llm-config.yml` (`profiles:`), so the thinking level and context
+budget travel with the model id rather than with whoever starts the run.
 
 ## Phase B — peer-level balance audit
 

@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v10"
+STYLE_VERSION = "style-v11"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -79,8 +79,12 @@ HOUSE STYLE (measured from the base game, follow it exactly):
 - description: 2-3 paragraphs of 250-1200 characters total, separated by the
   literal token <br/><br/>. Sober in-world engineering prose, first person
   plural. Explain what the work achieves and why it matters.
-- NEVER write a number or a percentage: the game prints the effect line
-  itself. No "0.85", no "18%", no "+85%".
+- NEVER write a number or a percentage. Not a salvo size, not a cooldown, not
+  a mass, not a magazine depth, not a tier, not a power draw. The game prints
+  those on its own stat line, one line below the text you are writing. The only
+  digits allowed are part of a designation ("25mm", "155mm", "4GW"). If you
+  find yourself writing "salvo of 8" or "different tier", delete the number
+  and describe the consequence instead.
 - NEVER use internal vocabulary: no "multiplier", "effect", "contexts",
   "alien hate", "dataName", "techCategory". Write about the world, not the
   data model.
@@ -342,12 +346,15 @@ def main(
     parser.add_argument("--model", default=None)
     parser.add_argument("--dry-run", action="store_true",
                         help="build prompts, call nothing, write nothing")
-    parser.add_argument("--context-chars", type=int, default=24000,
-                        help="budget for the per-entry context block")
-    parser.add_argument("--timeout", type=int, default=900,
-                        help="seconds per model call (rich prompts are slow)")
-    parser.add_argument("--reasoning-effort", default="xhigh",
-                        help="sent to the endpoint; measured no-op at xhigh")
+    parser.add_argument("--context-chars", type=int, default=None,
+                        help="budget for the per-entry context block "
+                             "(default: the model's profile, else 24000)")
+    parser.add_argument("--timeout", type=int, default=None,
+                        help="seconds per model call (default: the model's "
+                             "profile, else 900)")
+    parser.add_argument("--reasoning-effort", default=None,
+                        help="sent to the endpoint (default: the model's "
+                             "profile, else xhigh)")
     args = parser.parse_args(argv)
 
     if args.status:
@@ -363,6 +370,16 @@ def main(
 
     context = bundle_module.Context()
     chat_fn = chat or ai_client.chat
+
+    # Flags win, then the model's profile, then the built-in default.
+    profile = ai_client.profile_for(args.model)
+    context_chars = args.context_chars or profile.get("context_chars") or 24000
+    timeout = args.timeout or profile.get("timeout") or 900
+    reasoning_effort = (
+        args.reasoning_effort
+        if args.reasoning_effort is not None
+        else profile.get("reasoning_effort", "xhigh")
+    )
 
     if args.new or args.all:
         if args.all:
@@ -404,7 +421,7 @@ def main(
         for name in pending:
             info = process_one(
                 name, context, run, chat_fn, args.temperature, dry_run=True,
-                context_chars=args.context_chars,
+                context_chars=context_chars,
             )
             print(f"  would write {info['dataName']} "
                   f"({info['prompt_chars']} char prompt)")
@@ -419,10 +436,10 @@ def main(
                 break
             payload = process_one(
                 name, context, run, chat_fn, args.temperature,
-                context_chars=args.context_chars,
-                reasoning_effort=args.reasoning_effort,
+                context_chars=context_chars,
+                reasoning_effort=reasoning_effort,
                 model=run.manifest.get("model"),
-                timeout=args.timeout,
+                timeout=timeout,
             )
             processed += 1
             verdict = payload.get("verdict", "error")

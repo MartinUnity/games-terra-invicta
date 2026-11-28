@@ -117,7 +117,7 @@ def check(
     def fail(rule: str, message: str) -> None:
         problems.append({"rule": rule, "message": message})
 
-    _check_name(display_name, fail)
+    _check_name(display_name, fail, facts)
     _check_summary(summary, fail)
     _check_description(description, description_required, fail)
     _check_text(
@@ -129,7 +129,7 @@ def check(
     return problems
 
 
-def _check_name(display_name: str | None, fail) -> None:
+def _check_name(display_name: str | None, fail, facts: str = "") -> None:
     # N: the name -----------------------------------------------------
     if not display_name or not display_name.strip():
         fail("N1", "displayName is empty")
@@ -141,9 +141,17 @@ def _check_name(display_name: str | None, fail) -> None:
             fail("N3", "displayName keeps the 'Project' prefix")
         if not 3 <= len(name) <= 48:
             fail("N4", f"displayName length {len(name)} outside 3-48")
+        known = set(ALLOWED_ACRONYMS)
+        # An acronym the game itself uses in this entry's facts is vocabulary,
+        # not shouting: "GDP" failed a Gibraltar project even though the effect
+        # line says GDP (v2.10.0).
+        known.update(
+            word for word in _words(facts)
+            if word.isupper() and len(word) > 1
+        )
         shouted = [
             w for w in _words(name)
-            if w.isupper() and len(w) > 1 and w not in ALLOWED_ACRONYMS
+            if w.isupper() and len(w) > 1 and w not in known
         ]
         if shouted:
             fail("N5", f"unrecognised acronym(s) in name: {shouted}")
