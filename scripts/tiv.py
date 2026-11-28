@@ -18,6 +18,9 @@ can surprise you:
     It is the only command that writes into the game installation.
   * every command marked WRITES prints what it will touch, and refuses to
     run unless the script's own `--dry-run`/`--apply` flag is present.
+    That guard covers every write target, not just `Mods/`: a bare
+    `tiv cleanup-saves` used to start the save archiver's infinite
+    every-5-minutes loop and move real savegames (v1.4.0).
 
 Exit codes are the underlying script's. Nothing here reimplements a
 check: it only dispatches, so each script stays the single source of
@@ -285,16 +288,25 @@ def _run(name: str, cmd: Command, rest: list[str]) -> int:
         )
         return 2
 
-    if cmd.requires_flag is None and cmd.writes == WRITES_MODS:
+    # `sync` is excluded: it is guarded above by defaulting to --dry-run.
+    if cmd.requires_flag is None and cmd.writes not in (READS, WRITES_GAME):
         has_switch = any(
             a in ("--dry-run", "--apply", "--auto-apply") for a in rest
         )
         if not has_switch and "--help" not in rest and "-h" not in rest:
-            print(
-                "tiv: this command can rewrite Mods/. Run it with "
-                "--dry-run first,\n"
+            # Every write target needs the guard, not just Mods/: a bare
+            # `tiv cleanup-saves` started the save archiver's endless
+            # 5-minute loop and would have moved real savegames.
+            backup = (
                 "     and take `tools/backup_data.sh --archive <label>` "
                 "before --apply.\n"
+                if cmd.writes == WRITES_MODS
+                else ""
+            )
+            print(
+                f"tiv: this command can write {cmd.writes}. Run it with "
+                "--dry-run first,\n"
+                f"{backup}"
                 "     (add --dry-run/--apply to proceed)",
                 file=sys.stderr,
             )

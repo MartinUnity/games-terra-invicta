@@ -3,15 +3,26 @@
 # Usage:
 #   ./sync_mods.sh           # sync files
 #   ./sync_mods.sh --dry-run # show what would be synced without making changes
+#
+# Paths derive from this script's own location, not from $HOME: a hardcoded
+# "$HOME/src/games/terra-invicta" is the bug class that broke ai/runner.py
+# (notes row 13) -- it silently resolves somewhere else the moment the repo
+# moves or a worktree is used. SYNC_SRC / SYNC_DEST override either side,
+# which is what the harness uses to exercise a real sync without touching
+# the game installation.
 
-MODS_DIR="$HOME/src/games/terra-invicta/Mods"
+set -u
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+MODS_DIR="${SYNC_SRC:-$SCRIPT_DIR/Mods}"
+DEST_DIR="${SYNC_DEST:-$HOME/.local/share/Steam/steamapps/common/Terra Invicta/Mods/Enabled/LongWar}"
 
 # Never touch files that exist only in the installed copy. `--delete`
 # would otherwise remove Steam Workshop metadata and the game's own
 # ItemData.txt on every sync (notes row 22). One list, used by both the
 # dry-run and the real sync, so they cannot drift.
 EXCLUDES=(--exclude='*.bak*' --exclude='WorkshopItemInfo.xml' --exclude='ItemData.txt')
-DEST_DIR="$HOME/.local/share/Steam/steamapps/common/Terra Invicta/Mods/Enabled/LongWar"
 
 if [[ ! -d "$MODS_DIR" ]]; then
   echo "ERROR: Mods directory not found: $MODS_DIR" >&2

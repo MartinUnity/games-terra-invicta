@@ -48,8 +48,14 @@ Run with `python3 -m pytest` from the repo root, after ANY change to
 
 ## What is NOT covered yet
 
-- Nothing exercises `scripts/` behaviour: the pruning/generation scripts
-  are untested, and several rewrite `Mods/` when applied. Backlog #2.
+- `test_scripts.py` covers the *surface* of the tooling (refusal guards,
+  sync, validator behaviour, release gate, lint ratchet) but not the
+  content of what a mutating script writes. `generate`, `fix-unlocks`,
+  `balance-prereqs` and friends are only ever run in dry-run or refused
+  modes; nothing asserts their output is correct. Backlog #7 (triage
+  `one_off/`) is the prerequisite.
 - No end-to-end check that the game actually loads the mod. That can only
   be verified in-game; see backlog #3 for the specifier question.
 - `scripts/data/extraction.py` / `show-data.py` are unverified (need savegames).
+- The DLC fixtures prove the mod does not *depend* on DLC content; nothing
+  asserts the mod's content is coherent *inside* a DLC scenario.

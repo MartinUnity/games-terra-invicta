@@ -14,7 +14,7 @@ a phase before the previous one is verified.
 | 1 | Repo surface: declutter root, dead dirs, settle `one_off/`, merge `ai-worker/` into `scripts/ai/` | **done** (v1.1.1, items #8-10) |
 | 2 | Docs merge: fold README/`MOD_SUMMARY`/`one_off_docs`/`adding_projects`/`ai_guidelines`/`log_errors` into the canonical five; delete the rest | **done** (v1.1.2, items #14, #18) |
 | 3 | Scripts rationalization: one entry point, retire overlapping validators, drive lint debt down | **done** (v1.2.0, items #11, #15) |
-| 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | **next** — item #2 |
+| 4 | Deepen the harness: cover `scripts/` behaviour, not just data integrity | **done** (v1.4.0, items #2, #12, #23) |
 | 5 | LLM layer: OpenAI-compatible client against the live endpoint, config reconciled | open — items #5, #6 |
 | 6 | Mod content work | not started |
 
@@ -27,7 +27,7 @@ is **triaged, not deleted**.
 | # | Item | Status | Notes |
 |---|---|---|---|
 | 1 | Adopt the `agents-template` workflow: constitution, backlog, evidence log, module docs, changelog, lockstep version gate | wip | Phase 0. Baseline tagged `v1.0.0` at old `main` HEAD `b719afe`. This commit is `v1.1.0`. |
-| 2 | Build a real test harness (`tests/`) with the mutation rule wired in | open | No tests existed before this session; no pytest or flake8 in `.venv`. First checks should cover prerereq namespace (notes 2-3), the 11 skeleton projects (notes 6) and loc key/JSON consistency. |
+| 2 | Build a real test harness (`tests/`) with the mutation rule wired in | done | Phase 0 built the data half; **v1.4.0 built the behaviour half** in `tests/test_scripts.py`: every script in `scripts/` must parse; `tiv`'s usage listing must cover its own command table; every write command must refuse a bare run *and* leave `Mods/` byte-identical; `sync` must default to a dry run and must preserve the workshop metadata on a real apply (aimed at a temp destination via `SYNC_DEST`); `validate` must accept the partial overrides *and* still reject a mod-authored entry missing fields; `loc` must flag an orphan key; the release gate and the lint ratchet must pass. Every new assertion was mutation-tested (notes rows 28-29). |
 | 3 | Verify the localization specifier semantics in-game | open | notes row 5 is inherited and unverified. Load a project whose effect uses `value: 1.12` and read the tooltip: `{8}` must render `+12%`, `{3}` would render `112%`. Blocks nothing, but two docs rest on it. |
 | 4 | Complete or remove the 11 empty drive projects | done | v1.1.3, Option A. notes row 6: `Project_CavityDrive`, `Project_AdvancedCavityDrive`, `Project_PebbleDrive`, `Project_AntimatterSpiker`, `Project_AntimatterMicrofissionDrive`, `Project_AntimatterPlasmaCoreTorch`, `Project_SuperconductingMassDriver`, `Project_NeutronFluxTorch`, `Project_TritonPolywellDrive`, `Project_PegasusDrive`, `Project_FirestarFissionLantern`. All fields `null`, no localization. Needs a decision: author them, or delete them. Independently confirmed by `scripts/mods/validate.py` once its own path bug was fixed (notes row 15). **Root cause found, notes row 19**: they were broken partial overrides of real base-game projects, not new content — the mod kept only the three unlock-chance fields and dropped cost/category/prereqs/name. All 11 were rebuilt from their base definitions with only the chances forced to 100, preserving the original intent (a playthrough showed these drives were missable). 56 base-game templates unlock through these projects, so deleting them was never the right call. |
 | 5 | Rewrite `scripts/ai/` against the OpenAI-compatible endpoint | open | notes rows 9-11. Target `https://ai.skytech.dk/v1/chat/completions`, model `qwen3.8-flash-next-iq3_s`, no key. Replace the `/api/generate` client in `helpers.py` and the hardcoded URL in `swarm.py`; parse `content` and ignore `reasoning_content`; drop the dead `ollama run`/`ollama list` CLI paths. |
@@ -37,7 +37,7 @@ is **triaged, not deleted**.
 | 9 | Remove the dead `scripts/utils/` directory | done | v1.1.1. Held only stale `.pyc` for `ai_prompts`/`ai_runner`/`ai_selection`/`ai_worker_helpers`/`mining_leveler` — modules that had already moved to `scripts/ai/`. No `.py` files, nothing imported it. |
 | 10 | Declutter the repo root | done | v1.1.1. New layout: `scripts/data/` (`extraction.py`, `show-data.py`, `config.py`, `cleanup_saves.py`), `data/` (the two CSVs, `project_effects.txt`, `update_effects.txt`, `dashboard_state.json`), `assets/` (`longwar.png`). Root is now 11 files. Left in place deliberately: `config.yml` (your local nation list), `runme.sh`, `sync_mods.sh`, the workspace file, and the symlinks. |
 | 11 | Consolidate the overlapping validators | done | v1.2.0. `scripts/mods/validate.py`, `loc_audit.py` and `check_localization.py` all inspect localization with different rules; `check_armor.py`/`check_drives.py`/`check_weapons.py` are 6-line shims into `balance_checker/`. Resolved: localization rules now live only in `loc_audit.py` (`validate.py` delegates to it and owns just the base-game cross-checks); `check_localization.py` was a strict subset, already wrong about base-derived projects, and is deleted; the three `check_*.py` shims are deleted because `tiv` dispatches `balance_checker/` as modules. |
-| 12 | Add a prereq-namespace check to the harness | open | The four-part namespace (notes row 3) is the contract most likely to be broken by a bulk edit, and a project-only check misreports it 225 times. |
+| 12 | Add a prereq-namespace check to the harness | done | v1.1.3. `test_prereqs_resolve_against_four_part_namespace` resolves every prereq against projects + mod techs + base projects + base techs, and its sibling test pins the project-only view's false-alarm count (532 after the merged view landed in v1.3.0) so a narrowing cannot be mistaken for a fix. |
 | 13 | Decide the fate of 33 stale branches | open | Local and remote branches date back a long way; none are merged or tagged. Prune after `v1.0.0` makes `main` a trustworthy baseline. |
 | 14 | Migrate `Mods/ModInfo.json`'s TODO payload out of the mod file | done | v1.1.2. `ModInfo.json` is now Title/Description/Version/Author only. The payload was migrated rather than deleted, because verification contradicted "all added": the guns and the `DONE -` items check out, but **all 12 missile variants are absent** (notes row 16) — now items #20-21. Two `THINGS_TO_CHANGE` asks became #22. |
 | 15 | Give the `scripts/` tree a single documented entry point | done | v1.2.0. `runme.sh` supervises three processes by name; the other ~30 scripts each have bespoke flags documented in `README.md`. `scripts/tiv.py` is now that entry point: one command table, grouped by whether the command reads or writes, dispatching by subprocess so no check is duplicated. `runme.sh` keeps the daemons. Two safety nets: `sync` is dry-run unless `--apply`, and any `Mods/`-writing command exits 2 unless given `--dry-run`/`--apply`. |
@@ -49,7 +49,7 @@ is **triaged, not deleted**.
 | 20 | Implement the 12 missile variants from the old ModInfo list | open | From the migrated payload (notes row 16). `MicroMissile_LightningMRK1..3`, `Swarmer_ThunderheadMRK1..3`, `Armored_BearMRK1..3`, `Hammerhead_ShadowMRK1..3` (the last three "pure kinetic"). The mod currently ships exactly one missile, `MicroMissileBayMRK1`, so this is unstarted work, not a checkbox. |
 | 21 | Add MRK 1-3 variants for the three ETC guns | open | From the migrated payload. The base guns exist (`25mmAutocannon_LightRapid`, `155mmAutocannon_ETC`, `18mmMinigun_ETC`); the MRK tiers do not. |
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
-| 23 | Add the DLC scenario namespaces to the harness | open | Notes row 18: `DLC_Content/DarkSkies/{2003,Broken_Earth}_Scenario/Templates` overlay their own projects and techs (30+16 projects and 3+1 techs not in the StreamingAssets base set). No mod prereq resolves only there today, so nothing is broken — but the four-part namespace is not the full universe. Must skip cleanly when the DLC is absent. |
+| 23 | Add the DLC scenario namespaces to the harness | done | v1.4.0. Notes row 18: DarkSkies overlays 30+16 projects and 3+1 techs that exist nowhere in `StreamingAssets`, under `DLC_Content/<dlc>/<scenario>_Scenario/Templates`. The harness now discovers them (`dlc_template_dirs`, `dlc_names`) and asserts the mod's own prereqs never resolve *only* there — a DLC-only prereq is invisible to every player without the DLC, so the mod must stay vanilla-playable. Skips cleanly when no DLC is installed. Reaching the DLC at all needed `.resolve()` on the `Game-ModsDir` symlink (notes row 29). |
 | 26 | Explain `WorkshopItemInfo.xml` and `ItemData.txt` | open | Both live only in the installed mod directory, not in the repo (notes row 22). `sync_mods.sh` now excludes them so a sync cannot delete them, but nobody knows whether they are Steam-generated, game-generated, or hand-made — and whether they should be tracked here either. Needed before the next Workshop upload. |
 | 25 | Stop overriding core content | done | **(a) the engine merges** (notes row 24), so partial overrides were always safe. **(b) DONE in v1.3.0:** all remaining overrides converted to partial form — 17 across four template files down to 14 across two (11 drive projects, 3 hab modules). The dead `Effect_ImprovedSpaceCombatDamageControl5` override and its localization line were removed, and `TIRegionTemplate.json` was deleted (two forgotten test overrides). The harness now validates the *merged* view (notes row 26), and the allowlist plus `PERMITTED_OVERRIDE_FIELDS` keep the inventory from growing or from carrying fields an override does not change. **Accepted as deliberate:** these 14 overrides still shadow base content, but each now states only the field it changes, so a base patch reaches every field we do not touch; no non-shadowing mechanism exists in the engine. |
 | 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
@@ -324,3 +324,31 @@ What this settles, and what it does not:
 - Next: Phase 4 — item #2 (harness depth beyond data integrity) and item #23
   (DLC scenario namespaces). Item #5 still blocks any use of the local model:
   `scripts/ai/` is Ollama-native and the endpoint is OpenAI-compatible only.
+
+2026-11-28 — session on phase 4 (harness depth):
+- Version `v1.4.0`. The harness now covers the tooling, not just the data:
+  new `tests/test_scripts.py` (12 checks) plus item #23 (DLC namespaces) and
+  item #12 marked done. 33 tests, 0 skipped, on this machine.
+- **Found a live hazard on the way.** The first behavioural test ran every
+  write command bare to prove it refuses; `cleanup-saves` writes the SAVE
+  directory, was not covered by the old `Mods/`-only guard, and its
+  no-argument mode is an infinite 5-minute archiver pointed at the real
+  Proton save dir. It ran and hung the suite. No saves moved (0-byte logs;
+  a later `--dry-run --once` reports 0 files). Fixed: the guard covers every
+  write target, and `run_tiv` has a short timeout so a hang fails the suite.
+- `sync_mods.sh` no longer hardcodes `$HOME/src/games/terra-invicta` -- it
+  derives from its own location (the notes-row-13 bug class) and accepts
+  `SYNC_SRC`/`SYNC_DEST`, which is how the sync tests exercise a real
+  `rsync --delete` apply without touching the install.
+- DLC fixture needed `.resolve()`: `Path.parents` on the `Game-ModsDir`
+  symlink path walks the repo, so `DLC_Content` looked absent and the new
+  test skipped on a machine that has DarkSkies (notes row 29).
+- Every new assertion was mutation-tested: injecting a DarkSkies-only prereq,
+  removing `validate.py`'s override exemption, and emptying `EXCLUDES` each
+  turned exactly the intended test red.
+- Verified by execution, output read: `pytest` 33 passed 0 skipped,
+  `lint --strict` clean on `tests/` with the ratchet at 1319,
+  `check_structure` green, `tiv validate`/`loc` exit 0.
+- Next: phase 5 (item #5) — replace the Ollama-native client in `scripts/ai/`
+  with an OpenAI-compatible one for `qwen3.8-flash-next-iq3_s`, parsing
+  `content` and ignoring `reasoning_content` (notes rows 9-11).

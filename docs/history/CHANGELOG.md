@@ -6,6 +6,61 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.4.0 — 2026-11-28
+
+Phase 4: the harness now covers the tooling, not just the data — and the
+first test written against `scripts/` found a live hazard in it.
+
+**New module, `tests/test_scripts.py` (12 checks).** `test_mod_integrity.py`
+could prove the data is coherent while every script around it was free to
+misbehave; a green suite that never runs a command cannot notice that the
+command's *default* is destructive. The new checks run the real entry point:
+every script must parse; `tiv`'s usage listing must cover its own command
+table; every write command must refuse a bare run and leave `Mods/`
+byte-identical; `sync` must preview by default; `validate` must accept the
+partial overrides and still reject a mod-authored entry missing fields; `loc`
+must flag an orphaned key; the release gate and the lint ratchet must pass.
+
+**The hazard it found.** `test_every_writing_command_refuses_a_bare_run`
+iterates every command whose `writes` is not `reads` and runs it with no
+flags, expecting exit 2. `cleanup-saves` writes the **save directory**, the
+guard's condition was `cmd.writes == WRITES_MODS`, and its no-argument mode
+is documented as "run continuously every 5 minutes" — archiving older saves
+and deleting beyond 50 per type, through a `terra-invicta-save/` symlink that
+points into the real Proton save directory. The test hung instead of failing,
+which is how it surfaced in a 120-second timeout. **No saves moved**: both
+logs from the runs are 0 bytes, and `tiv cleanup-saves --dry-run --once`
+afterwards reports "Would move 0 files into archive, delete 0 files". Fixed
+by guarding every write target, not just `Mods/`, and by giving every
+subprocess call in the tests a short timeout so a hanging command fails the
+suite rather than stalling it.
+
+**Item #23, DLC namespaces.** The four-part prereq namespace (notes row 3) is
+the *base* game. DarkSkies overlays a further 46 projects and 4 techs that
+exist nowhere in `StreamingAssets` (notes row 18). The harness now finds those
+scenario directories and asserts the mod's own prereqs never resolve only
+there — such a prereq is invisible to every player without the DLC, so the
+mod must stay playable on a vanilla install. It skips cleanly when no DLC is
+present. Getting there needed `.resolve()` on the `Game-ModsDir` symlink:
+`Path.parents` of the unresolved link path walks the repo, so `DLC_Content`
+looked absent and the test skipped on a machine that has the DLC (notes row
+29). A check that silently does nothing had produced a green suite.
+
+`sync_mods.sh` also stopped hardcoding `$HOME/src/games/terra-invicta` — the
+notes-row-13 bug class, which resolves somewhere else the moment the repo
+moves — and derives both sides from its own location, with `SYNC_SRC`/
+`SYNC_DEST` overrides. That is what lets the two sync checks exercise a real
+`rsync --delete` apply, and prove notes row 22 (workshop metadata survives),
+without touching the installation.
+
+Every new assertion was mutation-tested: injecting a DarkSkies-only prereq,
+removing `validate.py`'s override exemption, and emptying `EXCLUDES` each
+turned exactly the intended test red, and restoring the code turned it green.
+
+Verification, output read: `pytest` 33 passed, 0 skipped; `lint --strict`
+clean on `tests/`, ratchet held at 1319; `check_structure` green;
+`tiv validate` and `tiv loc` exit 0 on the shipped data.
+
 ## v1.3.0 — 2026-11-28
 
 Item #25(b): every override of base-game content is now **partial**, and the

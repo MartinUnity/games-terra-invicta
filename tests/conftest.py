@@ -17,6 +17,13 @@ MODS = REPO / "Mods"
 LOC = MODS / "Localization" / "en"
 BASE = REPO / "Game-ModsDir"
 BASE_LOC = REPO / "Game-ModsDir-Localization"
+# Game-ModsDir is .../TerraInvicta_Data/StreamingAssets/Templates, so the
+# install root is three levels up and its DLCs sit beside the base data.
+# `.resolve()` is required, not decorative: Game-ModsDir is a SYMLINK, and
+# `parents` of a symlink path walks the link's location in the repo, not
+# the game install (notes row 29).
+GAME_ROOT = BASE.resolve().parents[2]
+DLC_ROOT = GAME_ROOT / "DLC_Content"
 
 
 def load_json(path: Path):
@@ -96,3 +103,42 @@ def prereq_namespace(
         | {p["dataName"] for p in base_projects}
         | base_techs
     )
+
+
+@pytest.fixture(scope="session")
+def dlc_template_dirs() -> list[Path]:
+    """Each DLC scenario's own Templates directory, if the DLC is installed.
+
+    The base-game *and* its DLCs each carry a project/tech namespace: the
+    DarkSkies scenarios overlay their own entries on top of
+    `StreamingAssets/Templates` (notes row 18). The mod ships no DLC
+    content, so this is only ever used to prove the mod does not *depend*
+    on it -- a prereq pointing at a DLC-only project would be unresolvable
+    for every player without that DLC.
+    """
+    if not DLC_ROOT.is_dir():
+        return []
+    return sorted(
+        d for d in DLC_ROOT.glob("*/*_Scenario/Templates") if d.is_dir()
+    )
+
+
+@pytest.fixture(scope="session")
+def dlc_names(dlc_template_dirs, prereq_namespace) -> set[str]:
+    """dataNames that exist ONLY in a DLC, i.e. not in the base namespace.
+
+    Empty when no DLC is installed, which makes the dependency test below
+    vacuous rather than failing -- the harness must skip cleanly on a
+    vanilla install.
+    """
+    found: set[str] = set()
+    for d in dlc_template_dirs:
+        for stem in ("TIProjectTemplate", "TITechTemplate"):
+            path = d / f"{stem}.json"
+            if not path.exists():
+                continue
+            for entry in load_json(path):
+                name = entry.get("dataName")
+                if name and name not in prereq_namespace:
+                    found.add(name)
+    return found

@@ -11,6 +11,8 @@ import re
 import subprocess
 import sys
 
+import pytest
+
 from conftest import BASE, LOC, MODS, REPO, load_json, parse_loc
 
 # --- Projects that intentionally override a base-game project --------------
@@ -111,6 +113,35 @@ def test_prereqs_resolve_against_four_part_namespace(
     unresolved = sorted(refs - prereq_namespace)
     assert not unresolved, (
         f"{len(unresolved)} prereq(s) resolve nowhere: {unresolved[:10]}"
+    )
+
+
+@pytest.mark.requires_game
+def test_mod_prereqs_do_not_depend_on_dlc_content(
+    projects, dlc_names, dlc_template_dirs
+):
+    """The mod must resolve on a vanilla install: no DLC-only prereqs.
+
+    The four-part namespace (notes row 3) is the base game. Each DLC ships
+    its own overlay -- DarkSkies carries 46 projects and 4 techs that exist
+    nowhere else (notes row 18), under
+    `DLC_Content/<dlc>/<scenario>_Scenario/Templates`. A prereq pointing at
+    one of those is invisible to every player without the DLC: the project
+    simply never unlocks, with no error anywhere.
+
+    Scoped to the entries the MOD authors, because base-game content makes
+    no DLC claims on its own. Skips cleanly when no DLC is installed.
+    """
+    if not dlc_template_dirs:
+        pytest.skip("no DLC installed: nothing to depend on")
+    if not dlc_names:
+        pytest.skip("DLC present but contributes no new dataNames")
+
+    refs = {r for p in projects for r in (p.get("prereqs") or [])}
+    offenders = sorted(refs & dlc_names)
+    assert not offenders, (
+        "prereq(s) resolve only in DLC content, so the mod is unplayable "
+        f"without it: {offenders}"
     )
 
 
@@ -478,7 +509,10 @@ def test_tiv_refuses_a_mutating_command_without_a_dry_run_flag():
     assert proc.returncode == 2, (
         f"expected refusal (exit 2), got {proc.returncode}: {proc.stdout}"
     )
-    assert "rewrite Mods/" in proc.stderr, proc.stderr
+    assert "can write Mods/" in proc.stderr, proc.stderr
+    assert "backup_data.sh" in proc.stderr, (
+        "a Mods/-writing refusal must tell the maintainer to take a backup"
+    )
     after = (REPO / "Mods" / "TIProjectTemplate.json").read_bytes()
     assert before == after, "a refused command still modified the data"
 

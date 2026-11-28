@@ -158,14 +158,35 @@ writes/no-writes classification: `docs/SCRIPTS.md`.
 | Owns | The command list, each with a `writes` classification (`reads`, `Mods/`, `save directory`, `game install`). |
 | Calls | Nothing directly — it dispatches by **subprocess** to the script that owns each rule, so no check is duplicated here and each script stays the source of truth. |
 | Data | `syspath=` adds a directory to `PYTHONPATH` for scripts that import a sibling package by bare name (`balance_checker`), which is why `weapons`/`armor`/`drives` are invoked as `-m balance_checker.x` rather than by path. |
-| Notes | Two safety behaviours: `sync` force-adds `--dry-run` unless `--apply` is given, and any `Mods/`-writing command **exits 2** unless the caller passed `--dry-run`/`--apply`/`--auto-apply`. `tests/test_mod_integrity.py` asserts every command still points at a real file, so the table cannot rot. |
+| Notes | Two safety behaviours: `sync` force-adds `--dry-run` unless `--apply` is given, and every command whose `writes` is not `reads` **exits 2** unless the caller passed `--dry-run`/`--apply`/`--auto-apply` (v1.4.0: the guard used to cover `Mods/` only, and a bare `tiv cleanup-saves` started the save archiver's endless loop -- notes row 28). `tests/test_mod_integrity.py` asserts every command still points at a real file, so the table cannot rot. |
 
 ### `tests/`
 
-| Role | Executable specification. 13 checks, run after any data change. |
+| Role | Executable specification — the real spec, not the prose docs. Run after any change to `Mods/` or `scripts/`. |
 |---|---|
-| Data | Loads the REAL `Mods/` files via fixtures in `tests/conftest.py`. Base-game-dependent fixtures skip cleanly when the symlink is absent. |
+| Data | `conftest.py` loads the REAL `Mods/` files. Base-game- and DLC-dependent fixtures skip cleanly when the install is absent (`DLC_ROOT` needs `.resolve()`: `Game-ModsDir` is a symlink, notes row 29). |
+| Split | `test_mod_integrity.py` asserts **data** contracts (21 checks); `test_scripts.py` asserts **tooling** behaviour (12 checks, 33 in total). |
 | Notes | Two checks are `xfail(strict=True)` known debt (backlog #16, #17): fixing the bug fails the suite until the marker is removed. The `SKELETON_DRIVES` allowlist is a ratchet that may shrink, never grow. |
+
+What the behaviour module protects, one contract per check:
+
+| Check | Contract |
+|---|---|
+| `test_every_script_parses` | no syntax error in `scripts/` survives a bulk rewrite |
+| `test_usage_lists_every_command` | `tiv` documents its whole command table |
+| `test_every_writing_command_refuses_a_bare_run` | every write target refuses without a flag **and** `Mods/` is byte-identical afterwards |
+| `test_sync_dry_run_is_the_default` | `tiv sync` previews; it never writes the install unasked |
+| `test_sync_apply_preserves_workshop_metadata` | notes row 22: `--delete` never removes `WorkshopItemInfo.xml`/`ItemData.txt` |
+| `test_validate_accepts_the_partial_overrides` | the merged-view exemption (v1.3.0) still holds |
+| `test_validate_rejects_a_new_entry_missing_required_fields` | …and is scoped to base-derived entries only |
+| `test_loc_audit_flags_an_orphan_key` | notes row 27: an orphaned `.en` key is an active override |
+| `test_read_only_commands_are_clean_on_the_real_data` | `validate`/`loc` exit 0 on the shipped data |
+| `test_release_lockstep_gate_passes` | `VERSION` = `ModInfo.json` = changelog head |
+| `test_lint_ratchet_holds` | the flake8 baseline only ever falls |
+
+Behaviour checks never touch the game install or rewrite `Mods/`: the sync
+checks aim `sync_mods.sh` at a temporary destination through `SYNC_DEST`, and
+data mutations run against a throwaway copy (`mods_copy`).
 
 ## Part 3 — Data shapes (persisted state)
 
