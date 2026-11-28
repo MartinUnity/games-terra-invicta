@@ -59,11 +59,40 @@ in `scripts/tiv.py` is invisible, and one that points at a moved file
 fails the harness (`test_tiv_dispatches_only_to_files_that_exist`).
 The command table is the inventory; keep it honest.
 
-Lint debt is a **ratchet**: 1358 pre-existing violations are recorded in
+Lint debt is a **ratchet**: 1298 pre-existing violations are recorded in
 `tools/lint_baseline.txt` and new code must not add to that number. Fix
 some, run `tools/lint.sh --update`, lock in the gain. Style: 4 spaces,
 79 columns, `black .` and `isort .` before committing, snake_case
 functions, PascalCase classes, UPPERCASE constants.
+
+## Environment (the sandbox, and what it cannot do)
+
+Agents run inside a **bubblewrap sandbox** as the repo owner: the repo is
+writable and `~/.config/gh` plus `~/.git-credentials` are readable, but
+**there is no ssh-agent and there are no ssh keys**. This bites every
+git remote operation, so it is a rule rather than a footnote (notes row 36):
+
+- **Use the HTTPS remote.** `origin` must be
+  `https://github.com/<owner>/<repo>.git`. SSH fails with
+  `Permission denied (publickey)` because `~/.ssh` holds only
+  `known_hosts`; this machine's `ssh` also refuses to start at all
+  (`Bad owner or permissions on
+  /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf`, a symlink owned by
+  `nobody:nogroup`). Neither is a repository problem — HTTPS sidesteps
+  both, so check `git remote -v` before blaming auth and fix it with
+  `git remote set-url origin https://github.com/<owner>/<repo>.git`.
+- **Credentials come from `gh`.** `git config --global` sets
+  `credential.helper=store` and
+  `credential.https://github.com.helper=!/usr/bin/gh auth git-credential`;
+  `gh auth status` reports the logged-in account (protocol `https`), so
+  `git fetch`/`push` work unauthenticated-by-design with no prompt. Verify
+  with `gh auth status`; never print a token.
+- **Remote-side actions are still shared-system actions.** The sandbox can
+  now push, delete remote branches and open PRs — which is exactly why
+  they stay behind explicit user approval, one target at a time.
+- **Anything uncommittable still needs a home.** Recovery bundles and data
+  snapshots go in `backup/` (gitignored, audited by `tiv backup`), never
+  next to the repo where nobody finds them.
 
 ## The knowledge model
 
