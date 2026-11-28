@@ -130,6 +130,23 @@ def check(
     return problems
 
 
+def check_name(display_name: str | None, facts: str = "") -> list[dict]:
+    """Only the naming rules, for auditing names that are already shipped.
+
+    The full `check()` needs a summary and a description, which a rename audit
+    of `Mods/` does not have -- it is asking one question, whether these names
+    break the naming conventions, and answering it with `D`/`T` noise would
+    bury the answer.
+    """
+    problems: list[dict] = []
+
+    def fail(rule: str, message: str) -> None:
+        problems.append({"rule": rule, "message": message})
+
+    _check_name(display_name, fail, facts)
+    return problems
+
+
 def _check_name(display_name: str | None, fail, facts: str = "") -> None:
     # N: the name -----------------------------------------------------
     if not display_name or not display_name.strip():

@@ -195,7 +195,9 @@ def repair_block(previous: dict | None) -> str:
         lines.append(f"- {problem.get('rule')}: {problem.get('message')}")
     lines.append("Previous answer:")
     for field in ("displayName", "summary", "description"):
-        lines.append(f'  {field}: {json.dumps(candidate.get(field))}')
+        value = candidate.get(field)
+        if value:
+            lines.append(f"  {field}: {json.dumps(value)}")
     return "\n".join(lines) + "\n"
 
 
@@ -405,6 +407,45 @@ def resolve_model(args, reviews: str) -> str | None:
     return peek.manifest.get("model") if peek else None
 
 
+def rename_candidates(context) -> dict[str, dict]:
+    """Shipped entries whose current name breaks a naming rule.
+
+    A rename pass is deliberately narrow: the model keeps a name unless it is
+    clearly wrong, so asking it to reconsider all 1,153 produces churn on names
+    that are fine ("Academia Prime"). Asking it to reconsider the 37 names that
+    fail `N4`/`N7`/`N8` today produces exactly the names that need work.
+    """
+    out = {}
+    for name in context.mod_names():
+        current = context.in_game_name(name) or ""
+        problems = style_module.check_name(current)
+        if problems:
+            out[name] = {
+                "dataName": name,
+                "candidate": {"displayName": current},
+                "problems": problems,
+                "attempt": 1,
+            }
+    return out
+
+
+def exclude_recorded(names: list[str], runs: list[str],
+                     reviews: str) -> list[str]:
+    """Drop names that a previous run already recorded a result for.
+
+    Chunking the 1,153-entry bulk means several runs against the same set, and
+    re-drafting 200 finished entries because the queue was rebuilt from
+    `--all` would double the cost of the whole job.
+    """
+    recorded: set[str] = set()
+    for path in runs:
+        other = job_module.Run.open(
+            path if os.path.isdir(path) else os.path.join(reviews, path)
+        )
+        recorded.update(n for n in other.manifest["items"] if other.result(n))
+    return [n for n in names if n not in recorded]
+
+
 def plan_repair(source, context, limit: int) -> tuple[list[str], dict]:
     """What a repair pass would attempt, and what to tell the model about it.
 
@@ -419,6 +460,95 @@ def plan_repair(source, context, limit: int) -> tuple[list[str], dict]:
         previous["problems"] = context.recheck(previous)
         previous_map[name] = previous
     return rejected, previous_map
+
+
+def prepare(args, context, model, reviews: str, parser):
+    """Build the run this invocation works on.
+
+    Returns `(run, previous_map, pending)`, or None when there is nothing to do
+    (a dry run has already printed what it would do). `pending` is None when
+    the run's own queue should be used, which is the resume case.
+    """
+    if args.repair:
+        source = (
+            job_module.Run.open(args.run) if args.run
+            else job_module.Run.latest(reviews)
+        )
+        if source is None:
+            parser.error("no run to repair")
+        rejected_all = rejected_items(source, context)
+        names, previous_map = plan_repair(source, context, args.limit)
+        if not names:
+            print(f"nothing to repair in {os.path.basename(source.root)}")
+            return None
+        if args.dry_run:
+            for name in names:
+                rules = [p["rule"] for p in previous_map[name]["problems"]]
+                print(f"  would repair {name}: {', '.join(rules)}")
+            print("dry run: nothing written")
+            return None
+        run = create_run(names, model, reviews)
+        print(
+            f"repairing {len(names)} of {len(rejected_all)} rejected "
+            f"entries from {os.path.basename(source.root)} "
+            f"as {os.path.basename(run.root)}"
+        )
+        return run, previous_map, names
+
+    if args.rename:
+        previous_map = rename_candidates(context)
+        names = sorted(previous_map)
+        if not names:
+            print("no shipped name breaks a naming rule")
+            return None
+        if args.dry_run:
+            for name in names:
+                rules = [p["rule"] for p in previous_map[name]["problems"]]
+                shipped = previous_map[name]["candidate"]["displayName"]
+                print(f"  would rename {name} ({', '.join(rules)}): "
+                      f"{shipped}")
+            print(f"dry run: {len(names)} names would be re-drafted")
+            return None
+        run = create_run(names, model, reviews)
+        print(f"renaming {len(names)} shipped names as "
+              f"{os.path.basename(run.root)}")
+        return run, previous_map, None
+
+    if args.new or args.all:
+        names = context.mod_names() if args.all else args.new
+        if args.exclude:
+            kept = exclude_recorded(names, args.exclude, reviews)
+            print(f"excluding {len(names) - len(kept)} entries already "
+                  f"drafted")
+            names = kept
+        if args.dry_run:
+            prompts = [build_prompt(context.bundle(n)) for n in names[:3]]
+            print(f"dry run: {len(names)} entries would be queued; "
+                  f"sample prompt {len(prompts[0])} chars")
+            return None
+        run = create_run(names, model, reviews)
+        print(f"started {os.path.basename(run.root)} "
+              f"with {len(names)} entries")
+        return run, {}, None
+
+    run = (
+        job_module.Run.open(args.run) if args.run
+        else job_module.Run.latest(reviews)
+    )
+    if run is None:
+        parser.error("no run to resume; use --new NAME... or --all")
+    print(render_status(run))
+    return run, {}, None
+
+
+def create_run(names: list[str], model: str | None, reviews: str):
+    return job_module.Run.create(
+        names,
+        model=model or ai_client.resolve_model(),
+        style_version=STYLE_VERSION,
+        prompt_sha=PROMPT_SHA,
+        parent=reviews,
+    )
 
 
 def main(
@@ -450,6 +580,12 @@ def main(
     parser.add_argument("--context-chars", type=int, default=None,
                         help="budget for the per-entry context block "
                              "(default: the model's profile, else 24000)")
+    parser.add_argument("--rename", action="store_true",
+                        help="re-draft entries whose shipped name breaks the "
+                             "naming rules")
+    parser.add_argument("--exclude", action="append", default=None,
+                        metavar="RUN",
+                        help="skip entries already recorded in this run")
     parser.add_argument("--repair", action="store_true",
                         help="re-attempt entries that failed the gate, "
                              "showing the model what it broke")
@@ -487,76 +623,13 @@ def main(
         else profile.get("reasoning_effort", "xhigh")
     )
 
-    previous_map: dict[str, dict] = {}
-
-    if args.repair:
-        source = (
-            job_module.Run.open(args.run) if args.run
-            else job_module.Run.latest(reviews)
-        )
-        if source is None:
-            parser.error("no run to repair")
-        rejected_all = rejected_items(source, context)
-        names, previous_map = plan_repair(source, context, args.limit)
-        if not names:
-            print(f"nothing to repair in {os.path.basename(source.root)}")
-            return 0
-        rejected = names
-        if args.dry_run:
-            for name in rejected:
-                rules = [p["rule"] for p in previous_map[name]["problems"]]
-                print(f"  would repair {name}: {', '.join(rules)}")
-            print("dry run: nothing written")
-            return 0
-        names = rejected
-        run = job_module.Run.create(
-            names,
-            model=model or ai_client.resolve_model(),
-            style_version=STYLE_VERSION,
-            prompt_sha=PROMPT_SHA,
-            parent=reviews,
-        )
-        print(
-            f"repairing {len(names)} of {len(rejected_all)} rejected "
-            f"entries from {os.path.basename(source.root)} "
-            f"as {os.path.basename(run.root)}"
-        )
-    elif args.new or args.all:
-        if args.all:
-            names = context.mod_names()
-        else:
-            names = args.new
-        if args.dry_run:
-            prompts = [build_prompt(context.bundle(n)) for n in names[:3]]
-            print(
-                f"dry run: {len(names)} entries would be queued; "
-                f"sample prompt {len(prompts[0])} chars"
-            )
-            return 0
-        run = job_module.Run.create(
-            names,
-            model=model or ai_client.resolve_model(),
-            style_version=STYLE_VERSION,
-            prompt_sha=PROMPT_SHA,
-            parent=reviews,
-        )
-        print(
-            f"started {os.path.basename(run.root)} "
-            f"with {len(names)} entries"
-        )
-    else:
-        run = (
-            job_module.Run.open(args.run) if args.run
-            else job_module.Run.latest(reviews)
-        )
-        if run is None:
-            parser.error("no run to resume; use --new NAME... or --all")
-        print(render_status(run))
-
-    if args.repair:
-        pending = names
-    else:
+    prepared = prepare(args, context, model, reviews, parser)
+    if prepared is None:
+        return 0
+    run, previous_map, pending = prepared
+    if pending is None:
         pending = run.pending()[: max(args.limit, 0)]
+
     if not pending:
         print("nothing pending")
         return 0

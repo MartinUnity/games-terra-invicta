@@ -1,3 +1,26 @@
+## v2.18.0 — 2026-11-28
+
+A rename pass that only touches names that need it, and chunked bulk runs.
+
+**`describe --rename` re-drafts the names that break a rule today.** A rename
+pass over all 1,153 entries would churn names that are fine — the model keeps
+a name unless it is clearly wrong, which is why 42 of 69 sample names came back
+unchanged. So the queue is built by auditing `Mods/` with `style.check_name()`
+(the naming rules only, no prose noise): **58 shipped names fail one**, mostly
+`N8` (`Tier 0`) and `N7` ("…Technology"), plus over-long `N4` and a few `N5`
+acronyms. Each candidate is handed to the model as a rejected draft, with the
+rule that rejected it quoted — the same machinery as `--repair`, aimed at names
+that are already shipped instead of drafts from this morning.
+
+**`--exclude RUN` keeps chunked runs honest.** The agreed shape for the bulk is
+chunks of ~200, and rebuilding the queue from `--all` each time would re-draft
+everything already finished. `exclude_recorded()` drops any entry that already
+has a recorded result in a named run, so chunk two costs exactly what chunk two
+should.
+
+The prompt block also stopped quoting empty fields back at the model ("summary:
+null") when a rename carries no summary: only what the entry actually answered.
+
 ## v2.17.0 — 2026-11-28
 
 The 69-entry sample, written down where the next session will look.

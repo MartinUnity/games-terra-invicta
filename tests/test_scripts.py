@@ -1384,3 +1384,43 @@ def test_rejected_items_reaches_a_draft_that_only_fails_today(
     ]
     assert describe.rejected_items(run) == [], \
         "without a context it can only trust the recorded verdict"
+
+
+def test_rename_candidates_are_only_the_names_that_break_a_rule(describe,
+                                                                context):
+    """A rename pass must be narrow, or it churns names that are fine.
+
+    Measured: the model keeps a name unless it is clearly wrong, so asking all
+    1,153 entries to reconsider produces 42 kept names out of 69 and a handful
+    of new defects. Asking the 58 that fail a naming rule today produces only
+    work that is needed.
+    """
+    candidates = describe.rename_candidates(context)
+    assert "Project_PointDefenseArray_T0" in candidates, "Tier 0 is a tell"
+    assert "Project_Accordance" not in candidates, "a plain name is not work"
+    problems = candidates["Project_PointDefenseArray_T0"]["problems"]
+    assert "N8" in [p["rule"] for p in problems], problems
+    prompt = describe.build_prompt(
+        context.bundle("Project_PointDefenseArray_T0"), context,
+        candidates["Project_PointDefenseArray_T0"],
+    )
+    assert "PREVIOUS ATTEMPT WAS REJECTED" in prompt
+    assert "N8" in prompt, "the rename prompt names the rule that failed"
+    assert "summary" not in prompt.split("Previous answer:")[1].split(
+        "\n\n"
+    )[0], "no empty fields are quoted back"
+
+
+def test_exclude_recorded_skips_finished_entries(describe, job, tmp_path):
+    """Chunking a 1,153-entry bulk must not re-draft finished entries."""
+    reviews = tmp_path / "reviews"
+    run = job.Run.create(["Project_Accordance"], model="test",
+                         style_version="test", prompt_sha="0",
+                         parent=str(reviews))
+    run.record("Project_Accordance",
+               dict(TIER_ITEM, dataName="Project_Accordance"))
+    kept = describe.exclude_recorded(
+        ["Project_Accordance", "Project_Bastion_Protocols"],
+        [str(run.root)], str(reviews),
+    )
+    assert kept == ["Project_Bastion_Protocols"]
