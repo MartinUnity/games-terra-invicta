@@ -58,6 +58,21 @@ class Context:
         self.graph = graph or graph_module.Graph()
         self.projects = self._load("TIProjectTemplate.json")
         self.techs = self._load("TITechTemplate.json")
+        # The merged tables include the base game; only these names are ours
+        # to rewrite. Without the distinction, `--all` would queue 739
+        # base-game projects as well (found by sampling, v2.2.1).
+        self.mod_projects = {
+            entry.get("dataName")
+            for entry in self._entries(
+                os.path.join(MODS, "TIProjectTemplate.json")
+            )
+        }
+        self.mod_techs = {
+            entry.get("dataName")
+            for entry in self._entries(
+                os.path.join(MODS, "TITechTemplate.json")
+            )
+        }
         self.effects = {
             entry.get("dataName"): entry
             for entry in self._entries(
@@ -95,6 +110,10 @@ class Context:
         return out
 
     # -- names ---------------------------------------------------------
+    def mod_names(self) -> list[str]:
+        """Every entry the mod itself defines, projects then techs."""
+        return sorted(self.mod_projects) + sorted(self.mod_techs)
+
     def entry(self, name: str) -> dict | None:
         return self.projects.get(name) or self.techs.get(name)
 
@@ -180,7 +199,7 @@ class Context:
             return []
         family = sorted(
             other
-            for other in list(self.projects) + list(self.techs)
+            for other in self.mod_names()
             if other != name and self._stem(other) == stem
         )
         return family if len(family) <= FAMILY_LIMIT else []
@@ -233,15 +252,19 @@ class Context:
             "description_needed": style_module.description_needed(
                 [u["name"] for u in unlocks], effects
             ),
-            "current": {
-                "displayName": self.loc.get(
-                    f"TIProjectTemplate.displayName.{name}"
-                ),
-                "summary": self.loc.get(f"TIProjectTemplate.summary.{name}"),
-                "description": self.loc.get(
-                    f"TIProjectTemplate.description.{name}"
-                ),
-            },
+            "current": self._current(name),
+        }
+
+    def _current(self, name: str) -> dict:
+        """What ships today. Techs use their own template's keys."""
+        template = "TITechTemplate" if self.kind(name) == "tech" \
+            else "TIProjectTemplate"
+        return {
+            "displayName": self.loc.get(f"{template}.displayName.{name}"),
+            "summary": self.loc.get(f"{template}.summary.{name}"),
+            "description": self.loc.get(
+                f"{template}.description.{name}"
+            ),
         }
 
     def facts_text(self, bundle: dict) -> str:

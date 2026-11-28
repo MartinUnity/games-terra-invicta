@@ -256,7 +256,7 @@ def main(
 
     if args.new or args.all:
         if args.all:
-            names = sorted(context.projects) + sorted(context.techs)
+            names = context.mod_names()
         else:
             names = args.new
         if args.dry_run:

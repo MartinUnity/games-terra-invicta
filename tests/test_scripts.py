@@ -876,3 +876,22 @@ def test_reviews_dir_is_not_shipped():
     """`reviews/` is a working area, like `backup/`: never in the repo."""
     text = (REPO / ".gitignore").read_text()
     assert "/reviews/" in text
+
+
+def test_describe_all_queues_only_mod_authored_entries(describe, tmp_path):
+    """`--all` must not rewrite the base game.
+
+    The bundle merges base and mod so prereqs resolve, but only the mod's own
+    1128 projects and 25 techs are ours to rename. Queueing the merged table
+    would have added 739 base-game projects -- found while drawing the first
+    review sample, not by a test (v2.2.1).
+    """
+    bundle_module = sys.modules["bundle"]
+    context = bundle_module.Context()
+    names = context.mod_names()
+    assert len(context.mod_projects) == 1139
+    assert len(context.mod_techs) == 25
+    assert len(names) == len(context.mod_projects) + len(context.mod_techs)
+    base_only = set(context.projects) - set(context.mod_projects)
+    assert base_only, "the fixture assumes a base game is installed"
+    assert not base_only & set(names)

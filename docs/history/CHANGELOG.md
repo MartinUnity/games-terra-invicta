@@ -6,6 +6,28 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v2.2.1 — 2026-11-28
+
+`tiv describe --all` would have rewritten the base game.
+
+The bundle merges base and mod tables on purpose — prereqs do not resolve
+otherwise (golden rule 1) — but the queue was built from that merged table, so
+`--all` would have queued 739 base-game projects alongside the mod's own 1128 +
+25. Nothing had been run that way yet; it surfaced while drawing a stratified
+review sample, when the first pick was `Project_TheirSignatures`, a base-game
+project.
+
+`Context` now records which names the mod file actually defines
+(`mod_projects`, `mod_techs`), `--all` queues only those, and `family` is
+restricted to entries we own so a mod tier does not present a base-game sibling
+as its progression. One test asserts the split (1139 projects + 25 techs queued,
+739 base-only names excluded).
+
+Also fixed in passing: techs looked their current strings up under
+`TIProjectTemplate.*` instead of `TITechTemplate.*`, so every tech bundle
+reported an empty "current" and would have failed `N1` for a reason that was
+not the model's fault.
+
 ## v2.2.0 — 2026-11-28
 
 The naming machinery: a context package, an executable house style, and a batch
