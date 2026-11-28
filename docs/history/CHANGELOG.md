@@ -1,3 +1,33 @@
+## v2.14.0 — 2026-11-28
+
+The sweep of the first 39 bulk entries, turned into rules.
+
+**`Tier` is our bookkeeping, not a thing in the world.** No base template names
+anything by tier — 0 of 947 tech and project names, across all 72 `.en` files —
+while this mod does it 33 times. `N8` rejects it. `Mk`/`MRK`+digit stays
+allowed: it is ordinary in hardware names (48 of 70 base magnetic guns, 12 of 16
+plasma weapons), so the problem was never the designation, it was the tier.
+
+**`T4` was firing on the entry's own name.** "Micro Missile Bay MRK1" failed
+because the prose echoed "MRK1" — a designation, like the "25mm" the rule
+already allowed. A name token of three or more characters containing a digit is
+now stripped before the digit scan; a real statistic in the same paragraph still
+fails, which the test pins in both directions. This was one of two false
+positives among 39 passes.
+
+**The hardware name rule needed an escape hatch.** `name_rule` says to use the
+suggested item name character for character, and the base game's item names
+sometimes carry a template clause — "Automated Point Defense Array - only for
+small autonomous bases or platforms." is 77 characters and ends in a full stop,
+so the prompt insisted on a name the length rule rejects, forever. The prompt
+now says to keep the core designation and drop the clause.
+
+Residue after 39 entries: 8 failures, of which 7 were `T4` stat dumps in one
+shape (hardware stats pasted into prose). That is what `--repair` is for, and it
+is a single rule rather than a scatter.
+
+Notes row 53.
+
 ## v2.13.0 — 2026-11-28
 
 The first bulk entries show what the model will not fix on its own.

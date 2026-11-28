@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v13"
+STYLE_VERSION = "style-v14"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -62,7 +62,10 @@ HOUSE STYLE (measured from the base game, follow it exactly):
 - If "name_rule.kind" is "hardware", the name is DECIDED: use
   "name_rule.suggested" exactly, character for character. That is the house
   rule, not a suggestion -- in the base game 214 of 246 projects that unlock
-  a single item carry that item's name.
+  a single item carry that item's name. If that name is longer than 48
+  characters or drags a clause after a dash ("... - only for small bases"),
+  keep the core designation and drop the clause: those are template leftovers
+  in the item's own name, and the length rule rejects them anyway.
 - Otherwise "current.displayName" is a DRAFT, not the answer. Keep it only
   if it already matches the mechanics. If it names the wrong thing -- wrong
   calibre, wrong weapon, wrong module, a tier that does not exist, a mechanic

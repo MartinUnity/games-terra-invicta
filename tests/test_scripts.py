@@ -1245,3 +1245,55 @@ def test_n7_rejects_a_name_that_ends_in_technology():
     assert not style.check("Quantum Core Reactor", summary, None, facts="")
     assert not style.check("Applied Quantum Technology Group", summary, None,
                            facts=""), "only the trailing word is a tell"
+
+
+def test_n8_rejects_a_name_that_names_a_tier():
+    """No base template names anything by tier: 0 of 947 across 72 files.
+
+    The mod does it 33 times ("Point Defense Array - Tier 0"), and "Tier 0" is
+    our bookkeeping rather than a thing in the world. Each tier is its own
+    project, so it is also the shape that produced near-identical names.
+    """
+    style = _load("style_under_test5", STYLE)
+    summary = "A basic point defense battery for outposts."
+    description = (
+        "We field a battery of defensive weaponry to protect the hab from "
+        "attack.<br/><br/>It stands watch over the outpost and answers "
+        "incoming threats without waiting for a human decision, so the "
+        "defense keeps pace with our wider work rather than falling behind."
+    )
+    problems = style.check("Point Defense Array - Tier 0", summary,
+                           description, facts="Tier 0")
+    assert "N8" in [p["rule"] for p in problems], problems
+    assert not [
+        p for p in style.check("Outpost Point Defense Array", summary,
+                               description, facts="")
+        if p["rule"] == "N8"
+    ]
+
+
+def test_t4_ignores_a_digit_that_is_the_entry_s_own_name():
+    """The model repeats the name it was given; that is not a statistic.
+
+    "Micro Missile Bay MRK1" failed `T4` because prose echoed "MRK1" -- a
+    designation, exactly like the "25mm" the rule already allowed. Measured on
+    the Inkling batch: this was one of two false positives among 39 passes.
+    """
+    style = _load("style_under_test6", STYLE)
+    text = (
+        "We build the Micro Missile Bay MRK1 as a compact launcher for fast "
+        "micro missiles, mounted on a single hull.<br/><br/>It is meant to "
+        "deliver repeated small explosive hits rather than one heavy strike, "
+        "giving a ship a swarm-like capability without the weight of a larger "
+        "weapon system, and it rides a hull as a dedicated offensive module."
+    )
+    problems = style.check("Micro Missile Bay MRK1",
+                           "A compact launcher for fast micro missiles.",
+                           text, facts="MRK1")
+    assert not [p for p in problems if p["rule"] == "T4"], problems
+    # A real statistic in the same paragraph is still caught.
+    dumped = text + " It carries a magazine of 400 and a cooldown of 45 s."
+    assert "T4" in [
+        p["rule"] for p in style.check("Micro Missile Bay MRK1", "A launcher.",
+                                       dumped, facts="MRK1")
+    ]

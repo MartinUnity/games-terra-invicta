@@ -34,7 +34,7 @@ Ids are stable; the gate reports them verbatim, so a reviewer can look one up.
 
 | Id | Applies to | Rule |
 |---|---|---|
-| `N1`–`N7` | displayName | Not empty; no leading/trailing space; no `Project ` prefix; 3–48 chars; no unrecognised ALL-CAPS acronyms; no trailing full stop; no trailing "Technology" (base game: 1 in 947) |
+| `N1`–`N8` | displayName | Not empty; no leading/trailing space; no `Project ` prefix; 3–48 chars; no unrecognised ALL-CAPS acronyms; no trailing full stop; no trailing "Technology" (base game: 1 in 947); no "Tier" (base game: 0 of 947) |
 | `S1`–`S5` | summary | Not empty; 20–140 chars; one sentence; no `%`; **no task-verb opening** ("Develop…", "Improve…", "Automate…") |
 | `D1`–`D5` | description | Present when required (see `D0`); 250–1200 chars; max 3 paragraphs split by `<br/><br/>`; no empty paragraph; no stray markup |
 | `T1` | all three | No internal vocabulary: `multiplier`, `effect`, `contexts`, `alien hate`, `dataName`, `techCategory`, `researchCost`, `factionAvailableChance`, "as an AI", … |

@@ -125,6 +125,7 @@ def check(
          ("description", description)),
         facts,
         fail,
+        own_name=display_name,
     )
     return problems
 
@@ -162,6 +163,11 @@ def _check_name(display_name: str | None, fail, facts: str = "") -> None:
         # shape that made the tree read like a generated list (notes row 52).
         if name.lower().endswith("technology"):
             fail("N7", "displayName ends with 'Technology'")
+        # N8: no base template names anything by tier (0 of 947); the mod does
+        # it 33 times. "Tier" is our own bookkeeping, not a thing in the world
+        # (notes row 53).
+        if re.search(r"\btier\b", name, re.IGNORECASE):
+            fail("N8", "displayName names a tier")
 
 
 def _check_summary(summary: str | None, fail) -> None:
@@ -213,7 +219,8 @@ def _check_description(
             fail("D5", "unexpected markup")
 
 
-def _check_text(fields: tuple, facts: str, fail) -> None:
+def _check_text(fields: tuple, facts: str, fail,
+                own_name: str | None = None) -> None:
     # T: the text, name included --------------------------------------
     for field, value in fields:
         if not value:
@@ -232,6 +239,15 @@ def _check_text(fields: tuple, facts: str, fail) -> None:
         if "  " in value:
             fail("T3", f"{field} contains a double space")
         bare = DESIGNATION.sub("", value)
+        if own_name and field != "displayName":
+            # An entry repeating its own name is not quoting a statistic:
+            # "Micro Missile Bay MRK1" carries a digit that is a designation,
+            # and the gate cannot tell it from a salvo size unless it is told
+            # the name (notes row 53). Short tokens are skipped: "Tier 0"
+            # would otherwise license every zero in the paragraph.
+            for token in own_name.split():
+                if len(token) >= 3 and re.search(r"\d", token):
+                    bare = bare.replace(token, " ")
         if field != "displayName" and re.search(r"\d", bare):
             fail(
                 "T4",
