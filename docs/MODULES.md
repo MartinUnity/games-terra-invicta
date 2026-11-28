@@ -18,6 +18,14 @@ part of backlog items #7 and #11.
 - **Encoding:** everything is UTF-8, currently with no BOM. Read with
   `utf-8-sig` anyway so a future BOM from an editor does not break
   parsing. ✓ (row 7)
+- **An override is MERGED, not replaced.** If a mod entry reuses a
+  base-game `dataName`, the engine takes the mod's fields and fills every
+  missing field from the base entry. Proven in game, not assumed (notes
+  row 24): a probe supplying only `dataName` + unlock chances + a marker
+  cost displayed the marker cost *and* the base category and base prereq.
+  Consequence: an override should carry **only the fields it intends to
+  change**; restating inherited fields pins them, and the pin goes stale
+  when the game patches that project.
 - **Data + localization are a pair.** A project is not finished until
   both `Mods/TIProjectTemplate.json` and the matching `.en` keys exist;
   the game renders a blank name otherwise.

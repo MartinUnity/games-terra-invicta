@@ -6,6 +6,54 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.2.1 — 2026-07-24
+
+Answered item #25(a) in game rather than by argument, and reverted the
+probe afterwards. No shipped data changed: this version is the evidence.
+
+The question was whether a partial template override is **merged** with
+the base entry or **replaces** it. It matters because the mod's 11 drive
+overrides all reuse base-game `dataName`s, and if the engine replaced, a
+partial object would have stripped a 150,000-point project down to nothing.
+
+The probe: `Project_CavityDrive` was reduced to the original broken shape
+plus `researchCost: 4242`. The marker was the point — without it, "merged"
+and "our override was ignored entirely" would look identical at the base
+value of 750. Three outcomes were separable and only one survived the
+playtest:
+
+> "Cost: 4242, Prereq: Vapor Core Fission Reactor, Category: SpaceScience"
+
+Cost came from our entry; the prereq and the category were fields the probe
+never supplied. **Merged.** (notes row 24)
+
+Three consequences:
+
+- The 11 partial overrides were never harming the game. The "make these
+  drives always reachable" intent genuinely worked, and v1.1.3's warning
+  about a free endgame drive was a hypothetical under replace semantics
+  that did not obtain. v1.1.3's rebuild is still correct, just less urgent
+  than it was written.
+- The same playtest confirmed the unlock-chance overrides actually fire:
+  the Unlocks panel showed `Advanced Cavity Drive (100%)` where vanilla
+  caps at 20%, `Quantum Flux Accelerator Mk III (100%)`, and
+  `CP Integrity Enhancer (52%)` sitting between its 19 initial and 63 cap.
+  (notes row 25)
+- Because merging works, a **partial** override is now the *lighter and
+  safer* form: a full object pins base fields (cost, prereqs,
+  `deltaUnlockChance`) that a future game patch would then be unable to
+  change. That reopens the full-vs-partial choice from v1.1.3 as item
+  #25(b)(i) — deliberately not actioned here, since it reverses a decision
+  made with less evidence.
+
+Verification, output read: probe synced to the live game install, observed
+in game, then reverted — installed `Project_CavityDrive` back to cost 750 /
+SpaceScience, 1139 entries intact, `WorkshopItemInfo.xml` and
+`ItemData.txt` still present (the v1.2.0 `EXCLUDES` fix proven against a
+real sync, not just a dry run). Working tree back to the v1.2.0 data with
+`pytest` 19 passed and the lockstep gate green. Branch
+`test-override-semantics` is obsolete and must never be merged.
+
 ## v1.2.0 — 2026-07-24
 
 Phase 3: one entry point for ~30 scripts, one rule set for localization,

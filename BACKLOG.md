@@ -51,7 +51,7 @@ is **triaged, not deleted**.
 | 22 | Two open `THINGS_TO_CHANGE` asks from the old ModInfo payload | open | (a) "Migrate several projects into their own Tech Trees" — needs a decision on *which* projects. (b) "Check how -% time for investigate Mission Control works from tech Alien Computers (-25%)" — needs an in-game probe, and is exactly the kind of engine fact that belongs in `docs/notes.md` once measured. |
 | 23 | Add the DLC scenario namespaces to the harness | open | Notes row 18: `DLC_Content/DarkSkies/{2003,Broken_Earth}_Scenario/Templates` overlay their own projects and techs (30+16 projects and 3+1 techs not in the StreamingAssets base set). No mod prereq resolves only there today, so nothing is broken — but the four-part namespace is not the full universe. Must skip cleanly when the DLC is absent. |
 | 26 | Explain `WorkshopItemInfo.xml` and `ItemData.txt` | open | Both live only in the installed mod directory, not in the repo (notes row 22). `sync_mods.sh` now excludes them so a sync cannot delete them, but nobody knows whether they are Steam-generated, game-generated, or hand-made — and whether they should be tracked here either. Needed before the next Workshop upload. |
-| 25 | Verify merge-vs-replace semantics, and stop overriding core content | open | Two linked questions the user raised. **(a)** Does the engine merge a partial template override with the base entry, or replace it outright? Unverified; the user completed a full game with the mod as-is, which suggests merge (notes row 19). **(b)** The mod overrides base data in **four** template files, 17 entries total (notes row 20) — projects, hab modules, regions and one effect. Find a mechanism for extending core content that does not shadow it, and retire these overrides. A harness test currently fails on any NEW override, with the 17 allowlisted, so the inventory cannot grow by accident. |
+| 25 | Stop overriding core content | open | **(a) DONE — the engine merges** (notes row 24): a partial override is filled in from the base entry, so the 11 drive overrides were working all along and the v1.1.3 alarm was a hypothetical that did not obtain. **(b) still open:** 17 overrides across four template files (notes row 20) — projects, three hab modules, two regions, one effect. Two sub-decisions: (i) return the 11 to *partial* overrides, since merge semantics makes partial the lighter form and stops the mod pinning base fields (cost, prereqs, deltaUnlockChance) that a future game patch may change; (ii) find a non-shadowing mechanism for the hab/region/effect overrides, or accept them as deliberate. The harness allowlist keeps the inventory from growing by accident. |
 | 24 | Replace pasted error logs with a live Player.log reader | open | Notes row 17: `GameLog.log` already symlinks to the live `Player.log` (currently v1.0.65 + DarkSkies). The deleted excerpt was v1.0.32, six builds and one DLC stale. When error/talent analysis is revisited, parse the symlink; never commit a copy. |
 Item lifecycle:
 - A NEW task starts as the next numbered row, status `open`. The user can
@@ -62,6 +62,24 @@ Item lifecycle:
   recent work).
 - Abandoned or rejected -> status `dropped` + one line saying why —
   rejected ideas recorded here stop getting re-proposed every session.
+
+## Completed experiment — merge-vs-replace (item #25a)
+
+2026-07-24 — **answered: the engine MERGES.** Branch
+`test-override-semantics` (obsolete; never merge it) replaced the full
+`Project_CavityDrive` override with the original broken shape plus a
+`researchCost: 4242` marker. In game the project showed **Cost 4242** with
+the **base prereq and base category intact** — fields the probe never
+supplied. Write-up in `docs/notes.md` rows 24-25.
+
+What this settles, and what it does not:
+
+- The 11 partial overrides were never harming the game; the "always
+  reachable" intent genuinely worked.
+- **Not settled:** full-object (v1.1.3) versus partial form for those 11.
+  Evidence now favours partial — see item #25(b)(i).
+- The probe is reverted and the game install re-synced and verified
+  (Cost back to 750, 1139 entries, Workshop metadata intact).
 
 ## Handovers (append newest at the end of this section)
 
@@ -249,3 +267,26 @@ Item lifecycle:
   to cover `scripts/` behaviour, plus item #23 (DLC scenario namespaces).
   Item #25 (merge-vs-replace + retiring the 17 core overrides) is the
   biggest open design question and is worth its own session.
+
+2026-07-24 — session on item #25(a), merge-vs-replace:
+- Version `v1.2.1`. **Answered in game: the engine MERGES.** A partial
+  override is filled in from the base entry, so the 11 drive overrides were
+  working all along (notes rows 24-25).
+- The probe was `Project_CavityDrive` reduced to the broken shape plus
+  `researchCost: 4242`. In game it showed that cost *and* the base prereq
+  and base category — fields the probe never supplied.
+- Consequence worth flagging: because merging works, **partial is now the
+  better form** for those 11. The v1.1.3 full objects pin base cost,
+  prereqs and deltaUnlockChance, so a future game patch to those projects
+  would be silently ignored. Reopened as item #25(b)(i) — not actioned,
+  because it reverses a decision taken with less evidence.
+- The playtest also confirmed the unlock chances fire: Advanced Cavity
+  Drive displayed 100% where vanilla caps at 20%.
+- Probe reverted and re-synced; installed Cost back to 750, 1139 entries,
+  Workshop metadata intact. Branch `test-override-semantics` is obsolete
+  and must never be merged.
+- Verified: `pytest` 19 passed, lockstep green, installed copy inspected
+  directly.
+- Next: item #25(b) in full — (i) partial vs full for the 11, (ii) what to
+  do about the hab/region/effect overrides. Then Phase 4 (harness depth +
+  DLC namespaces).
