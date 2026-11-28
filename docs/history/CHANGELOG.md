@@ -6,6 +6,40 @@ what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
 
+## v1.9.0 — 2026-11-28
+
+A tool for the question "why can I not find this project in the game?", and
+the reason the answer was not obvious.
+
+**The game shows `displayName`, not `friendlyName`.** The user searched the
+in-game research list for "Hiding" and "plain" and found nothing, although
+`Project_HidingInPlainSight_Beginner` exists in the data. It exists under a
+third name: `TIProjectTemplate.displayName.<dataName>` renders it as "Mission
+Control Usage Masked - Basic". `friendlyName` is a JSON field that scripts use
+and the game never displays. Comparing the two across the template: 1047 of
+1139 projects agree, **81 differ**, and 11 have no mod `displayName` at all
+because those are the base-derived drive overrides that inherit theirs. Most
+differences are cosmetic; some are substantive — `Project_25mmAutocannon` is
+"25mm Light Rapid Autocannon" in JSON and "25mm Light Rapid **ETC** Autocannon"
+in game. Whether `friendlyName` should be generated from `displayName` or
+dropped is item #28, deliberately not decided here.
+
+`tiv find <pattern>` (`scripts/analysis/find_project.py`) searches all three
+names, prints the in-game name beside each match, marks `[name mismatch]` where
+the JSON and the game disagree, and on no match suggests the near misses —
+`tiv find SpacTugs` now points at `Project_SpaceTugs -> Space Tugs` instead of
+returning nothing. Two tests cover the matching and the suggestion. The rule
+"the game shows `displayName`, never `friendlyName`" was promoted to golden rule
+2 in `AGENTS.md`, because "the project does not exist" is a wrong answer that
+costs a session.
+
+Also in this release: notes row 37 records that the vanilla `.en` files
+annotate their own `{N}` specifiers, corroborating golden rule 3 for every
+specifier except `{18}`, where the vanilla comment ("value as percentage
+increase") and our inherited table (inverse multiplicative) disagree by a
+factor of two at `value: 0.5`. That is item #3 and needs an in-game reading,
+not another document.
+
 ## v1.8.0 — 2026-11-28
 
 A place for recovery artefacts, and a rule that keeps it from becoming the

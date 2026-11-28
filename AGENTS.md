@@ -20,7 +20,13 @@ else lives in the docs index at the bottom — read those on demand.
    answer is 0 (notes rows 2-3). Always widen the namespace before
    "fixing" data.
 
-2. **`{N}` localization specifiers appear in effect descriptions and
+2. **The game shows `displayName`, never `friendlyName`.** A project's
+   in-game name comes from `TIProjectTemplate.displayName.<dataName>`; the
+   `friendlyName` field in the JSON is not displayed, and the two disagree on
+   81 of 1139 projects (notes row 38). Use `tiv find <pattern>` — it searches
+   all three names — before telling anyone a project "does not exist".
+
+3. **`{N}` localization specifiers appear in effect descriptions and
    nowhere else.** They were found only in
    `Mods/Localization/en/TIEffectTemplate.en` (73×`{3}`, 28×`{8}`,
    8×`{18}`, 14×`{0}`); the other 15 `.en` files contain zero (notes
@@ -28,7 +34,7 @@ else lives in the docs index at the bottom — read those on demand.
    `{3}`, or the game renders `112%` (notes row 5). Do not add
    placeholders to project/weapon/drive summary text.
 
-3. **`Mods/` is the only writable mod location.** `Game-ModsDir` and
+4. **`Mods/` is the only writable mod location.** `Game-ModsDir` and
    `Game-ModsDir-Localization` are symlinks into the game's
    `StreamingAssets` — the installation, read-only from our side.
    `sync_mods.sh` then pushes `Mods/` into the live

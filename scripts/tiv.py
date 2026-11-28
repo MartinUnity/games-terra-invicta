@@ -121,6 +121,10 @@ COMMANDS: dict[str, Command] = {
         _py("scripts/tools/backup_audit.py"),
         "audit backup/ against its approved snapshot names (--strict)",
     ),
+    "find": Command(
+        _py(f"{ANALYSIS}/find_project.py"),
+        "find a project by dataName, friendlyName or in-game display name",
+    ),
     "game-log": Command(
         _py(f"{ANALYSIS}/game_log.py"),
         "read the game's live Player.log: mod load, merged templates, "
@@ -221,7 +225,7 @@ COMMANDS: dict[str, Command] = {
 GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
-        "game-log", "backup", "weapons", "armor", "drives",
+        "find", "game-log", "backup", "weapons", "armor", "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
     ]),

@@ -324,6 +324,43 @@ def test_deprecated_scripts_still_parse():
 BACKUP_AUDIT = REPO / "scripts" / "tools" / "backup_audit.py"
 
 
+FINDER = REPO / "scripts" / "analysis" / "find_project.py"
+
+
+def test_find_project_reports_the_in_game_name():
+    """The finder must show the display name, which is what the game displays.
+
+    This exists because the dataName and the in-game name can share nothing:
+    `Project_HidingInPlainSight_Beginner` is "Mission Control Usage Masked -
+    Basic" in game (notes row 38), so searching the game for the name in the
+    JSON finds nothing.
+    """
+    proc = subprocess.run(
+        [sys.executable, str(FINDER), "hiding"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr[-1500:]
+    assert "Project_HidingInPlainSight_Beginner" in proc.stdout
+    assert "Mission Control Usage Masked - Basic" in proc.stdout
+    assert "name mismatch" in proc.stdout
+
+
+def test_find_project_suggests_a_near_miss():
+    """A typo must get a suggestion, not a blank screen."""
+    proc = subprocess.run(
+        [sys.executable, str(FINDER), "SpacTugs"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 1
+    assert "Project_SpaceTugs" in proc.stderr
+
+
 def test_backup_dir_holds_only_approved_artefacts():
     """`backup/` is gitignored, so the harness is the only thing watching it.
 
