@@ -1,3 +1,20 @@
+## v2.36.0 — 2026-11-29
+
+A retired nickname, and a repair that hits only what it was aimed at.
+
+**"Maelstrom" is retired.** It was the one nickname the author could not place,
+and it had spread to 18 places — a name (`Resonant Maelstrom Turret`), a quoted
+marketing nickname (`Hypervelocity Kinetic Cannon "Maelstrom"`) and prose. `N11`
+now refuses it in any field, so a later run cannot quietly reintroduce it.
+
+**`--only` did nothing useful until it filtered before `--limit`.** Repairing 52
+stranded rungs reported "nothing pending" for most of them: the limit sliced the
+alphabetical rejected list first, and the wanted names fell outside it. The
+filter now runs first, which is what makes a rule change affordable — a stranded
+entry is one call, not a re-draft of the run it sits in.
+
+Notes row 72, row 73.
+
 ## v2.35.0 — 2026-11-29
 
 A rung's number lives in the data, so the writer does not choose it.

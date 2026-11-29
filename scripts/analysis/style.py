@@ -78,6 +78,14 @@ BANNED_TERMS = (
 # first-person ("We track signs of alien activity ...") and in-world news
 # ("China seeks hegemony over all of East Asia.") -- never an imperative, and
 # never the third-person "Develops ..." the old model produced 1128 times.
+# Names the mod has retired. "Maelstrom" was the one nickname the author
+# could not place -- it reached 18 entries as a name, as a quoted marketing
+# nickname ("Hypervelocity Kinetic Cannon \"Maelstrom\"") and inside prose --
+# and the decision is to drop it entirely rather than keep a word nobody
+# chose twice the same way. Recorded as a rule so a later run cannot bring
+# it back (notes row 73).
+RETIRED_NAMES = ("maelstrom",)
+
 TASK_VERBS = (
     "Develop", "Develops", "Improve", "Improves", "Increase", "Increases",
     "Automate", "Automates", "Build", "Builds", "Research", "Researches",
@@ -285,6 +293,12 @@ def _check_text(fields: tuple, facts: str, fail,
         for term in BANNED_TERMS:
             if re.search(rf"\b{re.escape(term.strip())}\b", lowered):
                 fail("T1", f"{field} uses internal vocabulary: {term!r}")
+        for retired in RETIRED_NAMES:
+            if re.search(rf"\b{re.escape(retired)}\b", lowered):
+                fail(
+                    "N11",
+                    f"{field} uses the retired name {retired.title()!r}",
+                )
         allowed = set(_numbers(facts))
         # A name is allowed its designation: `Heavy Railgun Battery Mk2` has a
         # digit that no facts line prints, and the base game names 48 of 70

@@ -1984,3 +1984,59 @@ def test_repair_treats_a_chain_taken_name_as_a_rejection(describe, job,
     item = repair.result(name)
     assert item["verdict"] == "pass"
     assert item["candidate"]["displayName"] == "Intermediate Signal Masking"
+
+
+def test_only_selects_targets_beyond_the_limit_s_alphabetical_cut(
+        describe, job, tmp_path):
+    """`--only` has to filter before `--limit`, or it silently does nothing.
+
+    Measured: repairing 52 stranded rungs with `--only` reported "nothing
+    pending" for most of them, because the limit sliced the alphabetical
+    rejected list first and the wanted names fell outside it (notes row 72).
+    """
+    reviews = tmp_path / "reviews"
+    names = ["Project_A_First", "Project_Z_Last"]
+    stale = job.Run.create(names, model="test", style_version="test",
+                           prompt_sha="0", parent=str(reviews))
+    empty = {"kind": "project", "prereqs": [], "unlocks": [],
+             "effects": [], "stats": {}}
+    for name in names:
+        stale.record(name, {
+            "dataName": name, "status": "failed", "verdict": "fail",
+            "problems": [{"rule": "T2", "message": "stale"}],
+            "candidate": {"displayName": "Xenology Field Station",
+                          "summary": "A station that studies alien biology.",
+                          "description": None},
+            "bundle": empty, "raw": "{}",
+        })
+
+    describe.main(
+        ["--repair", "--run", str(stale.root), "--limit", "1",
+         "--only", "Project_Z_Last"],
+        chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
+        reviews=str(reviews),
+    )
+    repair = job.Run.latest(str(reviews))
+    assert repair.manifest["items"].keys() == {"Project_Z_Last"}
+
+
+def test_retired_name_is_refused_anywhere_it_appears():
+    """Maelstrom was retired as a content decision, so it is a gate rule.
+
+    18 entries carried it -- as a name, as a quoted marketing nickname and
+    inside prose -- and a re-draft that quietly reintroduced it would undo
+    the decision without anyone noticing (notes row 73).
+    """
+    style = _load("style_under_test9", STYLE)
+    line = "A turret that fires resonant kinetic slugs at close range."
+    for name, text in (
+        ("Resonant Maelstrom Turret Mk3", line),
+        ("Resonant Array Turret Mk3",
+         "A turret that carries the old Maelstrom lineage forward."),
+    ):
+        problems = style.check(name, None, text, facts="",
+                               summary_required=False, shape="line")
+        assert "N11" in [p["rule"] for p in problems], (name, problems)
+    clean = style.check("Resonant Array Turret Mk3", None, line, facts="",
+                        summary_required=False, shape="line")
+    assert not [p for p in clean if p["rule"] == "N11"], clean

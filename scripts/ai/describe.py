@@ -626,7 +626,8 @@ def cliche_problems(results: dict) -> dict[str, list]:
 
 
 def plan_repair(source, context, limit: int, deslop: bool = False,
-                taken: dict | None = None) -> tuple[list[str], dict]:
+                taken: dict | None = None,
+                only: list[str] | None = None) -> tuple[list[str], dict]:
     """What a repair pass would attempt, and what to tell the model about it.
 
     The complaints are re-graded rather than read from the run: a draft that
@@ -642,7 +643,13 @@ def plan_repair(source, context, limit: int, deslop: bool = False,
                 results[name] = (result, reasons.get(name, []))
         for name, problems in cliche_problems(results).items():
             reasons.setdefault(name, []).extend(problems)
-    rejected = list(reasons)[: max(limit, 0)]
+    # Filter before the limit, or `--only` names outside the first N are
+    # silently dropped and the run reports "nothing pending".
+    rejected = list(reasons)
+    if only:
+        keep = set(only)
+        rejected = [name for name in rejected if name in keep]
+    rejected = rejected[: max(limit, 0)]
     previous_map = {}
     for name in rejected:
         previous = dict(source.result(name))
@@ -667,7 +674,7 @@ def prepare(args, context, model, reviews: str, parser, taken=None):
             parser.error("no run to repair")
         rejected_all = rejected_items(source, context, taken)
         names, previous_map = plan_repair(source, context, args.limit,
-                                          args.deslop, taken)
+                                          args.deslop, taken, args.only)
         if not names:
             print(f"nothing to repair in {os.path.basename(source.root)}")
             return None
@@ -849,6 +856,8 @@ def main(
     parser.add_argument("--regrade", action="store_true",
                         help="accept recorded failures that pass today's "
                              "gate, so a resume does not re-draft them")
+    parser.add_argument("--only", nargs="+", default=None, metavar="NAME",
+                        help="restrict this pass to these dataNames")
     parser.add_argument("--taken-from", action="append", default=None,
                         metavar="RUN",
                         help="treat names accepted in this run as taken, so a "
@@ -904,6 +913,11 @@ def main(
     run, previous_map, pending = prepared
     if pending is None:
         pending = run.pending()[: max(args.limit, 0)]
+    if args.only:
+        # A rule change can strand a few entries in a large run; re-drafting
+        # the rest of that run's failures would pay for unrelated work.
+        keep = set(args.only)
+        pending = [name for name in pending if name in keep]
 
     if not pending:
         print("nothing pending")

@@ -829,7 +829,13 @@ class Context:
             shape="line" if hardware else "prose",
         )
         proposed = (candidate.get("displayName") or "").strip()
-        rule = bundle.get("name_rule") or {}
+        # Derived, not read: a draft recorded before this rule existed stores
+        # `name_rule: free`, and the rung is in the dataName either way. A rung
+        # also outranks the hardware-name rule, because the mark has to be on
+        # every rung whether or not the item underneath carries one.
+        rule = self._ladder_rule(name)
+        if rule.get("kind") != "ladder":
+            rule = bundle.get("name_rule") or rule
         mark = rule.get("mark") if rule.get("kind") == "ladder" else None
         if mark and proposed and not re.search(
             rf"\b{re.escape(mark)}$", proposed, re.IGNORECASE
