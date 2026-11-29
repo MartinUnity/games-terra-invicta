@@ -1,3 +1,30 @@
+## v2.48.0 — 2026-11-29
+
+Deslop can see a cliché that stands alone.
+
+`cliche_problems` grouped drafts by opening and flagged a group only when it
+held twenty entries, counted **within one run**. A run holds sixteen, so a
+small repair pass could never fire: two runs reported "nothing to repair" while
+seven of their descriptions opened "We have spent …", "The work is …" or "We
+refine …".
+
+The phrase list is the measurement — the eight phrases account for 312 of the
+1,139 shipped descriptions and 0 of the base game's 60 — so the entry no longer
+needs company to be a defect. The 300-entry pass already in flight is
+unaffected; these seven are queued behind it.
+
+Notes row 87.
+
+### v2 close-out scope (decided this session)
+
+The 2.x series closes with the save-breaking work, so that v3 starts clean:
+#31 (`dataName` migration), #33 (`displayName` for the 11 inherited overrides)
+and #32 (peer-level balance audit) are in, plus the finishing text work (#34,
+#28(b)). Deferred to v3: #20-#22 (missile variants, MRK 1-3 ETC guns,
+tech-tree moves) and #35(c), the overall weapon-damage power level — the mod is
+deliberately a research-triage game, so the ceiling is a v3 balance subject
+with #32's tooling behind it.
+
 ## v2.47.0 — 2026-11-29
 
 `friendlyName` and the display name were one entry apart for 217 entries.

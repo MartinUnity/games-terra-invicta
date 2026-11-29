@@ -1804,22 +1804,30 @@ def test_openings_report_counts_a_habit_across_the_batch():
         "only accepted drafts count"
 
 
-def test_deslop_repairs_a_habit_only_at_scale(describe):
-    """One entry opening "We refine the ..." is a sentence, not a defect.
+def test_deslop_flags_a_measured_opening_without_needing_company(describe):
+    """The phrase list is the measurement, so one entry is enough.
 
-    The repair reason exists for the twenty-ninth, so the threshold is the
-    point: below it, re-drafting would burn a call on nothing (notes row 64).
+    This used to require twenty entries *in the same run*; a run holds sixteen,
+    so a small repair pass could never flag anything and reported "nothing to
+    repair" for seven real offenders (notes row 87).
     """
     def result(n):
         return {"verdict": "pass",
                 "candidate": {"description": f"We refine the seam {n}."}}
-    many = {f"P{n}": (result(n), []) for n in range(21)}
-    problems = describe.cliche_problems(many)
-    assert len(problems) == 21
+
+    one = {"P0": (result(0), [])}
+    problems = describe.cliche_problems(one)
+    assert list(problems) == ["P0"]
     assert problems["P0"][0]["rule"] == "S6"
-    assert "20 other entries" in problems["P0"][0]["message"]
-    few = {f"P{n}": (result(n), []) for n in range(3)}
-    assert describe.cliche_problems(few) == {}
+    assert "measured filler opening" in problems["P0"][0]["message"]
+
+    clean = {"P0": ({"verdict": "pass",
+                     "candidate": {"description": "The seam is welded."}}, [])}
+    assert describe.cliche_problems(clean) == {}
+
+    # A draft that already has a reason is not double-charged for its opening.
+    charged = {"P0": (result(0), [{"rule": "D2", "message": "too short"}])}
+    assert describe.cliche_problems(charged) == {}
 
 
 def test_live_grading_and_recheck_agree_on_shape(context):

@@ -608,14 +608,20 @@ CLICHES = (
 
 
 def cliche_problems(results: dict) -> dict[str, list]:
-    """Drafts that open the same way as hundreds of others.
+    """Drafts that open with one of the measured filler openings.
 
     Deliberately a *repair* reason and not a gate rule: a gate judges one entry
     and cannot see that 99 descriptions start "We refine the ...", but shipping
     that is the "one author on one afternoon" complaint the phase exists to
     fix. Base game: 0 of 60 descriptions open with any of these (notes row 64).
+
+    The phrases are the measurement, so the entry does not need company to be a
+    defect. It used to need it: an opening was flagged only when twenty entries
+    *in the same run* shared it, and a run holds sixteen, so the rule could not
+    fire for small runs -- seven descriptions sat unrepaired through two runs
+    while the pass reported "nothing to repair" (v2.48.0, notes row 87).
     """
-    groups: dict[str, list[str]] = {}
+    out = {}
     for name, (result, problems) in results.items():
         if problems:
             continue
@@ -623,18 +629,13 @@ def cliche_problems(results: dict) -> dict[str, list]:
                 or "").lower()
         for phrase in CLICHES:
             if text.startswith(phrase):
-                groups.setdefault(phrase, []).append(name)
+                out.setdefault(name, []).append({
+                    "rule": "S6",
+                    "message": f"description opens with {phrase!r}, one of "
+                               f"the measured filler openings (312 of 1,139 "
+                               f"shipped descriptions; base game 0 of 60)",
+                })
                 break
-    out = {}
-    for phrase, names in groups.items():
-        if len(names) < 20:
-            continue
-        for name in names:
-            out.setdefault(name, []).append({
-                "rule": "S6",
-                "message": f"description opens with {phrase!r}, the same "
-                           f"opening as {len(names) - 1} other entries",
-            })
     return out
 
 
