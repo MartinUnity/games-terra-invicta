@@ -27,6 +27,7 @@ are always written.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -118,6 +119,41 @@ def plan_entry(context, item: dict) -> list[dict]:
         edits.append({"name": name, "key": key, "field": field,
                       "value": value, "action": "set"})
     return edits
+
+
+def base_data_names(template: str) -> set[str]:
+    """dataNames the base game already defines for this template.
+
+    Such an entry is an override: the mod re-declares it to change one
+    number, and everything it omits comes from the base file. Writing a
+    `description` or `friendlyName` into it pins an inherited value, so a
+    later game patch to that entry would be silently ignored -- the contract
+    `test_overrides_carry_only_the_fields_they_change` guards (notes row 77).
+    """
+    path = os.path.join(bundle_module.BASE, f"{template}.json")
+    if not os.path.exists(path):
+        return set()
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            entries = json.load(handle)
+    except ValueError:
+        return set()
+    return {entry["dataName"] for entry in entries
+            if isinstance(entry, dict) and entry.get("dataName")}
+
+
+@functools.lru_cache(maxsize=None)
+def entry_blocks(path: str) -> frozenset:
+    """dataNames that actually have a block in a mod template file.
+
+    A name can reach the merge without one -- `Project_StraitofGibraltar-
+    Crossing` is referenced as a prerequisite but never defined -- and
+    writing localization for it creates an orphan key the game cannot show
+    (notes row 77).
+    """
+    if not os.path.exists(path):
+        return frozenset()
+    return frozenset(json_blocks(read_lines(path)))
 
 
 def apply_edits(lines: list[str], edits: list[dict]) -> tuple[list[str], list]:
@@ -422,6 +458,13 @@ def plan_json(eligible: list[dict], context, args,
         template = template_for(context, item["dataName"])
         if template is None:
             continue
+        if item["dataName"] in base_data_names(template):
+            # An override owns one number; its name and description are
+            # inherited, and pinning them would freeze a base-game value.
+            json_counts["override skipped"] = (
+                json_counts.get("override skipped", 0) + 1
+            )
+            continue
         path = json_path(template, args.mods)
         if not os.path.exists(path):
             continue
@@ -509,6 +552,23 @@ def main(argv: list[str] | None = None) -> int:
             refused.append((name, f"fails today's gate ({rules})"))
         else:
             eligible.append(item)
+
+    # A name with no block in the template file cannot be shown: writing its
+    # localization creates an orphan key. One such name reached the merge as a
+    # prerequisite reference (notes row 77).
+    kept = []
+    for item in eligible:
+        template = template_for(context, item["dataName"])
+        if template and item["dataName"] not in entry_blocks(
+            json_path(template, args.mods)
+        ):
+            refused.append((
+                item["dataName"],
+                f"no entry block in Mods/{template}.json",
+            ))
+            continue
+        kept.append(item)
+    eligible = kept
 
     eligible, duplicates = without_collisions(eligible, context, args)
     for name, why in duplicates:

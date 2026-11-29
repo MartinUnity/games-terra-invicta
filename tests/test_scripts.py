@@ -1473,17 +1473,37 @@ def test_rename_candidates_are_only_the_names_that_break_a_rule(describe,
 
     Measured: the model keeps a name unless it is clearly wrong, so asking all
     1,153 entries to reconsider produces 42 kept names out of 69 and a handful
-    of new defects. Asking the 58 that fail a naming rule today produces only
-    work that is needed.
+    of new defects. Asking only the entries that fail a naming rule today
+    produces only work that is needed.
+
+    Driven from a stub rather than from whatever Mods/ currently ships. This
+    test used to assert that the shipped "... - Tier 0" name was a candidate,
+    which stopped being true the moment that name was fixed -- it was measuring
+    the data instead of the rule.
     """
-    candidates = describe.rename_candidates(context)
-    assert "Project_PointDefenseArray_T0" in candidates, "Tier 0 is a tell"
-    assert "Project_Accordance" not in candidates, "a plain name is not work"
-    problems = candidates["Project_PointDefenseArray_T0"]["problems"]
+
+    class _Stub:
+        def __init__(self, names):
+            self.names = names
+
+        def mod_names(self):
+            return list(self.names)
+
+        def in_game_name(self, name):
+            return self.names[name]
+
+    stub = _Stub({
+        "Project_Tiered": "Point Defense Array - Tier 0",
+        "Project_Plain": "Signal Masking",
+    })
+    candidates = describe.rename_candidates(stub)
+    assert list(candidates) == ["Project_Tiered"], candidates
+    problems = candidates["Project_Tiered"]["problems"]
     assert "N8" in [p["rule"] for p in problems], problems
+
     prompt = describe.build_prompt(
         context.bundle("Project_PointDefenseArray_T0"), context,
-        candidates["Project_PointDefenseArray_T0"],
+        candidates["Project_Tiered"],
     )
     assert "PREVIOUS ATTEMPT WAS REJECTED" in prompt
     assert "N8" in prompt, "the rename prompt names the rule that failed"

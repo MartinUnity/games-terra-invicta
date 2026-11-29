@@ -1,6 +1,7 @@
 [
   {
     "dataName": "25mmAutocannon_LightRapid",
+    "description": "Hull-mounted rapid-fire autocannon for a single crew, useful in a defensive role or against unarmored targets.",
     "friendlyName": "25mm Light Rapid Autocannon",
     "mount": "OneHull",
     "requiredProjectName": "Project_25mmAutocannon",
@@ -49,7 +50,8 @@
   },
   {
     "dataName": "155mmAutocannon_ETC",
-    "friendlyName": "155mm Heavy ETC Autocannon",
+    "description": "Hull-mounted autocannon with ETC targeting, firing short salvoes against unarmored or distant targets.",
+    "friendlyName": "155mm ETC Autocannon",
     "mount": "OneHull",
     "requiredProjectName": "Project_155mmAutocannon_ETC",
     "crew": 1,
@@ -91,6 +93,7 @@
   },
   {
     "dataName": "18mmMinigun_ETC",
+    "description": "Hull-mounted 18mm minigun that fires rapid salvoes against lightly armored targets, useful in defensive and escort roles.",
     "friendlyName": "18mm Minigun ETC",
     "mount": "OneHull",
     "requiredProjectName": "Project_18mmMinigun_ETC",
@@ -133,7 +136,8 @@
   },
   {
     "dataName": "HypervelocityKineticCannon_Maelstrom",
-    "friendlyName": "Hypervelocity Kinetic Cannon \"Maelstrom\"",
+    "description": "Nose-mounted kinetic cannon for attack, firing high-velocity rounds against lightly armored targets.",
+    "friendlyName": "Hypervelocity Kinetic Cannon",
     "mount": "OneNose",
     "requiredProjectName": "Project_HypervelocityKineticCannon_Maelstrom",
     "crew": 2,
@@ -175,7 +179,8 @@
   },
   {
     "dataName": "HypervelocityKineticCannon_Maelstrom_Two",
-    "friendlyName": "Hypervelocity Kinetic Cannon \"Maelstrom\". Version Two",
+    "description": "Nose-mounted kinetic cannon built for attack duty, firing high-velocity salvoes with a large magazine and short cooldown for nose-mounted combat roles.",
+    "friendlyName": "Hypervelocity Kinetic Cannon Mk2",
     "mount": "OneNose",
     "requiredProjectName": "Project_HypervelocityKineticCannon_Maelstrom_Two",
     "crew": 2,
@@ -217,7 +222,8 @@
   },
   {
     "dataName": "HypervelocityKineticCannon_Maelstrom_Three",
-    "friendlyName": "Hypervelocity Kinetic Cannon \"Maelstrom\". Version Three",
+    "description": "Nose-mounted kinetic cannon for attack, firing high-velocity rounds in salvos and feeding from a magazine for sustained engagements.",
+    "friendlyName": "Hypervelocity Kinetic Cannon Mk3",
     "mount": "OneNose",
     "requiredProjectName": "Project_HypervelocityKineticCannon_Maelstrom_Three",
     "crew": 2,
@@ -259,7 +265,8 @@
   },
   {
     "dataName": "ResonantMaelstrom",
-    "friendlyName": "Resonant Maelstrom Turret",
+    "description": "Hull-mounted turret firing dual-barrel kinetic shots in rapid salvos, useful for sustained fire against unarmored targets.",
+    "friendlyName": "Resonant Dual-fire Turret",
     "mount": "OneHull",
     "requiredProjectName": "Project_ResonantMaelstrom",
     "crew": 3,
@@ -301,7 +308,8 @@
   },
   {
     "dataName": "ResonantMaelstrom_Two",
-    "friendlyName": "Resonant Maelstrom Turret Version Two",
+    "description": "High-velocity kinetic turret that delivers salvo fire against hostile targets, fitted to one hull and crewed by a small team.",
+    "friendlyName": "Kinetic Salvo Turret Mk2",
     "mount": "OneHull",
     "requiredProjectName": "Project_ResonantMaelstrom_Two",
     "crew": 3,
@@ -343,7 +351,8 @@
   },
   {
     "dataName": "ResonantMaelstrom_Three",
-    "friendlyName": "Resonant Maelstrom Turret Version Three",
+    "description": "Hull-mounted turret that fires salvo shots in attack mode, fitting a defensive or offensive role on a single hull.",
+    "friendlyName": "Resonant Turret Mk3",
     "mount": "OneHull",
     "requiredProjectName": "Project_ResonantMaelstrom_Three",
     "crew": 3,
@@ -385,7 +394,8 @@
   },
   {
     "dataName": "140mmTungstenAutocannon_ETC",
-    "friendlyName": "140mm Tungsten Autocannon ETC",
+    "description": "Hull-mounted autocannon firing tungsten rounds at high velocity for improved armor penetration, useful against armored targets.",
+    "friendlyName": "140mm Tungsten Autocannon",
     "mount": "OneHull",
     "requiredProjectName": "Project_140mmTungstenAutocannon_ETC",
     "crew": 2,
@@ -427,7 +437,8 @@
   },
   {
     "dataName": "280mmAutocannon_LIPC",
-    "friendlyName": "280mm Autocannon LIPC",
+    "description": "Rapid-fire laser-induced plasma channel autocannon mounted on a hull, firing salvoes of high-velocity projectiles for armor-penetrating fire.",
+    "friendlyName": "280mm LIPC Autocannon",
     "mount": "OneHull",
     "requiredProjectName": "Project_280mmAutocannon_LIPC",
     "crew": 2,
@@ -469,6 +480,7 @@
   },
   {
     "dataName": "RailDriver_Small",
+    "description": "Compact railgun for a single-hull mount, firing salvoes of dense kinetic penetrators at high velocity for ship-to-ship engagements against lightly armored targets.",
     "friendlyName": "Rail Driver (Small)",
     "mount": "OneHull",
     "requiredProjectName": "Project_RailDriver",
@@ -519,7 +531,8 @@
   },
   {
     "dataName": "RailDriver_Medium",
-    "friendlyName": "Rail Driver (Medium)",
+    "description": "Medium-calibre railgun platform for sustained fire in fleet engagements, mounting on two hulls side by side.",
+    "friendlyName": "Medium Rail Driver",
     "mount": "TwoHullHoriz",
     "requiredProjectName": "Project_RailDriver",
     "crew": 2,
@@ -569,7 +582,8 @@
   },
   {
     "dataName": "RailDriver_Large",
-    "friendlyName": "Rail Driver (Large)",
+    "description": "Heavy railgun battery for large hulls, firing salvoes of high-velocity kinetic rounds against armored targets.",
+    "friendlyName": "Large Rail Driver",
     "mount": "FourHull",
     "requiredProjectName": "Project_RailDriver",
     "crew": 3,
@@ -619,6 +633,7 @@
   },
   {
     "dataName": "RotaryKineticDriver_Small",
+    "description": "Rotary-barrel kinetic driver that cycles multiple barrels for rapid fire, useful against point-defence and light targets.",
     "friendlyName": "Rotary Kinetic Driver - Light",
     "mount": "OneHull",
     "requiredProjectName": "Project_RotaryKineticDriver",
@@ -669,7 +684,8 @@
   },
   {
     "dataName": "RotaryKineticDriver_Medium",
-    "friendlyName": "Rotary Kinetic Driver - Standard",
+    "description": "Medium rotary kinetic driver for hull-mounted use, firing rapid salvoes of light projectiles against lightly armoured ships and incoming missiles.",
+    "friendlyName": "Rotary Kinetic Driver - Medium",
     "mount": "TwoHullHoriz",
     "requiredProjectName": "Project_RotaryKineticDriver",
     "crew": 2,
@@ -719,6 +735,7 @@
   },
   {
     "dataName": "RotaryKineticDriver_Large",
+    "description": "A heavy rotary kinetic driver for large hulls, firing salvos at medium engagement ranges against warships and incoming ordnance.",
     "friendlyName": "Rotary Kinetic Driver - Heavy",
     "mount": "FourHull",
     "requiredProjectName": "Project_RotaryKineticDriver",

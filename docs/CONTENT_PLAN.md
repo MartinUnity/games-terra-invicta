@@ -11,6 +11,12 @@ have been the single most-reported inconsistency in the mod.
 **Phase B** builds the tooling that stops the *next* additions from being
 overpowered or dead on arrival.
 
+**Status (v2.39.0):** Phase A is written and synced. 1,383 entries were
+drafted from their own facts; 29 refusals at the door were our own rules and are
+fixed (v2.31.0-v2.38.0). The 305 cliché openings ("We refine the …") remain an
+opt-in `describe --repair --deslop` pass; `dataName` migration (#31) and the
+balance audit (#32) are Phase B.
+
 ## Decisions taken (2026-11-28, by the user)
 
 | Decision | Choice | Why |

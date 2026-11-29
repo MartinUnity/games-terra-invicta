@@ -1,7 +1,8 @@
 [
   {
     "dataName": "MiniaturizedMassLaserDefenseArray_I",
-    "friendlyName": "Miniaturized Mass Laser Defense Array I",
+    "description": "Hull-mounted laser defense array that intercepts incoming threats with short-cooldown pulses, fitting a defensive role rather than an attack role.",
+    "friendlyName": "Miniaturized Mass Laser Defense Array Mk1",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 1,
@@ -33,7 +34,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseArray_II",
-    "friendlyName": "Miniaturized Mass Laser Defense Array II",
+    "description": "Hull-mounted laser defense array crewed by a single operator, built to intercept incoming threats with a short cooldown and light mass rather than to attack.",
+    "friendlyName": "Miniaturized Mass Laser Defense Array Mk2",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 2,
@@ -65,7 +67,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseArray_III",
-    "friendlyName": "Miniaturized Mass Laser Defense Array III",
+    "description": "Hull-mounted laser defense array that intercepts incoming threats for a single hull, fitting a defensive role rather than an attack-oriented weapon.",
+    "friendlyName": "Miniaturized Mass Laser Defense Array Mk3",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -97,7 +100,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_I",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome I",
+    "description": "Compact hull-mounted laser defense dome that intercepts incoming threats, providing a defensive laser screen for a single hull.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk1",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -129,7 +133,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_II",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome II",
+    "description": "Hull-mounted laser defense dome that fires rapid interception pulses to protect the ship against incoming threats, fitting a defensive role on a single hull.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk2",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -161,7 +166,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_III",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome III",
+    "description": "A laser defense dome mounted on a single hull, crewed by one operator to intercept incoming threats with rapid-fire bursts.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk3",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -193,7 +199,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_IV",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome IV",
+    "description": "Hull-mounted laser defense dome that fires short-wavelength shots to intercept incoming threats, crewed by a single operator.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk4",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -225,7 +232,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_V",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome V",
+    "description": "Hull-mounted laser defense dome that fires short-wavelength pulses to intercept incoming threats around the ship, cycling quickly enough to hold a defensive position.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk5",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -257,7 +265,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_VI",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome VI",
+    "description": "Hull-mounted laser defense dome that intercepts incoming threats with rapid short-wavelength shots, fitted to one hull and crewed by a single operator.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk6",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,
@@ -289,6 +298,7 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_VII",
+    "description": "Hull-mounted laser defense dome for a single crew, built to intercept incoming threats in a defensive role rather than as an attack-mode weapon.",
     "friendlyName": "Miniaturized Mass Laser Defense Dome VII",
     "mount": "OneHull",
     "crew": 1,
@@ -321,6 +331,7 @@
   },
   {
     "dataName": "40cmIRLaserBattery_RapidFire",
+    "description": "Hull-mounted infrared laser battery that fires rapidly in a sustained attack mode, useful for pressuring targets with infrared fire.",
     "friendlyName": "40cm IR Laser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
@@ -353,7 +364,8 @@
   },
   {
     "dataName": "40cmIRArcLaserBattery_RapidFire",
-    "friendlyName": "40 cm IR Arc Laser Battery Rapid Fire",
+    "description": "Rapid-fire infrared arc laser battery mounted on a single hull, delivering powerful beams against targets with a short cooldown.",
+    "friendlyName": "40cm IR Arc Laser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 10,
@@ -385,7 +397,8 @@
   },
   {
     "dataName": "40cmIRPhaserBattery_RapidFire",
-    "friendlyName": "40 cm IR Phaser Battery Rapid Fire",
+    "description": "Hull-mounted rapid-fire infrared phaser battery for attack, firing quick infrared shots at targets.",
+    "friendlyName": "40cm IR Phaser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 18,
@@ -417,7 +430,8 @@
   },
   {
     "dataName": "40cmGreenLaserBattery_RapidFire",
-    "friendlyName": "40 cm Green Laser Battery Rapid Fire",
+    "description": "Rapid-fire green laser battery mounted on a single hull, built for attack mode against targets.",
+    "friendlyName": "40cm Green Laser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 25,
@@ -449,7 +463,8 @@
   },
   {
     "dataName": "40cmGreenArcLaserBattery_RapidFire",
-    "friendlyName": "40 cm Green Arc Laser Battery Rapid Fire",
+    "description": "Rapid-fire green arc laser battery for hull mounting, built for fast, short-cooldown shots against unarmored targets.",
+    "friendlyName": "40cm Green Arc Laser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 32,
@@ -481,7 +496,8 @@
   },
   {
     "dataName": "40cmGreenPhaserBattery_RapidFire",
-    "friendlyName": "40 cm Green Phaser Battery Rapid Fire",
+    "description": "Rapid-fire green phaser battery mounted on a single hull, built for attack-mode engagements with quick cycling between shots.",
+    "friendlyName": "40cm Rapid-Fire Green Phaser Battery",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 39,
@@ -513,7 +529,8 @@
   },
   {
     "dataName": "40cmUVLaserBattery_RapidFire",
-    "friendlyName": "40 cm UV Laser Battery Rapid Fire",
+    "description": "Hull-mounted rapid-fire ultraviolet laser battery for attacking targets, with an enhanced firing rate and short cooldown.",
+    "friendlyName": "40cm UV Laser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 46,
@@ -545,7 +562,8 @@
   },
   {
     "dataName": "40cmUVArcLaserBattery_RapidFire",
-    "friendlyName": "40 cm UV Arc Laser Battery Rapid Fire",
+    "description": "Rapid-fire ultraviolet arc laser battery mounted on a hull, built for sustained attack against targets with a short cooldown.",
+    "friendlyName": "40cm UV Arc Laser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 53,
@@ -577,7 +595,8 @@
   },
   {
     "dataName": "40cmUVPhaserBattery_RapidFire",
-    "friendlyName": "40 cm UV Phaser Battery Rapid Fire",
+    "description": "Hull-mounted rapid-fire ultraviolet phaser battery for sustained attack, fitting a single hull.",
+    "friendlyName": "40cm UV Phaser Battery Rapid Fire",
     "mount": "OneHull",
     "crew": 2,
     "sortOrder": 60,
@@ -609,6 +628,7 @@
   },
   {
     "dataName": "2048cmBaseVioletLaserCannon",
+    "description": "Violet laser cannon for base defense, firing powerful beams against incoming threats to protect critical infrastructure.",
     "friendlyName": "2048 cm Base Violet Laser Cannon",
     "mount": "T3BaseDefense",
     "sortOrder": 82,
@@ -639,6 +659,7 @@
   },
   {
     "dataName": "4096cmBaseVioletLaserCannon",
+    "description": "A heavy violet laser cannon for base defense, firing powerful beams against incoming threats.",
     "friendlyName": "4096 cm Base Violet Laser Cannon",
     "mount": "FourHull",
     "sortOrder": 83,
@@ -669,7 +690,8 @@
   },
   {
     "dataName": "480cmIRArcLaserCannon_RapidFire",
-    "friendlyName": "480 cm IR Arc Laser Cannon Rapid Fire",
+    "description": "Rapid-fire infrared arc laser cannon for attack, mounted on nose vertical mounts and suited to high-energy shots against targets in the attack mode.",
+    "friendlyName": "480cm IR Arc Laser Cannon Rapid Fire",
     "mount": "TwoNoseVert",
     "crew": 5,
     "sortOrder": 14,
@@ -701,7 +723,8 @@
   },
   {
     "dataName": "480cmGreenArcLaserCannon_rapidFire",
-    "friendlyName": "480 cm Green Arc Laser Cannon Rapid Fire",
+    "description": "Rapid-fire green arc laser cannon for attack, mounted on the nose.",
+    "friendlyName": "480cm Green Arc Laser Cannon Rapid Fire",
     "mount": "TwoNoseVert",
     "crew": 5,
     "sortOrder": 36,
@@ -733,7 +756,8 @@
   },
   {
     "dataName": "480cmUVArcLaserCannon_rapidFire",
-    "friendlyName": "480 cm UV Arc Laser Cannon Rapid Fire",
+    "description": "Rapid-fire ultraviolet arc laser cannon for nose-mounted attack, using high-energy shots with a short cooldown against targets in the field.",
+    "friendlyName": "480cm UV Arc Laser Cannon Rapid Fire",
     "mount": "TwoNoseVert",
     "crew": 5,
     "sortOrder": 57,
@@ -765,7 +789,8 @@
   },
   {
     "dataName": "720cmIRArcLaserCannon_rapidFire",
-    "friendlyName": "720 cm IR Arc Laser Cannon Rapid Fire",
+    "description": "Rapid-fire infrared arc laser cannon for attack mode, fitted to a nose-angle mount.",
+    "friendlyName": "720cm IR Arc Laser Cannon Rapid Fire",
     "mount": "ThreeNoseAngle",
     "crew": 6,
     "sortOrder": 15,
@@ -797,7 +822,8 @@
   },
   {
     "dataName": "720cmGreenArcLaserCannon_rapidFire",
-    "friendlyName": "720 cm Green Arc Laser Cannon Rapid Fire",
+    "description": "Rapid-fire green arc laser cannon for attack, fitted to a nose-angle mount for sustained fire against targets.",
+    "friendlyName": "720cm Green Arc Rapid Fire Laser Cannon",
     "mount": "ThreeNoseAngle",
     "crew": 6,
     "sortOrder": 37,
@@ -829,7 +855,8 @@
   },
   {
     "dataName": "720cmUVArcLaserCannon_rapidFire",
-    "friendlyName": "720 cm UV Arc Laser Cannon Rapid Fire",
+    "description": "Rapid-fire ultraviolet arc laser cannon for attack, fitted to a three-nose angle mount and built for sustained high-power shots.",
+    "friendlyName": "720cm UV Arc Laser Cannon Rapid Fire",
     "mount": "ThreeNoseAngle",
     "crew": 6,
     "sortOrder": 58,
@@ -861,7 +888,8 @@
   },
   {
     "dataName": "240cmGreenArcLaserBattery",
-    "friendlyName": "240 cm Green Arc Laser Battery",
+    "description": "Attack-mode green arc laser battery mounted on two horizontal hulls, firing high-energy laser shots against hostile targets.",
+    "friendlyName": "240cm Green Arc Laser Battery",
     "mount": "TwoHullHoriz",
     "crew": 4,
     "sortOrder": 35,
@@ -893,6 +921,7 @@
   },
   {
     "dataName": "480cmGreenArcLaserBattery",
+    "description": "Heavy green arc laser battery for hull mounts, used in attack mode to deliver a high-power laser shot against targets.",
     "friendlyName": "480 cm Green Arc Laser Battery",
     "mount": "FourHull",
     "crew": 6,

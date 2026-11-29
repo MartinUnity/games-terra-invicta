@@ -1,7 +1,8 @@
 [
   {
     "dataName": "Digger",
-    "friendlyName": "Digger",
+    "description": "Compact light hull for a small crew, with a hull hardpoint and internal module space for short-range work.",
+    "friendlyName": "Digger Hull",
     "noseHardpoints": 0,
     "hullHardpoints": 1,
     "internalModules": 2,
@@ -106,6 +107,7 @@
   },
   {
     "dataName": "Junkraker",
+    "description": "Compact light hull for a single crew, carrying one internal module and hull hardpoints for light-duty patrol and quick engagements.",
     "friendlyName": "Junkraker",
     "noseHardpoints": 0,
     "hullHardpoints": 3,
@@ -216,7 +218,8 @@
   },
   {
     "dataName": "Twinspire_Mk_I",
-    "friendlyName": "Twinspire Mk I",
+    "description": "Compact light hull for small ships, with limited hardpoints and internal modules, a small crew and modest structural integrity.",
+    "friendlyName": "Twinspire Mk1",
     "noseHardpoints": 0,
     "hullHardpoints": 2,
     "internalModules": 2,
@@ -323,7 +326,8 @@
   },
   {
     "dataName": "Twinspire_Mk_II",
-    "friendlyName": "Twinspire Mk II",
+    "description": "Light hull built for small crews, carrying nose hardpoints and internal modules for patrol and light combat roles.",
+    "friendlyName": "Twinspire Mk2",
     "noseHardpoints": 2,
     "hullHardpoints": 0,
     "internalModules": 2,
@@ -430,7 +434,8 @@
   },
   {
     "dataName": "Twinspire_Mk_III",
-    "friendlyName": "Twinspire Mk III",
+    "description": "Hull that provides the structural frame for a small ship, carrying crew and a limited number of hardpoints for mounted systems.",
+    "friendlyName": "Twinspire Mk3",
     "noseHardpoints": 0,
     "hullHardpoints": 4,
     "internalModules": 1,
@@ -542,7 +547,8 @@
   },
   {
     "dataName": "Twinspire_Mk_IV",
-    "friendlyName": "Twinspire Mk IV",
+    "description": "Light hull for a small ship, with nose hardpoints for weapons and a single internal module, built for light crews and fast patrol work.",
+    "friendlyName": "Twinspire Mk4",
     "noseHardpoints": 3,
     "hullHardpoints": 0,
     "internalModules": 1,

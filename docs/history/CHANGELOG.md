@@ -1,3 +1,26 @@
+## v2.39.0 — 2026-11-29
+
+Phase A lands: 1,383 entries rewritten from their own facts.
+
+Every player-visible name, summary and description the mod authors is now
+written from the entry's own graph position, hardware stats and effect lines
+rather than by the 2B-parameter model that produced the originals in 2023.
+`apply` wrote **39 new localization lines, replaced 2,934 and left 957 alone**,
+plus 1,346 inline template descriptions and 1,365 `friendlyName`s.
+
+Three things had to be right first, and each was found by the door refusing to
+write: a project may carry its own hardware item's name, a rung's mark comes
+from its dataName, and `apply` parses every template before it writes (v2.37.0,
+v2.38.0). The first attempt wrote 30 unloadable files and reported success; the
+snapshot and git both held the originals.
+
+**Not in this release, deliberately:** the 305 descriptions that open with a
+cliché ("We refine the …") — that is an opt-in repair pass, ~5-6h of endpoint
+time, and the user has not called it. The `dataName` migration (#31) and the
+balance audit (#32) are Phase B.
+
+Numbers, and what was refused, in notes rows 77-78.
+
 ## v2.38.0 — 2026-11-29
 
 The apply wrote thirty templates the game could not load.

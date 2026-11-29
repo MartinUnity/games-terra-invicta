@@ -1,6 +1,7 @@
 [
   {
     "dataName": "MiniatureWaterHeatSink",
+    "description": "Compact heat sink that stores heat in water when the ship cannot radiate it into space, useful for smaller vessels with limited radiator capacity.",
     "displayName": "Miniature Water Heat Sink for small crafts",
     "heatCapacity_GJ": 25,
     "mass_tons": 60,
@@ -10,6 +11,6 @@
       "water": 1
     },
     "iconResource": "shipbuildericons/ICO_WaterHeatSink",
-    "friendlyName": "Miniature Water Heat Sink for small crafts"
+    "friendlyName": "Miniature Water Heat Sink"
   }
 ]

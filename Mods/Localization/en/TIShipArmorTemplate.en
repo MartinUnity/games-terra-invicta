@@ -1,10 +1,10 @@
 TIShipArmorTemplate.displayName.ScrappedAluminiumFoamPlating=Scrapped Aluminium Foam Plating
-TIShipArmorTemplate.description.ScrappedAluminiumFoamPlating=Scavenged aluminium foam plating salvaged from scrapyards. Offers minimal protection but is better than nothing.
+TIShipArmorTemplate.description.ScrappedAluminiumFoamPlating=Lightweight scavenged aluminium foam plating for ship hulls, giving modest x-ray and baryonic resistance at low density.
 TIShipArmorTemplate.displayName.NeutroniumPlating=Neutronium Plating
-TIShipArmorTemplate.description.NeutroniumPlating=Extremely dense neutronium plating that provides exceptional protection against various forms of attack.
+TIShipArmorTemplate.description.NeutroniumPlating=Dense plating for ship hulls that resists x-ray and baryonic radiation, with some kinetic protection.
 TIShipArmorTemplate.displayName.XentroniumPlating=Xentronium Plating
-TIShipArmorTemplate.description.XentroniumPlating=A balanced armor option offering moderate protection and weight. Suitable for a variety of applications.
+TIShipArmorTemplate.description.XentroniumPlating=Hull plating that resists x-ray and baryonic radiation while offering only light laser resistance, suited to mixed-threat ship hulls.
 TIShipArmorTemplate.displayName.CeramicCompositeArmor=Ceramic Composite Armor
 TIShipArmorTemplate.displayName.MetamaterialArmor=Metamaterial Armor
-TIShipArmorTemplate.description.CeramicCompositeArmor=Layered ceramic matrix composite plating that disperses impact energy and resists both kinetic penetrators and thermal radiation damage.
-TIShipArmorTemplate.description.MetamaterialArmor=Engineered metamaterial lattice armor that exploits negative-index structures to redirect incoming energy, providing exceptional protection at reduced mass.
+TIShipArmorTemplate.description.CeramicCompositeArmor=Ceramic composite plating for ship hulls that resists X-ray and baryonic radiation and helps reduce chipping damage.
+TIShipArmorTemplate.description.MetamaterialArmor=Lightweight ship armor that resists x-ray and baryonic radiation with modest chipping resistance, suited to hull protection.
