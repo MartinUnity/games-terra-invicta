@@ -179,6 +179,14 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/analyze_heatsink_balance.py"),
         "heatsink capacity/mass ratio vs base game",
     ),
+    # Reads by default and warns `dry run: nothing written`; the only write
+    # is behind its own --write, which the test suite proves a bare run
+    # cannot take (tests/test_weapon_depth.py).
+    "analyze-weapon-depth": Command(
+        _py(f"{ANALYSIS}/weapon_depth.py"),
+        "weapon-damage rungs by cost-to-reach: is depth paying more? "
+        "(--write reassigns)",
+    ),
     # --- writes Mods/ -------------------------------------------------
     "apply": Command(
         _py(f"{MODS}/apply_drafts.py"),
@@ -268,6 +276,7 @@ GROUPS = [
         "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
+        "analyze-weapon-depth",
     ]),
     ("Writes Mods/ -- archive first, dry-run first", [
         "apply", "descriptions", "fix-unlocks", "loc-prune",

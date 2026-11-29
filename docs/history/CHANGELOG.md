@@ -1,3 +1,37 @@
+## v2.45.0 — 2026-11-29
+
+The rung a weapon-damage bonus sits on is now decided by when it is earned.
+
+`Project_Advanced_Convoy_Missiles` granted +20% at 6,819 of prerequisite cost
+while `Project_Kinetic_Cascade` granted +10% at depth 11: a player who had
+spent 300k on a chain and one who had spent 7k got the same weapon bonus, and
+sometimes the deeper one got less. That was true of missiles, particle and
+laser damage alike — magnetic was the only family that had been banded
+(v2.43.0, by hand).
+
+`tiv analyze-weapon-depth` states the rule and enforces it: a family's grants
+are ordered by `cost_to_reach`, and the family's own rungs are handed out in
+that order. The *set* of rungs is unchanged, so every family total is
+unchanged (missiles ×40.28, lasers ×44.08, particle ×45.48, magnetic ×47.77)
+and no project gains power it did not already have — only which project
+carries which rung moves. 33 projects were reassigned.
+
+Magnetic comes out of the pass untouched, which is the test that the rule
+reproduces the assignment it was written from: the hand banding of v2.43.0/
+v2.44.0 and this rule agree exactly.
+
+`tests/test_weapon_depth.py` holds the invariant (no grant may pay less than a
+shallower one), holds the bare run to writing nothing, holds `--write` to
+being idempotent on the shipped data, and pins the four family totals.
+
+What this does *not* do is make the curve steep: the families' rung sets are
+top-heavy (nineteen of the twenty-two laser grants are +20%, so lasers reach
+their ceiling at 14.7k of reach and stay there to 408k). Turning that plateau
+into a slope means changing a family total, which is a balance decision and is
+recorded in backlog #35(f) with the measured options.
+
+Notes row 84.
+
 ## v2.44.0 — 2026-11-29
 
 Five projects stop pretending to be magnetic weapons.
