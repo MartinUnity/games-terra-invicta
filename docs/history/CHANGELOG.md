@@ -1,3 +1,27 @@
+## v2.42.0 — 2026-11-29
+
+Magnetic damage now pays for itself, and lands on its family's band.
+
+**Magnetic damage stacked to ×220.77 across 30 projects while missiles, particle
+and lasers sat at ×40** — and the excess was not the damage ladder. Splitting the
+context: the nine ladder grants (the five `Project_ShipMagDamage_lvl` steps and
+four PhasedCoilshell projects) reach **×34.97 by themselves**, i.e. already at
+the sibling families' level; the 21 flat grants were **×6.31 of pure excess**,
+each project handing out the same +10% whether it cost 416 or 26,313.
+
+The user's decision: fit magnetic to the band the other space weapons already
+occupy rather than keep a ladder nobody else has. The 30 grants are now
+cost-sorted — **19 cheapest at +10%, 11 dearest at +20%**, with
+`Effect_ShipMagDamage20` added because the shipped ladder had no 1.2 step.
+Result: **×45.44** against missiles ×40.28, particle ×39.29, lasers ×40.08, and
+no project added or removed.
+
+Left open in #35: five grants are thematically wrong (`Laser Cutting Cannons`
+and `Plasma Pulse Turrets` among them), eight mod effects are now unused, and no
+family has been pulled toward the base game's own single +10% ceiling.
+
+Notes row 81.
+
 ## v2.41.0 — 2026-11-29
 
 Two ledger items, one measured with the mod's own effect tool.

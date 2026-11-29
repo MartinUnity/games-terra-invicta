@@ -1380,5 +1380,17 @@
     "contexts": [
       "MilitaryPriority"
     ]
+  },
+  {
+    "dataName": "Effect_ShipMagDamage20",
+    "operation": "Multiplicative",
+    "value": 1.2,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ShipMagDamage"
+    ]
   }
 ]

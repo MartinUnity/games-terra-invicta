@@ -205,10 +205,9 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Universal Basic Support",
+    "friendlyName": "Official Credit Redistribution",
     "dataName": "Project_OfficialCreditRedistribution",
     "description": "We rework the flow of official credit so that it reaches the priorities we have chosen to fund. The redistribution is not a simple re-allocation of a fixed pool; it is a re-tuning of how credit is managed, so that the capacity we maintain for control points and the points we direct to economy, welfare and knowledge can be used more deliberately.<br/><br/>The effect is quiet but cumulative: a little more room for control-point management, and a stronger share of national investment directed toward economy, welfare and knowledge. It does not change what we can produce; it changes how much of what we produce is spent where we want it spent.",
-    "friendlyName": "Official Credit Redistribution",
     "techCategory": "SocialScience",
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -1389,7 +1388,7 @@
       "Project_SelfDrivingVehicles"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl1"
+      "Effect_ShipMagDamage"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1413,7 +1412,7 @@
       "MissileWarfareDoctrine"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl2"
+      "Effect_ShipMagDamage"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1437,7 +1436,7 @@
       "Project_AdvancedClimateModeling"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl3"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1461,7 +1460,7 @@
       "WhiteCollarAutomation"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl4"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1485,7 +1484,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl5"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1509,7 +1508,7 @@
       "Project_VaporCoreFissionReactorII"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl3"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1532,7 +1531,7 @@
       "Project_PhasedCoilshellTechnology_Exploration"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl4"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1555,7 +1554,7 @@
       "Project_PhasedCoilshellTechnology_Kinetics"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl5"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1578,7 +1577,7 @@
       "Project_PhasedCoilshellTechnology_AlphaParticleVacuum"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl6"
+      "Effect_ShipMagDamage20"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -2506,10 +2505,9 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Cascade Drive Mk2",
+    "friendlyName": "Quantum Cascade Drive Mk3",
     "dataName": "Project_QuantumCascadeDrive_Mk3",
     "description": "The Mk3 cascade drive is built for the short hops of the inner system, where a fleet has to move between Earth, Mars, Venus and Mercury without waiting for refueling infrastructure. Its electromagnetic architecture gives a high-thrust response, so a ship can leave a station and reach the next planet in a single push rather than crawling toward established points.<br/><br/>The work is not a single perfect drive but a family of configurations scaled for different hulls and mission profiles. Each version keeps the same electromagnetic character and the same inner-system character, so the fleet can choose a light, fast option or a heavier, more powerful one without changing the basic principle.<br/><br/>The result is a practical advantage for high-speed operations: a ship can move between the inner planets quickly, arrive at supply stations in time, and keep the schedule tight. It is a tool for speed, not for distance, and its value is measured in the time it saves on the short routes.",
-    "friendlyName": "Quantum Cascade Drive Mk3",
     "techCategory": "SpaceScience",
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -5077,10 +5075,9 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Cannon Mk5",
+    "friendlyName": "Proto Plasma Cannon Mk6",
     "dataName": "Project_ProtoPlasmaCannon_Mk6",
     "description": "The elite variant of the phased plasma cannon is built around the same singularity-driven core, tuned for coherent plasma beams with superior precision and damage. It is meant to stand out in space operations, where a single shot must land exactly where it is aimed.<br/><br/>The enhancements are state-of-the-art, and the cannon is built for unmatched performance and reliability. It is intended for attack mode use in the field, where precision and damage are the points of the design.",
-    "friendlyName": "Proto Plasma Cannon Mk6",
     "techCategory": "MilitaryScience",
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -5998,7 +5995,7 @@
   },
   {
     "dataName": "Project_Prosperity_Core",
-    "description": "We have spent the last stretch of the Pebble Drive program turning a narrow drive into a broader economic instrument. The core is not a new engine; it is a way of aiming our national investment toward the economy, so the empire can keep its productive capacity moving when the wider field is under strain.<br/><br/>The work matters because the economy is the one lever that ties production, settlement and trade into a single current. A stronger allocation gives us room to keep the empire\u2019s industrial base from stalling when the rest of the system is pushed hard. We do not claim that it replaces the other priorities; it simply makes the economy one more reliable when the rest of the program is under pressure.",
+    "description": "We have spent the last stretch of the Pebble Drive program turning a narrow drive into a broader economic instrument. The core is not a new engine; it is a way of aiming our national investment toward the economy, so the empire can keep its productive capacity moving when the wider field is under strain.<br/><br/>The work matters because the economy is the one lever that ties production, settlement and trade into a single current. A stronger allocation gives us room to keep the empire’s industrial base from stalling when the rest of the system is pushed hard. We do not claim that it replaces the other priorities; it simply makes the economy one more reliable when the rest of the program is under pressure.",
     "friendlyName": "Prosperity Core",
     "techCategory": "SpaceScience",
     "researchCost": 11083,
@@ -7194,7 +7191,7 @@
   },
   {
     "dataName": "Project_Cognitive_Ascent",
-    "description": "The work sharpens how we spend our national investment on knowledge. By channeling a larger share of that investment into the knowledge priority, we make our research more deliberate and less scattered across competing demands.<br/><br/>Knowledge is the fuel of everything else we build: it tells us what to study, what to trust, and what to leave alone. Raising the share we commit to it does not change the work itself, but it changes the weight we give to the questions we ask. That is the point of the ascent\u2014a steadier, more focused flow of effort toward understanding.",
+    "description": "The work sharpens how we spend our national investment on knowledge. By channeling a larger share of that investment into the knowledge priority, we make our research more deliberate and less scattered across competing demands.<br/><br/>Knowledge is the fuel of everything else we build: it tells us what to study, what to trust, and what to leave alone. Raising the share we commit to it does not change the work itself, but it changes the weight we give to the questions we ask. That is the point of the ascent—a steadier, more focused flow of effort toward understanding.",
     "friendlyName": "Cognitive Ascent",
     "techCategory": "SpaceScience",
     "researchCost": 113,
@@ -7217,7 +7214,7 @@
   },
   {
     "dataName": "Project_Claim_Prospect",
-    "description": "We extend the free-mine network so more habitat mining modules can be supported without paying the Mission Control cost. The work turns the station\u2019s own mining capacity into a standing asset rather than a recurring overhead, letting our habitats keep working while the network is stretched.<br/><br/>The value is not in a single module but in the margin around it: a station can commit more of its mining effort to the ground and the swarm without being squeezed by control fees. That makes the prospecting side of the network steadier, and it lets our habitats keep drawing from unclaimed systems without the same control burden.",
+    "description": "We extend the free-mine network so more habitat mining modules can be supported without paying the Mission Control cost. The work turns the station’s own mining capacity into a standing asset rather than a recurring overhead, letting our habitats keep working while the network is stretched.<br/><br/>The value is not in a single module but in the margin around it: a station can commit more of its mining effort to the ground and the swarm without being squeezed by control fees. That makes the prospecting side of the network steadier, and it lets our habitats keep drawing from unclaimed systems without the same control burden.",
     "friendlyName": "Claim Prospect",
     "techCategory": "SocialScience",
     "researchCost": 1395,
@@ -8007,7 +8004,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8858,7 +8855,7 @@
       "Project_SpaceInfusedAugmentedRealityTours"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8942,7 +8939,7 @@
   },
   {
     "dataName": "Project_Civic_Mandate",
-    "description": "The mandate is not a new weapon or a new machine; it is a re-weighting of the treasury. The work takes the national investment we direct to the government priority and raises it, so the civil side of the empire draws more of what we have.<br/><br/>Why it matters: the government priority is the lever that keeps the civil machinery of the empire running \u2014 administration, welfare, and the coordination of the colonies. A larger share flowing there means the institutions that hold the empire together can be funded more steadily, and the military effort is not asked to carry that load alone.<br/><br/>It does not change what the government priority does; it changes how much we can put behind it. The effect is additive rather than multiplicative, so it compounds with what we already have instead of replacing it.",
+    "description": "The mandate is not a new weapon or a new machine; it is a re-weighting of the treasury. The work takes the national investment we direct to the government priority and raises it, so the civil side of the empire draws more of what we have.<br/><br/>Why it matters: the government priority is the lever that keeps the civil machinery of the empire running — administration, welfare, and the coordination of the colonies. A larger share flowing there means the institutions that hold the empire together can be funded more steadily, and the military effort is not asked to carry that load alone.<br/><br/>It does not change what the government priority does; it changes how much we can put behind it. The effect is additive rather than multiplicative, so it compounds with what we already have instead of replacing it.",
     "friendlyName": "Civic Mandate",
     "techCategory": "MilitaryScience",
     "researchCost": 5284,
@@ -12530,7 +12527,7 @@
   },
   {
     "dataName": "Project_Biosphere_Genesis",
-    "description": "We are not building a machine here. The work is a deliberate shift in how we weigh the Environment priority: the investment we direct toward it is increased, so the effort of restoring and sustaining worlds can be funded more heavily.<br/><br/>The Mass Driver work gives us the means to move and sustain that effort beyond Earth, and the Biosphere family of projects \u2014 focus, initiative, reclamation \u2014 carries it into planetary practice. The effect is modest in scale, but it is a real change in the balance of our priorities, meant to be felt across the long arc of colonization rather than in a single season.",
+    "description": "We are not building a machine here. The work is a deliberate shift in how we weigh the Environment priority: the investment we direct toward it is increased, so the effort of restoring and sustaining worlds can be funded more heavily.<br/><br/>The Mass Driver work gives us the means to move and sustain that effort beyond Earth, and the Biosphere family of projects — focus, initiative, reclamation — carries it into planetary practice. The effect is modest in scale, but it is a real change in the balance of our priorities, meant to be felt across the long arc of colonization rather than in a single season.",
     "friendlyName": "Biosphere Genesis",
     "techCategory": "SpaceScience",
     "researchCost": 120,
@@ -13105,7 +13102,7 @@
   },
   {
     "dataName": "Project_Public_Support_Initiative",
-    "description": "We have spent the better part of the year turning public concern into a workable plan. The initiative is not a new program so much as a discipline: it asks where the country\u2019s investment should land, and how much of it can be made to reach the people who need it.<br/><br/>The result is a larger flow of national investment into the welfare priority. That matters because the priority is the one we can use to keep ordinary lives from falling behind the larger machinery of the state. By concentrating support there, we make the cost of care less a slogan and more a working choice.",
+    "description": "We have spent the better part of the year turning public concern into a workable plan. The initiative is not a new program so much as a discipline: it asks where the country’s investment should land, and how much of it can be made to reach the people who need it.<br/><br/>The result is a larger flow of national investment into the welfare priority. That matters because the priority is the one we can use to keep ordinary lives from falling behind the larger machinery of the state. By concentrating support there, we make the cost of care less a slogan and more a working choice.",
     "friendlyName": "Public Support Initiative",
     "techCategory": "SocialScience",
     "researchCost": 7465,
@@ -13151,7 +13148,7 @@
   },
   {
     "dataName": "Project_Biosphere_Initiative",
-    "description": "We take the first step in the biosphere line: a larger share of national investment directed toward the environment priority. The work does not build hardware; it shifts the weight of our spending toward the planetary side of the program, so that the initiatives that follow can be funded with a steadier hand.<br/><br/>The effect is additive and modest, but it compounds with the Regulatory Capture work behind it: agencies that once impeded progress are now under our control, and the investment that flows to the environment priority can be aimed at the planetary work rather than at the obstacles that used to slow it.<br/><br/>The biosphere line is not a single project but a family of them \u2014 focus, genesis, reclamation \u2014 and this one is the opening move, setting the direction before the more specific engineering begins.",
+    "description": "We take the first step in the biosphere line: a larger share of national investment directed toward the environment priority. The work does not build hardware; it shifts the weight of our spending toward the planetary side of the program, so that the initiatives that follow can be funded with a steadier hand.<br/><br/>The effect is additive and modest, but it compounds with the Regulatory Capture work behind it: agencies that once impeded progress are now under our control, and the investment that flows to the environment priority can be aimed at the planetary work rather than at the obstacles that used to slow it.<br/><br/>The biosphere line is not a single project but a family of them — focus, genesis, reclamation — and this one is the opening move, setting the direction before the more specific engineering begins.",
     "friendlyName": "Biosphere Initiative",
     "techCategory": "SocialScience",
     "researchCost": 393,
@@ -14355,7 +14352,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipMagDamage3"
+      "Effect_ShipMagDamage"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17061,7 +17058,7 @@
   },
   {
     "dataName": "Project_Nexus_Protocol",
-    "description": "We study the Mercury missions and turn their lessons into a reusable protocol for the wider empire. The work does not build a new machine; it re-weights how investment flows, so that more of the points committed to the economy are directed there.<br/><br/>The effect is deliberately broad: every nation in the network sees the same shift, and the economy priority is the one that benefits. That is the point of the protocol \u2014 a common nudge rather than a local fix, so the empire can move resources toward growth without re-tuning each system separately.",
+    "description": "We study the Mercury missions and turn their lessons into a reusable protocol for the wider empire. The work does not build a new machine; it re-weights how investment flows, so that more of the points committed to the economy are directed there.<br/><br/>The effect is deliberately broad: every nation in the network sees the same shift, and the economy priority is the one that benefits. That is the point of the protocol — a common nudge rather than a local fix, so the empire can move resources toward growth without re-tuning each system separately.",
     "friendlyName": "Nexus Protocol",
     "techCategory": "SpaceScience",
     "researchCost": 268,
@@ -18564,7 +18561,7 @@
       "Project_AntimatterSpiker"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -19223,7 +19220,7 @@
   },
   {
     "dataName": "Project_Atmospheric_Nurturer",
-    "description": "We are not building a reactor, a module, or a new facility here. The work is a recalibration of how our national investment moves: the share we direct to the Environment priority is increased, so environmental spending is reinforced rather than left to chance.<br/><br/>That matters because the atmosphere is the common ground of the whole faction \u2014 the air, the water, and the land that every hab and every citizen depends on. A stronger environmental allocation lets us fund the work that keeps that ground stable, and it gives the priority a standing that does not depend on short-term political swings.<br/><br/>The effect is additive and applies to the priority as a whole, so the gain compounds with the rest of our investment decisions rather than arriving as a single one-off.",
+    "description": "We are not building a reactor, a module, or a new facility here. The work is a recalibration of how our national investment moves: the share we direct to the Environment priority is increased, so environmental spending is reinforced rather than left to chance.<br/><br/>That matters because the atmosphere is the common ground of the whole faction — the air, the water, and the land that every hab and every citizen depends on. A stronger environmental allocation lets us fund the work that keeps that ground stable, and it gives the priority a standing that does not depend on short-term political swings.<br/><br/>The effect is additive and applies to the priority as a whole, so the gain compounds with the rest of our investment decisions rather than arriving as a single one-off.",
     "friendlyName": "Atmospheric Nurturer",
     "techCategory": "Energy",
     "researchCost": 68938,
@@ -20381,7 +20378,7 @@
       "Project_SettlementMiningComplex"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21048,7 +21045,7 @@
       "Project_OrbitalCore"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21109,7 +21106,7 @@
   },
   {
     "dataName": "Project_Planetary_Harmony",
-    "description": "We are not building a new planetary instrument; we are rebalancing the way we spend. The work ties our information-science methods to the Environment priority, so more of the national investment we direct there can be put to work without pretending that every world is a simple arithmetic problem.<br/><br/>The effect is deliberately modest: it raises the flow of investment toward environmental needs rather than rewriting the whole allocation. That matters because the Environment priority is where we keep worlds habitable, and a small, steady increase in that flow can be felt across the roster of projects we fund. We use the same discipline we bring to other planetary work\u2014careful reading of the world, then a decision about where the money should go.",
+    "description": "We are not building a new planetary instrument; we are rebalancing the way we spend. The work ties our information-science methods to the Environment priority, so more of the national investment we direct there can be put to work without pretending that every world is a simple arithmetic problem.<br/><br/>The effect is deliberately modest: it raises the flow of investment toward environmental needs rather than rewriting the whole allocation. That matters because the Environment priority is where we keep worlds habitable, and a small, steady increase in that flow can be felt across the roster of projects we fund. We use the same discipline we bring to other planetary work—careful reading of the world, then a decision about where the money should go.",
     "friendlyName": "Planetary Harmony",
     "techCategory": "InformationScience",
     "researchCost": 6309,
@@ -21807,7 +21804,7 @@
       "Project_HybridConfinementFusionReactorI"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22213,7 +22210,7 @@
   },
   {
     "dataName": "Project_Galactic_Prosper",
-    "description": "We tune the flow of investment toward the Economy priority, so the galactic ledger can lean harder on productive growth rather than scattered spending. The work does not create new capacity; it changes where the points are aimed, and that aim matters when the economy is asked to carry expansion.<br/><br/>The effect is quiet and broad: every nation\u2019s investment points into the Economy priority move in the same direction. That gives us a steadier economic line at a moment when resources, trade and settlement all need to move together, and it keeps the priority from being diluted by competing uses.",
+    "description": "We tune the flow of investment toward the Economy priority, so the galactic ledger can lean harder on productive growth rather than scattered spending. The work does not create new capacity; it changes where the points are aimed, and that aim matters when the economy is asked to carry expansion.<br/><br/>The effect is quiet and broad: every nation’s investment points into the Economy priority move in the same direction. That gives us a steadier economic line at a moment when resources, trade and settlement all need to move together, and it keeps the priority from being diluted by competing uses.",
     "friendlyName": "Economy Priority Shift",
     "techCategory": "InformationScience",
     "researchCost": 4356,
@@ -24950,7 +24947,7 @@
   },
   {
     "dataName": "Project_Spoils_of_the_Void",
-    "description": "We have spent the work turning the Spoils priority into a more reliable line of investment. The effect is a lift rather than a new system of its own: every nation\u2019s contribution to that priority is raised, so the spoils line draws more of the faction\u2019s attention and effort.<br/><br/>This matters because the spoils priority is the one that keeps the recovery of rare material from space moving. With more investment flowing into it, our systems can push harder toward that line without waiting for other priorities to absorb the same resources. The change is modest, but it is a deliberate shift in how we weight the work, and it fits the Construction Module\u2019s broader push toward space-based production.",
+    "description": "We have spent the work turning the Spoils priority into a more reliable line of investment. The effect is a lift rather than a new system of its own: every nation’s contribution to that priority is raised, so the spoils line draws more of the faction’s attention and effort.<br/><br/>This matters because the spoils priority is the one that keeps the recovery of rare material from space moving. With more investment flowing into it, our systems can push harder toward that line without waiting for other priorities to absorb the same resources. The change is modest, but it is a deliberate shift in how we weight the work, and it fits the Construction Module’s broader push toward space-based production.",
     "friendlyName": "Spoils of the Void",
     "techCategory": "Materials",
     "researchCost": 1291,
