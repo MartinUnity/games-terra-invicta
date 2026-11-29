@@ -1,3 +1,33 @@
+## v2.55.0 — 2026-11-29
+
+The cliché openings are gone: 312 descriptions down to 0.
+
+A 300-entry `describe --repair --deslop` pass ran for one hour and cleared 284
+of them; the rest needed three follow-ups, because a refused draft is a
+description that never moves:
+
+| group | count | why the first pass missed it |
+|---|---|---|
+| its own refused drafts | 16 | the gate refused the *name* (9 `T1` internal vocabulary, 8 `N9` duplicate), so the description was never written |
+| the three techs | 3 | the queue was built from `TIProjectTemplate` only |
+| the stragglers | 7 | `S6` counted its group inside one run, so a 16-entry run could never fire it (v2.48.0) |
+
+Two more things were fixed along the way. `Project_Infrastructure_Optimization`
+kept a cliché because its family is crowded with control-point names and the
+model proposed a colliding one twice; its description was taken from the draft
+and its name left alone. And the seven `N12` names — a project named after the
+bonus it grants — were re-drafted: `Project_Celestial_Forge` is no longer "Ship
+Laser Damage".
+
+Two invariants now hold the result, so this pass cannot silently come back:
+no description in `Mods/` opens with any of the eight measured phrases, and no
+shipped name is the label of an effect its entry grants.
+
+Also refreshed `docs/CONTENT_PLAN.md`, whose status still described the 305
+outstanding openings at v2.39.0.
+
+Notes row 94.
+
 ## v2.54.0 — 2026-11-29
 
 `docs/PLAYTEST.md`: what to look for when you start the game.

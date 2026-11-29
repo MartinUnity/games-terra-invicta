@@ -2257,3 +2257,26 @@ def test_gate_refuses_a_name_that_is_the_bonus_it_grants(context):
     assert context.effect_label_clash(
         "Asteroid Yield", context.bundle("Project_Asteroid_Yield")["affects"]
     ) is None
+
+
+def test_no_shipped_name_is_the_label_of_its_own_effect(context):
+    """`N12` is satisfied by the data, and stays that way.
+
+    Seven names were their own effect's label ("Ship Laser Damage"); they were
+    re-drafted in v2.55.0. The check walks every mod entry rather than a
+    fixture, because the rule depends on each entry's own effects.
+    """
+    offenders = []
+    for name in context.mod_names():
+        shown = context.in_game_name(name)
+        if not shown:
+            continue
+        clash = context.effect_label_clash(
+            shown, context.bundle(name).get("affects")
+        )
+        if clash:
+            offenders.append((name, shown, clash))
+    assert not offenders, (
+        f"{len(offenders)} name(s) are the label of an effect they grant: "
+        f"{offenders[:5]}"
+    )

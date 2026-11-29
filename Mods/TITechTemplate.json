@@ -126,7 +126,7 @@
   {
     "friendlyName": "Phase-Shifting Coil Overrun",
     "dataName": "PhaseShiftingCoilOverrunMethology",
-    "description": "We have spent the last stretch of the program tuning phase-shifting coils so that overrun can be held in check. The work draws on the magnetic fields we learned to shape, the plasma we weaponized, the molecular assemblers that build at a fine scale, and the cybernetic command integration that ties our systems together.<br/><br/>The result is a methodology for running these coils past their usual limits without losing control of the field. It raises the ceiling on military research for all human nations, opening room for the next generation of weapons and command systems.",
+    "description": "The coils are the part of the program where the work becomes concrete: shaped magnetic fields, plasma, molecular assemblers and cybernetic command integration all meet in one field. We are not tuning a single device but a method for holding overrun in check while the field is pushed past its usual limits.<br/><br/>The result is a methodology for running these coils past their usual limits without losing control of the field. It raises the ceiling on military research for all human nations, opening room for the next generation of weapons and command systems.",
     "techCategory": "MilitaryScience",
     "AI_techRole": "EarthPolitics",
     "AI_criticalTech": false,
@@ -307,7 +307,7 @@
   {
     "friendlyName": "Prototype Plasma Array - Model 02",
     "dataName": "ProtoPlasmaArray_Model02",
-    "description": "We refine the prototype plasma array into a more compact and efficient form, drawing on advanced plasma technology and the superconducting materials that let us move charge without resistance. The array delivers immense output for advanced spacecraft and station systems, giving our installations and vessels a power source that scales with the missions they must carry.<br/><br/>This model is the stepping stone toward the Mk IV work: it proves the array can be built small enough to fit inside spacecraft and station systems while still sustaining the output those systems demand. The efficiency gain is the point \u2014 less mass and less waste per unit of power, so the array can be carried and deployed where the hardware is needed.",
+    "description": "The compact prototype array is built around the superconducting materials that let charge move without resistance, so the same plasma source can be carried by advanced spacecraft and station systems without the bulk of an earlier design. It is not a weapon yet; it is a power and firing arrangement that has to fit inside the hardware it will serve.<br/><br/>This model is the stepping stone toward the Mk IV work: it proves the array can be made small enough to fit inside spacecraft and station systems while still sustaining the output those systems demand. The efficiency gain is the point \u2014 less mass and less waste per unit of power, so the array can be carried and deployed where the hardware is needed.",
     "techCategory": "MilitaryScience",
     "AI_techRole": "none",
     "AI_criticalTech": false,
@@ -338,9 +338,9 @@
     }
   },
   {
-    "friendlyName": "Prototype Plasma Cannon - Model 01",
+    "friendlyName": "Prototype Plasma Cannon - Model 02",
     "dataName": "ProtoPlasmaCannon_Model02",
-    "description": "We refine the compact plasma cannon first developed in the earlier prototype, pushing the advanced plasma technology further so that spacecraft and station systems can draw on immense energy output without the constraints that limited earlier designs. The work builds on superconducting materials and the singularity-adjacent control we have learned from the first prototype, and it gives the line a stronger foundation.<br/><br/>The result is not a weapon by itself but a working supply of energy: a compact source that can feed systems built for long-range and station operations. It matters because the next cannons in the line depend on this refinement, and it lets our spacecraft and stations carry power that would otherwise be too heavy or too fragile to use.",
+    "description": "The prototype cannon in the test bay is a small, hard-won instrument: a compact plasma source built to push magnetic force manipulation toward useful output. The work draws on superconducting materials and the first prototype's control of the beam, so the line can move from a first step toward plasma cannon development toward something that can be carried by spacecraft and station systems.<br/><br/>The value is not a single demonstration but a foundation. It gives the later cannon line a stronger base for coherent beam fire, with less dependence on the constraints that limited the earlier prototype. That matters because the next stages of the line depend on this refinement, and it lets our spacecraft and stations carry power that would otherwise be too heavy or too fragile to use.",
     "friendlyName": "Prototype Plasma Cannon - Model 02",
     "techCategory": "MilitaryScience",
     "AI_techRole": "none",

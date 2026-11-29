@@ -11,11 +11,17 @@ have been the single most-reported inconsistency in the mod.
 **Phase B** builds the tooling that stops the *next* additions from being
 overpowered or dead on arrival.
 
-**Status (v2.39.0):** Phase A is written and synced. 1,383 entries were
-drafted from their own facts; 29 refusals at the door were our own rules and are
-fixed (v2.31.0-v2.38.0). The 305 cliché openings ("We refine the …") remain an
-opt-in `describe --repair --deslop` pass; `dataName` migration (#31) and the
-balance audit (#32) are Phase B.
+**Status (v2.55.0):** Phase A is written and synced. 1,383 entries were drafted
+from their own facts; 29 refusals at the door were our own rules and are fixed
+(v2.31.0-v2.38.0). The 305 cliché openings are cleared — 284 of them by one
+300-entry `--repair --deslop` pass, the rest by the repairs behind it (v2.55.0)
+— and `N12` stops the related class at the door: a name may not be the label of
+an effect the entry grants (v2.52.0, seven entries re-drafted).
+
+Phase B is what is left: the `dataName` migration (#31, with #33 settled in
+v2.49.0), the peer-level balance audit (#32), and the spec-driven content
+family work that both make possible (#39). The migration goes last because it
+is the only step that breaks saves.
 
 ## Decisions taken (2026-11-28, by the user)
 

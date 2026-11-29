@@ -45,7 +45,7 @@ catches. In the research panel, look for:
 
 | What you see | What it is | Where it is recorded |
 |---|---|---|
-| A name that is a bonus — "Ship Laser Damage", "Build Army Priority" | A project named after its effect (`N12`) | 7 entries are queued for re-drafting |
+| A name that is a bonus — "Ship Laser Damage", "Build Army Priority" | A project named after its effect (`N12`) | 7 entries re-drafted in v2.55.0; none left |
 | Two rows that read the same | Names that fold together (`N9`) | 2 pairs fixed in v2.50.0 |
 | A rung with no mark, or "IV" instead of "Mk4" | Ladder mark drift (`N10`) | swept in v2.40.0 |
 | "Tier" or "Technology" in a name | `N8` / `N7` | 33 + 1 entries, swept |
@@ -95,4 +95,4 @@ page is that "something looked wrong" turns into a name and a rule.
 | Two oversized station lasers deleted (v2.51.0) | the 2048/4096 cm cannons are gone from guns and from the tree |
 | Two folded name pairs split (v2.50.0) | no duplicate rows in the water-mining or research-boost families |
 | `friendlyName` realigned with the displayed name (v2.47.0) | `tiv find <name>` finds what the screen shows |
-| 7 names that were their own bonus re-drafted, 305 descriptions de-slopped (pending) | no name reads as a number; no two descriptions open the same way |
+| 7 names that were their own bonus re-drafted, 312 descriptions de-slopped (v2.55.0) | no name reads as a number; no two descriptions open the same way |

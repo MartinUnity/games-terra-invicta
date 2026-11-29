@@ -569,3 +569,32 @@ def test_friendly_name_matches_the_shipped_display_name():
         + "; ".join(f"{n}: {json.dumps(f)} vs {json.dumps(s)}"
                     for n, f, s in mismatched[:5])
     )
+
+
+def test_no_description_opens_with_a_measured_filler_phrase():
+    """The eight openings are measured, so none of them may survive in data.
+
+    They accounted for 312 of the 1,139 descriptions at v2.39.0, against 0 of
+    the base game's 60. The 300-entry deslop pass plus its repairs cleared
+    them; a new draft that reintroduces one fails here rather than waiting for
+    a reader to notice the tree reads like one author on one afternoon.
+    """
+    phrases = (
+        "we refine", "we have spent", "the work is", "we have tuned",
+        "we are not", "this effort", "it is not", "the work builds",
+    )
+    offenders = []
+    for path in sorted(LOC.glob("*.en")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "=" not in line or ".description." not in line:
+                continue
+            key, text = line.split("=", 1)
+            folded = text.strip().lower()
+            for phrase in phrases:
+                if folded.startswith(phrase):
+                    offenders.append((key.rsplit(".", 1)[-1], phrase))
+                    break
+    assert not offenders, (
+        f"{len(offenders)} description(s) still open with a filler phrase: "
+        f"{offenders[:5]}"
+    )
