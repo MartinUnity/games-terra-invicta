@@ -1735,3 +1735,51 @@ def test_live_grading_and_recheck_agree_on_shape(context):
     })
     assert live == stored == [], (live, stored)
     assert not [p for p in live if p["rule"] in ("S1", "D2")], live
+
+
+def test_a_dead_endpoint_stops_the_run(describe, job, tmp_path):
+    """186 requests against a 504 proxy is 186 attempts spent on nothing.
+
+    Each entry may be tried three times, so a batch that keeps calling a dead
+    backend does not just waste time -- it retires work that would have
+    succeeded an hour later (notes row 66).
+    """
+    def dead(prompt, **kwargs):
+        raise RuntimeError("HTTP 504: upstream request timeout")
+
+    code = describe.main(
+        ["--new", "Project_25mmAutocannon",
+         "Project_HidingInPlainSight_Intermediate", "--limit", "2",
+         "--max-errors", "2"],
+        chat=dead,
+        reviews=str(tmp_path),
+    )
+    assert code == 1, "a broken run has to report itself"
+    run = job.Run.latest(str(tmp_path))
+    assert run.counts()["done"] == 0
+    assert len([n for n in run.manifest["items"]
+                if run.result(n)]) == 2, "it stopped at the threshold"
+
+
+def test_retry_exhausted_gives_an_outage_victim_another_go(describe, job,
+                                                           tmp_path):
+    """An entry retired by an outage is not an entry that failed the gate."""
+    reviews = tmp_path / "reviews"
+    run = job.Run.create(["Project_25mmAutocannon"], model="test",
+                         style_version="test", prompt_sha="0",
+                         parent=str(reviews))
+    for _ in range(job.MAX_ATTEMPTS):
+        run.record("Project_25mmAutocannon", {
+            "dataName": "Project_25mmAutocannon", "status": "failed",
+            "verdict": "error",
+            "problems": [{"rule": "X3", "message": "down"}],
+            "error": "ModelError: HTTP 504", "raw": "",
+        })
+    assert run.manifest["items"]["Project_25mmAutocannon"]["attempts"] == 3
+    assert run.pending() == [], "the entry is retired"
+
+    describe.main(["--retry-exhausted", "--dry-run",
+                   "--run", str(run.root)], reviews=str(reviews))
+    fresh = job.Run.open(str(run.root))
+    assert fresh.manifest["items"]["Project_25mmAutocannon"]["attempts"] == 0
+    assert fresh.pending() == ["Project_25mmAutocannon"]

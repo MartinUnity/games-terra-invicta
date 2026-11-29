@@ -698,6 +698,17 @@ def prepare(args, context, model, reviews: str, parser):
     )
     if run is None:
         parser.error("no run to resume; use --new NAME... or --all")
+    if args.retry_exhausted:
+        retired = [
+            name for name, state in run.manifest["items"].items()
+            if state.get("attempts", 0) >= job_module.MAX_ATTEMPTS
+            and not run.is_done(name)
+        ]
+        for name in retired:
+            run.manifest["items"][name]["attempts"] = 0
+        if retired:
+            run.save()
+            print(f"reset attempts on {len(retired)} retired entries")
     print(render_status(run))
     return run, {}, None
 
@@ -753,6 +764,12 @@ def main(
     parser.add_argument("--deslop", action="store_true",
                         help="with --repair: also re-draft entries whose "
                              "description opens like hundreds of others")
+    parser.add_argument("--max-errors", type=int, default=5, metavar="N",
+                        help="stop after N consecutive transport errors "
+                             "(0 = never); default 5")
+    parser.add_argument("--retry-exhausted", action="store_true",
+                        help="reset the attempt counter on entries an outage "
+                             "retired, so a resume can reach them")
     parser.add_argument("--repair", action="store_true",
                         help="re-attempt entries that failed the gate, "
                              "showing the model what it broke")
@@ -814,6 +831,7 @@ def main(
     taken = taken_names([run])
     stop = Stop().install()
     processed = 0
+    broken = 0
     with run.lock():
         for name in pending:
             if stop.requested:
@@ -842,9 +860,20 @@ def main(
                 ),
                 flush=True,
             )
+            broken = broken + 1 if verdict == "error" else 0
+            if args.max_errors and broken >= args.max_errors:
+                # A dead proxy answered HTTP 504 in 15 s, 186 times in a row:
+                # every one of those was a wasted attempt counted against
+                # MAX_ATTEMPTS. Stopping is cheap; continuing is not.
+                print(
+                    f"stopping after {broken} transport errors in a row; "
+                    f"last: {payload.get('error')}",
+                    flush=True,
+                )
+                break
             job_module.sleep_between(args.interval)
     print(render_status(run))
-    return 0
+    return 1 if broken else 0
 
 
 if __name__ == "__main__":

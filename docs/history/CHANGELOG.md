@@ -1,3 +1,28 @@
+## v2.30.0 — 2026-11-28
+
+A dead proxy must not eat the batch.
+
+**The backend moved from nginx to envoy mid-run, and every call came back
+`HTTP 504: upstream request timeout` at exactly 15.0 s** — envoy's default HTTP
+route timeout is 15 s, and these generations take 40-60 s. A trivial probe
+answered normally, which is what made it look like a model problem for a few
+minutes. 186 hardware entries were burned before the pattern was obvious.
+
+The waste was not only time. Each failed call counts toward `MAX_ATTEMPTS=3`, so
+the outage left one entry retired and nineteen one failure away from it — work
+that would have succeeded an hour later was being permanently disqualified.
+
+Two defences, both learned from that:
+
+* `--max-errors N` (default 5) stops the run after N consecutive transport
+  errors, prints the last error, and exits non-zero. A healthy run never sees
+  three in a row.
+* `--retry-exhausted` resets the attempt counter for entries an outage retired,
+  because an entry killed by a 504 did not fail the gate. Without it, the
+  correct response to an outage ("try again later") is impossible.
+
+Notes row 66.
+
 ## v2.29.0 — 2026-11-28
 
 One gate, one place, before the hardware batch could waste the afternoon.
