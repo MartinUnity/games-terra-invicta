@@ -116,7 +116,7 @@ it is **225** — all false positives. ✓ (rows 2-3) Guarded by
 | Loads | Flat text, one `key=value` per line. |
 | Owns | `displayName`, `summary`, `description` per dataName. |
 | Data | Keys shaped `<Template>.<field>.<dataName>`, e.g. `TIPowerPlantTemplate.displayName.<name>`. `TIProjectTemplate.en` holds 3384 keys. ✓ (row 7) |
-| Notes | `{N}` placeholders appear **only** in `TIEffectTemplate.en` — 73×`{3}`, 28×`{8}`, 8×`{18}`, 14×`{0}`. ✓ (row 4) Semantics of those specifiers: verified in game where it matters — `{18}` is the inverse form (0.85 renders `18%`, 0.77 renders `30%`; row 39), the rest per rows 5 and 37. `.bak`/`.bak2` files exist in the folder but are excluded by `sync_mods.sh` and are not live. |
+| Notes | `{N}` placeholders appear **only** in `TIEffectTemplate.en` — 73×`{3}`, 28×`{8}`, 8×`{18}`, 14×`{0}`. ✓ (row 4) Semantics of those specifiers: verified in game where it matters — `{18}` is the inverse form (0.85 renders `18%`, 0.77 renders `30%`; row 39), the rest per rows 5 and 37. `sync_mods.sh` excludes `*.bak*`; the three stray backups that had accumulated were deleted in v2.61.0. |
 
 ### `scripts/ai/` (code and config together)
 

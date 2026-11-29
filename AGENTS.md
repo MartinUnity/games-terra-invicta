@@ -110,8 +110,9 @@ git remote operation, so it is a rule rather than a footnote (notes row 36):
   `space_infrastructure.csv` are **generated** — never hand-edit, rerun
   the generator instead.
 - `Mods/Localization/en/*.en` is flat `key=value` text, keys of the form
-  `<Template>.<field>.<dataName>`. `.bak`/`.bak2` files are excluded
-  from the sync and are not live.
+  `<Template>.<field>.<dataName>`. `sync_mods.sh` excludes `*.bak*`, so a
+  stray backup cannot ship; the three that had accumulated were deleted in
+  v2.61.0.
 - Base-game definitions for cross-checks live behind the
   `Game-ModsDir` / `Game-ModsDir-Localization` symlinks. They require
   the game to be installed; tests must skip cleanly when they are
