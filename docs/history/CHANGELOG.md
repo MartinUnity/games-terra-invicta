@@ -1,3 +1,30 @@
+## v2.58.0 — 2026-11-29
+
+The three names and two descriptions chosen in v2.50.0 are back.
+
+They had been quietly reverted. `tiv rename-datanames` refused to run because
+three names would collide, and every one of the three was a v2.50.0 decision
+that no longer existed in the files: `Project_PointDefenseArray_T0` was back to
+the base project's name, `Project_XenoCognition` to "XenoCognition", and
+`Project_AquaGenesis` to "AquaGenesis".
+
+With them came the prose. The stopgap's description was back to a generic
+"basic battery", and the archive's first sentence was back to its own
+compressed `dataName` (`XenoCognition is not a weapon …`), which is the exact
+defect `N12` was written to catch.
+
+The cause is ordering, not the model. The v2.55.0 deslop run's drafts were
+written **before** v2.50.0 changed those five lines, and `apply` compares a
+draft to the file only to decide whether it is a change — never whether the
+text it drafted against is still there. Its manifest entry records the text it
+saw (`current`), so the information was there to check.
+
+Nothing else moved: every other non-text field in the two templates is
+identical to v2.50.0, and the 30-odd other names that differ between the two
+revisions are deliberate pipeline renames, not reversions.
+
+Notes row 97. The guard that would have refused the write is next.
+
 ## v2.57.0 — 2026-11-29
 
 `tiv audit`: is a bonus worth what its neighbours cost?

@@ -1334,9 +1334,9 @@
     ]
   },
   {
-    "friendlyName": "Point Defense Array",
+    "friendlyName": "Early Point Defense Array",
     "dataName": "Project_PointDefenseArray_T0",
-    "description": "A basic battery of defensive weaponry built to protect the hab from attack. It is not a heavy installation; it is a first line of defense, meant to stand guard over the outpost and hold it against incoming threats.<br/><br/>The battery is designed to keep pace with our wider work. As we develop new technologies, its weapons and armor upgrade automatically, so the defense does not fall behind the rest of the program. It is a simple, dependable answer to the problem of a vulnerable habitat, giving the station a shield while the rest of the effort matures.",
+    "description": "An array of light defensive guns scavenged from mining hardware, bolted to the outside of a hab and wired to fire without a crew to aim them.<br/><br/>It will not stop a determined attack, and against a real warship it buys only minutes. What it does is make an undefended base look like a bad trade to a lone raider, which is the difference between a foothold that survives its first years and one that quietly disappears. Every part of it is meant to be replaced: the full Point Defense Array is developed directly from this design, and the crews who install one know they are building a first draft rather than a fortress.",
     "techCategory": "MilitaryScience",
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6620,7 +6620,7 @@
   {
     "dataName": "Project_XenoCognition",
     "description": "XenoCognition is not a weapon and not a new machine. It is a shift in how our research is carried out: the patterns we have read from alien minds are folded into the work our Habs do, so that the output of research rises across the empire.<br/><br/>The value is practical. A stronger research base lets us move faster through the Xenology line and keeps our understanding of abduction, prediction, and abductee behavior from lagging behind the threat. It does not promise a breakthrough; it makes the existing effort more productive.",
-    "friendlyName": "XenoCognition",
+    "friendlyName": "Xeno Cognition Archive",
     "techCategory": "Xenology",
     "researchCost": 68130,
     "prereqs": [
@@ -25043,7 +25043,7 @@
   {
     "dataName": "Project_AquaGenesis",
     "description": "The extraction crews now read the ground as a pattern rather than a fixed depth: heuristic processes favor the veins that promise the most water and push the same operations harder. The gain is not a new source but a better reading of the old one, and it matters because water feeds the propellant and life-support chains we depend on.<br/><br/>That efficiency lets us push more usable water out of existing operations without waiting for a new installation. It keeps the work tied to the heuristic side of the mine, where judgment and pattern recognition do more than raw force.",
-    "friendlyName": "AquaGenesis",
+    "friendlyName": "Genesis Waterworks",
     "techCategory": "Materials",
     "researchCost": 12557,
     "prereqs": [
