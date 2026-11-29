@@ -1846,3 +1846,41 @@ def test_regrade_accepts_a_failure_the_fixed_gate_passes(describe, job,
     item = fresh.result(name)
     assert item["regrade"]["cleared"] == ["T2"], "the old verdict is evidence"
     assert item["candidate"]["displayName"] == "Xenology Field Station"
+
+
+def test_taken_from_stops_a_redraft_reusing_another_run_s_name(describe, job,
+                                                               tmp_path):
+    """Two runs drafted the same name; only the chain can see the clash.
+
+    Measured at the door: `Project_Resource_Focus` and `Project_Material_Focus`
+    were drafted in different runs and both came back "Economy Investment
+    Focus", which `apply` refuses and no single run can notice.
+    """
+    reviews = tmp_path / "reviews"
+    other = job.Run.create(["Project_XenologyFieldStation"], model="test",
+                           style_version="test", prompt_sha="0",
+                           parent=str(reviews))
+    other.record("Project_XenologyFieldStation", {
+        "dataName": "Project_XenologyFieldStation", "status": "done",
+        "verdict": "pass",
+        "candidate": {"displayName": "Xenology Field Station",
+                      "summary": "A station that studies alien biology.",
+                      "description": None},
+        "bundle": {}, "raw": "{}",
+    })
+    duplicate = dict(GOOD_ANSWER)
+    duplicate["displayName"] = "Xenology Field Station"
+
+    describe.main(
+        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1",
+         "--taken-from", str(other.root)],
+        chat=lambda prompt, **k: json.dumps(duplicate),
+        reviews=str(reviews),
+    )
+    run = job.Run.latest(str(reviews))
+    item = run.result("Project_HidingInPlainSight_Intermediate")
+    assert item["verdict"] == "fail"
+    names = [p["message"] for p in item["problems"] if p["rule"] == "N9"]
+    assert names and "Project_XenologyFieldStation" in names[0], (
+        item["problems"]
+    )

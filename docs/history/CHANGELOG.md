@@ -1,3 +1,24 @@
+## v2.33.0 — 2026-11-29
+
+The door can see one entry's name; only the chain can see two.
+
+**Eleven drafts were refused at the door for names that collide with another
+draft, not with shipped text** — `Project_Resource_Focus` and
+`Project_Material_Focus` both came back "Economy Investment Focus" from
+separate runs, `Project_Hull_Reinforcement` (effect: shipboard magnetic weapons
++10% damage) came back "Shipboard Magnetic Damage" which
+`Project_Advanced_Armament_Technology` already owns, and two rungs of the
+Cascade ladder answered with the same name.
+
+A run can only see the names *it* drafted, so nothing in the drafting path knew
+these were taken — the refusal appeared much later, at `apply`. `describe
+--taken-from RUN` seeds that registry from other runs (repeatable, so a chain
+can be passed whole) and `--avoid NAME` forces a single name out of bounds. A
+collision is then an `N9` failure at drafting time, with the entry that owns
+the name in the message, which is what `--repair` needs to fix it.
+
+Notes row 69.
+
 ## v2.32.0 — 2026-11-29
 
 A stale verdict must not cost a re-draft.

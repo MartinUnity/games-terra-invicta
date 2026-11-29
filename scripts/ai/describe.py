@@ -519,6 +519,21 @@ def taken_names(runs: list) -> dict[str, str]:
     return out
 
 
+def chain_taken(paths: list[str] | None) -> dict[str, str]:
+    """Names accepted in other runs, so a re-draft cannot quietly reuse one.
+
+    A run only sees the names it drafted itself, and the collision that
+    matters at the end is against the whole chain: `Project_Resource_Focus`
+    and `Project_Material_Focus` were drafted in separate runs and both came
+    back "Economy Investment Focus", which no single run can notice and which
+    `apply` refuses (notes row 69).
+    """
+    out: dict[str, str] = {}
+    for path in paths or ():
+        out.update(taken_names([job_module.Run.open(path)]))
+    return out
+
+
 def rename_candidates(context) -> dict[str, dict]:
     """Shipped entries whose current name breaks a naming rule.
 
@@ -819,6 +834,13 @@ def main(
     parser.add_argument("--regrade", action="store_true",
                         help="accept recorded failures that pass today's "
                              "gate, so a resume does not re-draft them")
+    parser.add_argument("--taken-from", action="append", default=None,
+                        metavar="RUN",
+                        help="treat names accepted in this run as taken, so a "
+                             "re-draft cannot reuse one (repeat for a chain)")
+    parser.add_argument("--avoid", action="append", default=None,
+                        metavar="NAME",
+                        help="treat this display name as taken")
     parser.add_argument("--repair", action="store_true",
                         help="re-attempt entries that failed the gate, "
                              "showing the model what it broke")
@@ -878,6 +900,9 @@ def main(
         return 0
 
     taken = taken_names([run])
+    taken.update(chain_taken(args.taken_from))
+    for name in args.avoid or ():
+        taken[style_module.fold_name(name)] = name
     stop = Stop().install()
     processed = 0
     broken = 0
