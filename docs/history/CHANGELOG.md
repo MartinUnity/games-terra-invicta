@@ -1,3 +1,36 @@
+## v2.49.0 — 2026-11-29
+
+The rename tool, and the three entries it refuses to rename.
+
+`tiv rename-datanames` builds the #31 migration map: every mod project and tech
+renamed from its display name — the name the player, the wiki and the bug
+report use — plus every `prereqs` and `requiredProjectName` that points at one.
+It writes nothing yet, on purpose.
+
+Measured on the real data: **1,153 entries** (1,128 projects, 25 techs), 250
+`prereqs` sites, 207 `requiredProjectName` sites, 3,400-odd `.en` keys. The 11
+base-game overrides are left alone with a printed reason: their `dataName` *is*
+the override key, so renaming one would stop overriding and silently add a
+duplicate entry. That also settles #33 — an override keeps its base name and
+therefore inherits the base display name, which is correct, so no explicit
+`displayName` is needed.
+
+It refuses to rename three entries, and they are not migration problems but
+pre-existing defects the map surfaced:
+
+| entry | display name | what it is |
+|---|---|---|
+| `Project_AquaGenesis` / `Project_Aqua_Genesis` | "AquaGenesis" / "Aqua Genesis" | one name after folding case and spacing: a duplicate row in the research list, and a water-mining ladder pair (`_lvl4` vs `_lvl1`) |
+| `Project_XenoCognition` / `Project_Xeno_Cognition` | "XenoCognition" / "Xeno-Cognition" | the same duplicate, a research-boost pair |
+| `Project_PointDefenseArray_T0` | "Point Defense Array" | 100 research cost, **zero effects**, and a display name the base game uses for a hab module |
+
+`backup/reviews-20261129.tar.gz` (2.6 MB, 2,287 entries) is the draft chain
+snapshot, taken before any rename can invalidate the names it refers to;
+`backup/README.md` and `tiv backup` now know the `reviews-<date>.tar.gz`
+pattern.
+
+Notes row 88.
+
 ## v2.48.0 — 2026-11-29
 
 Deslop can see a cliché that stands alone.
