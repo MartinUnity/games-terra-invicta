@@ -2040,3 +2040,38 @@ def test_retired_name_is_refused_anywhere_it_appears():
     clean = style.check("Resonant Array Turret Mk3", None, line, facts="",
                         summary_required=False, shape="line")
     assert not [p for p in clean if p["rule"] == "N11"], clean
+
+
+def test_a_project_may_carry_its_hardware_item_s_name(describe, job, tmp_path):
+    """Uniqueness is per kind; a project naming its own gun is the house rule.
+
+    Measured: "Hypervelocity Kinetic Cannon Mk2" was refused as a duplicate
+    of the *hardware item of the same name* — the very pairing the base game
+    uses in 214 of 246 single-hardware projects (notes row 75).
+    """
+    reviews = tmp_path / "reviews"
+    owner = job.Run.create(["HypervelocityKineticCannon_Maelstrom_Two"],
+                           model="test", style_version="test",
+                           prompt_sha="0", parent=str(reviews))
+    owner.record("HypervelocityKineticCannon_Maelstrom_Two", {
+        "dataName": "HypervelocityKineticCannon_Maelstrom_Two",
+        "status": "done", "verdict": "pass",
+        "candidate": {"displayName": "Hypervelocity Kinetic Cannon Mk2",
+                      "summary": None,
+                      "description": "A kinetic cannon for close action."},
+        "bundle": {"kind": "hardware", "prereqs": [], "unlocks": [],
+                   "effects": [], "stats": {}},
+        "raw": "{}",
+    })
+    answer = dict(GOOD_ANSWER)
+    answer["displayName"] = "Hypervelocity Kinetic Cannon Mk2"
+    describe.main(
+        ["--new", "Project_HypervelocityKineticCannon_Maelstrom_Two",
+         "--limit", "1", "--taken-from", str(owner.root)],
+        chat=lambda prompt, **k: json.dumps(answer),
+        reviews=str(reviews),
+    )
+    run = job.Run.latest(str(reviews))
+    item = run.result("Project_HypervelocityKineticCannon_Maelstrom_Two")
+    clashes = [p for p in item["problems"] if p["rule"] == "N9"]
+    assert not clashes, clashes

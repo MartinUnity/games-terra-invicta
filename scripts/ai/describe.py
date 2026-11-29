@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v19"
+STYLE_VERSION = "style-v20"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -66,6 +66,9 @@ HOUSE STYLE (measured from the base game, follow it exactly):
   characters or drags a clause after a dash ("... - only for small bases"),
   keep the core designation and drop the clause: those are template leftovers
   in the item's own name, and the length rule rejects them anyway.
+- The nickname "Maelstrom" is RETIRED: never use it, in the name or anywhere
+  in the text. If "current.displayName" contains it, the name must change --
+  that is the one case where keeping the shipped name is wrong.
 - Otherwise "current.displayName" is a DRAFT, not the answer. Keep it only
   if it already matches the mechanics. If it names the wrong thing -- wrong
   calibre, wrong weapon, wrong module, a tier that does not exist, a mechanic
@@ -166,6 +169,9 @@ This is not a project about the item -- it is the item itself.
   ("30mm", "Mk2" when it is already in the name).
 - Do not invent mechanics. "stats" is what the item actually does; "siblings"
   are the neighbouring models, which must not end up with the same name.
+- The nickname "Maelstrom" is RETIRED: never use it, in the name or anywhere in
+  the text. If "current.displayName" contains it, the name must change -- that
+  is the one case where keeping the shipped name is wrong.
 - "current" is the text we are replacing, written by a model with no facts.
   Read it to see what to avoid, never to copy.
 """
@@ -360,7 +366,14 @@ def process_one(
     proposed = (answer.get("displayName") or "").strip()
     if proposed and taken:
         other = taken.get(style_module.fold_name(proposed))
-        if other and other != name:
+        # Per kind, like `name_collision` and the reviewer: a project may carry
+        # the name of the item it unlocks -- 214 of 246 base-game projects do
+        # -- so a hardware item's draft is not a reason to refuse the project.
+        # Kind-blind, this refused "Hypervelocity Kinetic Cannon Mk2" against
+        # its own gun (notes row 75).
+        kinds = (context.kind(other), context.kind(name)) if other else ()
+        same_kind = bool(kinds) and (kinds[0] == kinds[1] or None in kinds)
+        if other and other != name and same_kind:
             problems.append({
                 "rule": "N9",
                 "message": f"displayName is already used by {other}",

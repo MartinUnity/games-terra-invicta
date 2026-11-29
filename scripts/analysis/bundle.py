@@ -778,6 +778,37 @@ class Context:
             ),
         }
 
+    TRAILING = re.compile(
+        r"\s+[-\u2013\u2014]\s+[^-]*$"      # " - Advanced Targeting"
+        r"|\s*[,:.]?\s*Version\s+\w+$"     # "Version Three"
+        r"|\s*,?\s*(?:Mk\.?\s*)?(?:\d+|I{1,3}|IV|V|VI)$",
+        re.IGNORECASE,
+    )
+
+    def derive_rung_name(self, name: str, shown: str) -> str:
+        """The rung name the data asks for, whatever the draft wrote.
+
+        A rung's mark is in the dataName, so the writer cannot get it wrong
+        on purpose -- but it can repeat what the mod already shipped: 16
+        drafts kept a roman numeral and 6 kept a template clause after the
+        mark ("Proto Plasma Array Mk5 - Advanced Targeting"). Neither is a
+        writing decision, so the door derives the name instead of paying a
+        model to lose the same argument twice (notes row 74).
+        """
+        rung = self.ladder_rung(name)
+        if not rung or self.kind(name) == "hardware":
+            # Hardware puts its type after the mark ("Twinspire Mk1 Hull"),
+            # so where the mark goes is not derivable from a suffix.
+            return shown
+        mark = f"Mk{rung}"
+        stem = (shown or "").strip()
+        while True:
+            trimmed = self.TRAILING.sub("", stem).strip()
+            if not trimmed or trimmed == stem:
+                break
+            stem = trimmed
+        return f"{stem} {mark}".strip() if stem else shown
+
     def name_collision(self, name: str, proposed: str) -> str | None:
         """Another entry already shown under this name?
 
@@ -837,9 +868,15 @@ class Context:
         if rule.get("kind") != "ladder":
             rule = bundle.get("name_rule") or rule
         mark = rule.get("mark") if rule.get("kind") == "ladder" else None
-        if mark and proposed and not re.search(
-            rf"\b{re.escape(mark)}$", proposed, re.IGNORECASE
-        ):
+        # A project's rung mark ends its name ("Cascade Extraction: Metals
+        # Mk3"), but hardware puts the item's type after it ("Twinspire Mk1
+        # Hull"), so hardware only has to contain the mark.
+        pattern = (
+            rf"\b{re.escape(mark)}$"
+            if mark and bundle.get("kind") != "hardware"
+            else rf"\b{re.escape(mark)}\b" if mark else None
+        )
+        if pattern and not re.search(pattern, proposed or "", re.IGNORECASE):
             # The rung number is recorded in the dataName, so this is a data
             # rule like the hardware name, not a matter of taste: 80 rungs had
             # drifted into "IV", "Version Three" or no mark at all (notes row

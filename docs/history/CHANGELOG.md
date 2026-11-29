@@ -1,3 +1,25 @@
+## v2.37.0 — 2026-11-29
+
+Three false refusals at the door, each one our own rule.
+
+**A project was refused for carrying its own gun's name.** `Hypervelocity Kinetic
+Cannon Mk2` collided with the *hardware item* of the same name — the pairing the
+base game uses in 214 of 246 single-hardware projects. The runner's taken-name
+registry is now per kind, like `name_collision` and the reviewer.
+
+**22 rungs were refused for what the mod already shipped**: `Twinspire Mk I`,
+`Cascade Extraction Metals IV`, `Proto Plasma Array Mk5 - Advanced Targeting`.
+The mark is data, so `apply --derive-rungs` strips a trailing clause or ordinal
+and appends the `Mk<N>` the dataName asks for, printing every change. Hardware
+is excluded: it puts its type after the mark (`Twinspire Mk1 Hull`), so where
+the mark goes is not derivable from a suffix.
+
+**Five drafts kept "Maelstrom" because the prompt told them to keep a name that
+matched the mechanics.** `style-v20` states that the nickname is retired and
+that this is the one case where the shipped name must change.
+
+Notes row 75.
+
 ## v2.36.0 — 2026-11-29
 
 A retired nickname, and a repair that hits only what it was aimed at.

@@ -289,6 +289,27 @@ def duplicate_drafts(entries: dict[str, dict], context,
     return clashes
 
 
+def derive_rungs(context, *tables) -> None:
+    """Rewrite each rung's name to the mark its dataName asks for.
+
+    A draft that keeps "Twinspire Mk I" or "Proto Plasma Array Mk5 - Advanced
+    Targeting" is repeating what the mod already ships, which no amount of
+    re-drafting fixed: 22 of the 29 stragglers were exactly this. The mark is
+    data, so the door derives it and says so, rather than writing an entry the
+    gate refuses (notes row 74).
+    """
+    for table in tables:
+        for name, item in table.items():
+            candidate = item.get("candidate") or {}
+            shown = candidate.get("displayName") or ""
+            derived = context.derive_rung_name(name, shown)
+            if not derived or derived == shown:
+                continue
+            print(f"derived {name}: {shown!r} -> {derived!r}")
+            item["candidate"] = dict(candidate, displayName=derived)
+            item["derived_name"] = derived
+
+
 def grade(context, item: dict) -> list[dict]:
     """Today's rules, minus the collision check this command owns.
 
@@ -409,6 +430,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="actually write (default is a dry run)")
     parser.add_argument("--force", action="store_true",
                         help="also write drafts the gate rejected")
+    parser.add_argument("--derive-rungs", action="store_true",
+                        help="take a ladder rung's mark from the dataName, so "
+                             "a roman numeral or a template clause after the "
+                             "mark does not refuse the entry")
     parser.add_argument("--allow-duplicates", action="store_true",
                         help="write names that collide with another entry")
     parser.add_argument("--quiet", action="store_true",
@@ -425,6 +450,8 @@ def main(argv: list[str] | None = None) -> int:
 
     context = bundle_module.Context()
     merged, failed = merge_runs(runs)
+    if args.derive_rungs:
+        derive_rungs(context, merged, failed)
     eligible, refused = [], []
     for name in args.only or sorted(set(merged) | set(failed)):
         if name in merged:
