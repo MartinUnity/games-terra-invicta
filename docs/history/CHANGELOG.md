@@ -1,3 +1,32 @@
+## v2.44.0 — 2026-11-29
+
+Five projects stop pretending to be magnetic weapons.
+
+**`Project_Laser_Cutting_Cannons` was called "Magnetic Weapons Damage"** — the
+drafting pass had named it after its effect, and the effect was wrong. Four more
+were the same: `Plasma_Pulse_Turrets`, `Ion_Pulse_Weaponry`, `Focused_Lance` and
+`Galactic_Triage_Beacon` all granted `ShipMagDamage`, which is why a laser
+project read as a magnetic one.
+
+Three of those are literally weapon types, so they moved to the family that
+matches their name and their position (`cost_to_reach`), using the ladders the
+mod already ships: the three particle weapons to `ParticleLaserDamage5` (+5%),
+the laser one to `ShipLaserDamage` (+10%). The beacon is not a weapon at all, so
+it now grants `Effect_SurvivabilityUpgrades` (ships take 5% less damage).
+
+Magnetic re-bands over its remaining 25 grants — under 25k +5%, under 150k +10%,
+under 350k +20%, beyond +50% — and the four deepest projects in the mod
+(361k–736k of reach) carry that +50%. All four families now sit in one band:
+**magnetic ×47.77, particle ×45.48, lasers ×44.08, missiles ×40.28.**
+
+Six magnetic effects were orphaned by the change and removed with their
+localization lines (`ShipMagDamage3`, `_lvl1`, `_lvl2`, `_lvl3`, `_lvl5`,
+`_lvl6`). The 3%/5%/15% variants of the other families were left in place: they
+are what the same banding pass will need. The five projects were re-drafted so
+their names and prose match what they actually do.
+
+Notes row 83.
+
 ## v2.43.0 — 2026-11-29
 
 A bonus should arrive when the player has earned it, not just cost a lot.

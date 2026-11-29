@@ -425,69 +425,9 @@
     "_comment_calc_percentage": "1/0.66 = 1.515 = +51.5% MC usage"
   },
   {
-    "dataName": "Effect_ShipMagDamage_lvl1",
-    "operation": "Multiplicative",
-    "value": 1.125,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipMagDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipMagDamage_lvl2",
-    "operation": "Multiplicative",
-    "value": 1.2375,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipMagDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipMagDamage_lvl3",
-    "operation": "Multiplicative",
-    "value": 1.35,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipMagDamage"
-    ]
-  },
-  {
     "dataName": "Effect_ShipMagDamage_lvl4",
     "operation": "Multiplicative",
     "value": 1.5,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipMagDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipMagDamage_lvl5",
-    "operation": "Multiplicative",
-    "value": 1.75,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipMagDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipMagDamage_lvl6",
-    "operation": "Multiplicative",
-    "value": 2.0,
     "effectTarget": "SourceFaction",
     "effectDuration": "permanent",
     "stackable": true,
@@ -1235,18 +1175,6 @@
     "duration_months": -1,
     "contexts": [
       "ShipConvMissileDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipMagDamage3",
-    "operation": "Multiplicative",
-    "value": 1.03,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipMagDamage"
     ]
   },
   {
