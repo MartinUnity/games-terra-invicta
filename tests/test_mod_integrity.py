@@ -527,3 +527,45 @@ def test_version_file_matches_modinfo():
     assert info["Version"] == version, (
         f"ModInfo.json says {info['Version']!r}, VERSION says {version!r}"
     )
+
+
+def test_friendly_name_matches_the_shipped_display_name():
+    """The same string lives twice; they must not disagree.
+
+    `apply` writes a draft into `.en` (what the game shows) and into the
+    template JSON's `friendlyName` (what a maintainer greps). Blocks that put
+    `friendlyName` above `dataName` made the write land one entry up, so 217
+    entries carried their neighbour's name and searching the data for a name
+    the game displays found nothing (notes row 86, backlog #28).
+
+    Entries with no `friendlyName` are not checked: the 11 overrides inherit
+    theirs, and pinning an inherited name is the thing #33 is about.
+    """
+    import json
+
+    loc = {}
+    for path in sorted(LOC.glob("*.en")):
+        loc.update(parse_loc(path))
+
+    mismatched = []
+    checked = 0
+    for path in sorted(MODS.glob("TI*Template.json")):
+        template = path.name[: -len(".json")]
+        for entry in json.loads(path.read_text(encoding="utf-8-sig")):
+            name = entry.get("dataName")
+            if not name:
+                continue
+            shown = loc.get(f"{template}.displayName.{name}")
+            friendly = (entry.get("friendlyName") or "").strip()
+            if not shown or not friendly:
+                continue
+            checked += 1
+            if friendly != shown.strip():
+                mismatched.append((name, friendly, shown.strip()))
+
+    assert checked > 1000, f"only checked {checked} entries"
+    assert not mismatched, (
+        "friendlyName disagrees with the displayed name: "
+        + "; ".join(f"{n}: {json.dumps(f)} vs {json.dumps(s)}"
+                    for n, f, s in mismatched[:5])
+    )

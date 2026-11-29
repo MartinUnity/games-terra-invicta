@@ -346,7 +346,12 @@ def test_find_project_reports_the_in_game_name():
     assert proc.returncode == 0, proc.stderr[-1500:]
     assert "Project_HidingInPlainSight_Beginner" in proc.stdout
     assert "Mission Control Usage Masked - Basic" in proc.stdout
-    assert "name mismatch" in proc.stdout
+    # The finder flags a `friendlyName` that disagrees with the displayed name.
+    # It does not for this family: the flag exists for the case where the JSON
+    # carried a neighbour's name, which v2.47.0 repaired (notes row 86).
+    assert "[name mismatch]" not in proc.stdout.split(
+        "Project_HidingInPlainSight_Beginner"
+    )[0]
 
 
 def test_find_project_suggests_a_near_miss():
@@ -2150,3 +2155,50 @@ def test_json_edits_keep_the_file_parseable(apply_module):
     span = module.json_blocks(middle)["X"]
     kept, _ = module.set_json_field(list(middle), span, "friendlyName", None)
     assert json.loads(chr(10).join(kept))[0]["cost"] == "5"
+
+
+def _two_entry_template(first_fields, second_fields):
+    """Two blocks, pretty-printed like the real ones."""
+    lines = ["["]
+    for position, fields in enumerate((first_fields, second_fields)):
+        lines.append("  {")
+        for index, (key, value) in enumerate(fields):
+            comma = "," if index + 1 < len(fields) else ""
+            lines.append('    "%s": "%s"%s' % (key, value, comma))
+        lines.append("  }" + ("," if position == 0 else ""))
+    return lines + ["]"]
+
+
+def test_a_block_starts_at_its_brace_not_its_dataname(apply_module):
+    """A `friendlyName` above `dataName` belongs to that entry, not the
+    one above.
+
+    Some real blocks open with `friendlyName`, so a span that began at the
+    `dataName` line did not contain the entry's own name: `apply` wrote each
+    draft one entry up, and 213 shipped entries carried their neighbour's name
+    (notes row 86). The span has to open at the brace.
+    """
+    module = apply_module
+    lines = _two_entry_template(
+        [("friendlyName", "First"), ("dataName", "A")],
+        [("friendlyName", "Second"), ("dataName", "B")],
+    )
+    blocks = module.json_blocks(lines)
+    assert lines[blocks["A"][0]].strip() == "{"
+    assert blocks["A"][1] == blocks["B"][0]
+
+    out, action = module.set_json_field(
+        list(lines), blocks["A"], "friendlyName", "Renamed"
+    )
+    assert action == "replaced"
+    parsed = json.loads(chr(10).join(out))
+    assert [entry["friendlyName"] for entry in parsed] == ["Renamed", "Second"]
+
+    described, action = module.set_json_field(
+        list(lines), blocks["B"], "description", "Second prose."
+    )
+    assert action == "added"
+    parsed = json.loads(chr(10).join(described))
+    assert parsed[1]["description"] == "Second prose."
+    assert "description" not in parsed[0]
+    assert list(parsed[1]) == ["friendlyName", "dataName", "description"]

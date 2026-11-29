@@ -23,7 +23,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Civic Resource Stabilization I",
+    "friendlyName": "Stabilization of Civic Resource Systems Mk1",
     "dataName": "Project_CivicResourceStabilization_I",
     "description": "The city's control points are the ledger we keep for what we can command and what we can maintain, and the first stage of the stabilization work is meant to make that ledger hold. We tighten the management of those points and direct a little more of our national investment toward the economy and toward welfare, so the flow of resources into the priorities that keep people working and well is steadier under pressure.<br/><br/>The effect is modest, but it is meant to be felt in ordinary operations: fewer gaps between what we can command and what we can maintain, and a steadier flow of investment into the priorities that keep people working and well. It is a foundation for the next stage of the stabilization program, not a final answer.",
     "techCategory": "SocialScience",
@@ -48,7 +48,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Stabilization of Civic Resource Systems Mk1",
+    "friendlyName": "Stabilization of Civic Resource Systems Mk2",
     "dataName": "Project_CivicResourceStabilization_II",
     "description": "The first stabilization work gave us a firmer grip on city resource management, but the systems still strained under the weight of growing demand. This stage deepens that grip: we can carry a larger share of our control point position, and the investment we direct toward the economy and knowledge priorities rises.<br/><br/>The effect is not merely a bookkeeping gain. A city that can hold more of its resource position is a city better able to keep its people fed, housed, and employed as the ledgers tighten. The added weight toward economy and knowledge lets us fund the work that sustains the colony, rather than spending the surplus on short-term relief.<br/><br/>That is why the project matters: it turns a fragile civic balance into a durable one. With the ledgers in place, the colony can plan ahead, and the welfare work that follows can be built on a steadier foundation.",
     "techCategory": "SocialScience",
@@ -73,7 +73,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Stabilization of Civic Resource Systems Mk2",
+    "friendlyName": "Interplanetary Welfare Ledger Mk1",
     "dataName": "Project_InterplanetaryWelfareLedger_I",
     "description": "The ledger is meant to keep welfare in view across the interstellar civilizations, not leave it to local instinct. It lets us see where resources are moving, where they are failing to reach people, and where the balance between economy and welfare is being tilted.<br/><br/>That matters because welfare is not a separate concern from the economy; it is the ground on which the economy can hold. With the ledger in place, we can direct more of our investment toward the priorities that keep colonies livable, and we can manage control points more steadily. That is not a cosmetic improvement. It is the difference between a system that drifts and one that holds.",
     "techCategory": "SocialScience",
@@ -99,7 +99,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Interplanetary Welfare Ledger Mk1",
+    "friendlyName": "Interplanetary Welfare Ledger Mk2",
     "dataName": "Project_InterplanetaryWelfareLedger_II",
     "description": "The ledger reaches beyond a single settlement, carrying the accounting of needs and capacity across the colonies rather than leaving it to local goodwill. Distribution is no longer a patchwork of isolated settlements but a shared picture of what each one can carry.<br/><br/>That is why the work matters: economy and welfare are not separate ledgers to be balanced by chance. We direct investment toward both, and the ledger lets us see where the balance is slipping. It is a tool for keeping the colonies fed, stable, and able to carry their own obligations.",
     "techCategory": "SocialScience",
@@ -124,7 +124,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Interplanetary Welfare Ledger Mk2",
+    "friendlyName": "Imperial Economic Harmonization",
     "dataName": "Project_ImperialEconomicHarmonization",
     "description": "We have built a common ledger for the empire's priorities, so that the same capital can be directed toward economy, welfare and knowledge without being split into rival accounts. The work tightens our control point management and gives each priority a steadier share of what we direct.<br/><br/>The effect is not a single flourish but a discipline: the ledger keeps the empire's spending coherent as it grows, and lets the municipal investment line work from a shared base rather than from competing local whims. In an empire of many states, that coherence is the difference between a tidy administration and a patchwork of rival claims.",
     "techCategory": "SocialScience",
@@ -151,7 +151,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Imperial Economic Harmonization",
+    "friendlyName": "Chartered Municipal Investment",
     "dataName": "Project_CharteredMunicipalInvestment",
     "description": "We charter municipal investment so that councilors can direct national investment more deliberately, with the economy, welfare, and knowledge priorities all receiving a stronger share.<br/><br/>The work also widens our capacity to manage control points, which lets the operation keep a tighter grip on its holdings while new councilors are brought up to speed.<br/><br/>The result is a practical instrument for the municipal ledger: not a slogan, but a way to make the priorities of the operation legible and to keep the council's spending aligned with those priorities.",
     "techCategory": "SocialScience",
@@ -178,7 +178,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Chartered Municipal Investment",
+    "friendlyName": "Universal Basic Support",
     "dataName": "Project_UniversalBasicSupport",
     "description": "We have built a common support layer for the operation: it steadies the way we hold and account for control points, and it gives the economy, welfare, and knowledge priorities a clearer share of national investment. The work is not a single weapon or a new facility; it is the discipline that lets the rest of the strategy hold together.<br/><br/>The practical effect is that our plans stop depending on ad hoc bookkeeping. When those priorities are funded through the same discipline, the operation can move resources and people with fewer gaps between what is planned and what is actually delivered. That matters because the basic systems are the floor under everything else: without them, larger projects inherit a weaker base.",
     "techCategory": "SocialScience",
@@ -475,7 +475,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Water Harvester Optimization - Level I",
+    "friendlyName": "Heuristic Water Optimization Mk1",
     "dataName": "Project_WaterHarvesterOptimization_L1",
     "description": "We set the initial heuristic pass over the water-bearing mines, tuning the process so that the same ground yields more usable water. The work is not a new source but a better reading of what is already there: the heuristic looks for the signals that make a deposit worth drawing down, and it keeps the crew from spending effort on ground that will not pay back.<br/><br/>That matters because water is the common currency of the Materials line. A mine that yields more without a larger footprint gives the faction a steadier supply for the later steps in the optimization chain and for the systems that depend on that supply. The work is deliberately modest, but it establishes the habit of reading the deposit before committing the crew, and it leaves the later heuristics a clearer starting point.",
     "techCategory": "Materials",
@@ -498,7 +498,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Water Optimization Mk1",
+    "friendlyName": "Heuristic Water Optimization Mk2",
     "dataName": "Project_WaterHarvesterOptimization_L2",
     "description": "We refine the heuristic processes that govern our mines, so each operation can weigh its yield and adjust its extraction without wasting effort on poor sources. The work feeds the water harvesting line with a steadier judgment of what the ground holds and how to draw it.<br/><br/>The result is a more reliable flow of water from the mines, which steadies the supply chain and gives the faction a firmer basis for industrial and military work. It does not change the mines themselves; it changes how they decide what to take.",
     "techCategory": "Materials",
@@ -522,7 +522,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Water Optimization Mk2",
+    "friendlyName": "Heuristic Water Optimization Mk3",
     "dataName": "Project_WaterHarvesterOptimization_L3",
     "description": "We refine the heuristic for water recovery so that our mines can read the flow of a deposit and draw out more of the water it holds. The work does not change the mine itself; it changes the judgment we bring to it, letting each operation spend its effort on the portions of the deposit that yield the most.<br/><br/>The gain is measured in the yield of the mine, not in any single piece of equipment. With the heuristic in place, the water we recover is more dependable for the stations and the fleet, and the same discipline carries forward into the next stage of the line.",
     "techCategory": "Materials",
@@ -546,7 +546,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Water Optimization Mk3",
+    "friendlyName": "Heuristic Water Optimization Mk4",
     "dataName": "Project_WaterHarvesterOptimization_L4",
     "description": "We refine the heuristic routines that guide our mines, so the extraction of water runs with less wasted effort and a steadier output. The work is not a new source of water; it is a better way of reading the ground and drawing what is already there.<br/><br/>That matters because water feeds the systems we build around it, and a more dependable yield lets our production and weapon-system material work keep pace with the rest of the faction. The heuristics are tuned for the mines, not for the surface, and they reward careful calibration rather than raw force.",
     "techCategory": "Materials",
@@ -570,7 +570,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Water Optimization Mk4",
+    "friendlyName": "Heuristic Water Optimization Mk5",
     "dataName": "Project_WaterHarvesterOptimization_L5",
     "description": "We refine the heuristic routines that govern our water extraction, so the mines can read the flow of each haul and draw more from the same source. The gain is not a single leap but a steady tightening of the process, with each step in the line making the next more reliable.<br/><br/>Water is the material that keeps our industrial and military lines supplied, so the improvement matters beyond the mine itself. A stronger yield gives the factory network room to feed materials, fuel and equipment without outrunning its extraction limits.<br/><br/>The work is practical rather than ceremonial: it turns a routine into a better-tuned instrument, and that is what the next step in the line is meant to build on.",
     "techCategory": "Materials",
@@ -594,7 +594,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Water Optimization Mk5",
+    "friendlyName": "Heuristic Water Optimization Mk6",
     "dataName": "Project_WaterHarvesterOptimization_L6",
     "description": "We refine the heuristics that guide our mines, letting each operation weigh its inputs and draw more water from the same deposits. The gain is not a new source but a better reading of what is already there.<br/><br/>Water is the quiet backbone of the settlement: it feeds crews, sustains industry, and keeps the mining line from stalling when the supply runs thin. A stronger heuristic means the same ground yields more, so the network can keep pace with demand without waiting for new deposits.",
     "techCategory": "Materials",
@@ -618,7 +618,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Water Optimization Mk6",
+    "friendlyName": "Heuristic Volatile Optimization Mk1",
     "dataName": "Project_VolatilesHarvesterOptimization_L1",
     "description": "We refine the way our mines draw on volatiles. By applying heuristic processes to the extraction, each operation is guided toward the most useful yield rather than a fixed pattern. The result is a steady improvement in volatile output, which keeps the material line from falling short when production and research demand more of it.<br/><br/>The work is deliberately modest at this step: it does not redesign the mine, but it sharpens the judgment behind it. A better heuristic lets the operation keep pace with the rest of the faction's needs, and the gains compound as the line matures.",
     "techCategory": "Materials",
@@ -641,7 +641,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Volatile Optimization Mk1",
+    "friendlyName": "Heuristic Volatile Optimization Mk2",
     "dataName": "Project_VolatilesHarvesterOptimization_L2",
     "description": "We have tuned the heuristic processes that govern our volatile extraction. Each mine now reads its own output and adjusts the way it pulls volatiles, so the same operation yields more of the material we need for weapon production.<br/><br/>This work builds on the earlier heuristic optimization and on the quantum battery systems that power the process. The gain is not a new mine but a better reading of the existing one: more volatiles from the same ground, which keeps our weapon material pipeline steadier as we push toward the next step in the line.",
     "techCategory": "Materials",
@@ -665,7 +665,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Volatile Optimization Mk2",
+    "friendlyName": "Heuristic Volatile Optimization Mk3",
     "dataName": "Project_VolatilesHarvesterOptimization_L3",
     "description": "Our mines are tuned to pull volatiles with heuristic processes, rather than by fixed tonnage. The method is not a single formula but a set of judgment calls, and it lets the operation adjust its yield as conditions shift.<br/><br/>Volatiles feed the weapons we build, so the efficiency of this harvest matters beyond the mine itself. Better extraction means more material for the systems that depend on it, and a steadier supply for the work that follows.",
     "techCategory": "Materials",
@@ -689,7 +689,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Volatile Optimization Mk3",
+    "friendlyName": "Heuristic Volatile Optimization Mk4",
     "dataName": "Project_VolatilesHarvesterOptimization_L4",
     "description": "We refine the heuristic routines that guide our volatile extraction, so the mines can pull more of the material we need without wasting effort on low-yield runs. The work is not a new source of volatiles; it is a better way of choosing what to take and how to take it, which matters when weapon material is tight and the supply has to stretch across the fleet.<br/><br/>The result is a steadier flow of volatiles from the same ground, with less idle effort and fewer poor picks. That steadier yield lets us keep the material line moving when the rest of the economy is under pressure, and it gives the next stage of the optimization work a cleaner foundation to build on.",
     "techCategory": "Materials",
@@ -713,7 +713,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Volatile Optimization Mk4",
+    "friendlyName": "Heuristic Volatile Optimization Mk5",
     "dataName": "Project_VolatilesHarvesterOptimization_L5",
     "description": "We refine the heuristic processes that guide our volatile extraction, so the mines can read their surroundings and choose better paths through the ground. The work does not add new machinery; it sharpens the judgment behind the existing extraction lines.<br/><br/>The result is a steadier flow of volatiles, with less waste and fewer dead ends. Weapons and industrial lines depend on that material, so the gain matters far beyond the mine itself.<br/><br/>Each step in the line builds on the last, and this one carries the refinement further. We expect the benefit to compound as the heuristic models are tuned against the wider mining network.",
     "techCategory": "Materials",
@@ -737,7 +737,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Volatile Optimization Mk5",
+    "friendlyName": "Heuristic Volatile Optimization Mk6",
     "dataName": "Project_VolatilesHarvesterOptimization_L6",
     "description": "We have tuned the heuristic processes that govern our volatile extraction. The work does not add a new line of equipment; it sharpens the judgment used to read a seam, choose the right extraction path, and keep the mine moving when conditions shift. The result is a steadier flow of volatiles, with less waste and fewer dead stops.<br/><br/>That matters because volatiles are the raw material behind weapon production. When the mines yield more cleanly, the depots can keep the line supplied without waiting for a slow recovery. The gain is not a brute-force increase; it is a better use of the same resources, so the output is more reliable under pressure.",
     "techCategory": "Materials",
@@ -761,7 +761,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Volatile Optimization Mk6",
+    "friendlyName": "Heuristic Metals Optimization Mk1",
     "dataName": "Project_MetalsHarvesterOptimization_L1",
     "description": "We apply heuristic methods to the extraction of metal from ore, letting the mines weigh their choices rather than follow a fixed line. The work is deliberately modest at this stage, but it sets the pattern for later optimization.<br/><br/>The gain is not a single dramatic leap; it is a steady shift in how material is recovered, so the same ore yields more usable metal. That matters because metal is the backbone of our weapons and structures, and every improvement in its yield tightens the margin we have to build.",
     "techCategory": "Materials",
@@ -784,7 +784,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Metals Optimization Mk1",
+    "friendlyName": "Heuristic Metals Optimization Mk2",
     "dataName": "Project_MetalsHarvesterOptimization_L2",
     "description": "We refine the heuristic models that guide our mines, letting each operation weigh its ore and feed more metal into the works. The gain is not a single lucky strike; it is a steady shift in how the mines read the ground and choose what to take.<br/><br/>That efficiency matters because metal is the backbone of our weapons and structures, and a better harvest means fewer wasted passes and a steadier flow of material for the fleet and the bases. The work builds on the earlier heuristic pass and prepares the ground for the next refinement.",
     "techCategory": "Materials",
@@ -808,7 +808,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Metals Optimization Mk2",
+    "friendlyName": "Heuristic Metals Optimization Mk3",
     "dataName": "Project_MetalsHarvesterOptimization_L3",
     "description": "We refine the heuristic routines that guide our mines through ore bodies. The work tunes the search and sampling passes so that each extraction draws more metal from the same ground, without demanding a larger crew or a deeper pit. The gains are not a new kind of ore but a better reading of the ore we already have.<br/><br/>That matters because metal is the backbone of our weapons and structures. A modest improvement in yield compounds across the whole haul: more material from the same extraction, less waste, and a steadier supply for production. We do not claim a miracle; we claim a sharper heuristic, one step along the line of optimization that feeds the next stages of the program.",
     "techCategory": "Materials",
@@ -832,7 +832,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Metals Optimization Mk3",
+    "friendlyName": "Heuristic Metals Optimization Mk4",
     "dataName": "Project_MetalsHarvesterOptimization_L4",
     "description": "We refine the heuristic processes that govern our mines, letting each operation weigh its yield against the cost of the work. The result is a more efficient draw on ore, with less waste and fewer dead ends.<br/><br/>That efficiency matters when the faction must keep its metal flowing into weapon production and repair. Better mining keeps the supply steady through the arrival, so the tools we build and the defenses we field do not stall for lack of material.",
     "techCategory": "Materials",
@@ -856,7 +856,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Metals Optimization Mk4",
+    "friendlyName": "Heuristic Metals Optimization Mk5",
     "dataName": "Project_MetalsHarvesterOptimization_L5",
     "description": "We refine the heuristic models that govern metal extraction, so each mine yields more of the ore it processes. The work draws on the accumulated tuning of the earlier levels, and it lets the mines run the same logic at a higher rate without adding hardware.<br/><br/>The yield matters because metal is the backbone of our weapons and structures, and a steady increase in what the mines return keeps production from stalling when the fleet needs more of it. The gains are additive rather than a fixed step, so they hold as the mines scale up.",
     "techCategory": "Materials",
@@ -880,7 +880,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Metals Optimization Mk5",
+    "friendlyName": "Heuristic Metals Optimization Mk6",
     "dataName": "Project_MetalsHarvesterOptimization_L6",
     "description": "We have spent the last stretch of this line tightening the heuristic models that govern our metal harvesting. The work does not change the ore itself; it changes how we read it, so the same deposit yields more usable metal.<br/><br/>The gain matters because metal is the backbone of our industrial and military output. Every pound recovered is one less that must be imported, and every heuristic improvement compounds across the fleet of mines we operate.<br/><br/>This is the latest step in the line, built on the earlier heuristic gains and the solar mirror work that feeds the mines. It is not a new technique but a refinement of the same approach, tuned to push the heuristic models further.",
     "techCategory": "Materials",
@@ -904,7 +904,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Metals Optimization Mk6",
+    "friendlyName": "Heuristic Noble Metals Optimization Mk1",
     "dataName": "Project_NobleMetalsHarvesterOptimization_L1",
     "description": "We apply heuristic tuning to noble-metal harvesting, letting the mines sort and draw more of the rare metal from the same ground. The work is not a new mine but a better reading of the ore, so the yield rises without widening the operation.<br/><br/>That matters because noble metal feeds the heavier parts of the program, and a steady gain at the source keeps the supply from falling behind the demand. We expect the gain to compound as the line moves forward, with each step tightening the same heuristic discipline rather than changing the method.",
     "techCategory": "Materials",
@@ -927,7 +927,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Noble Metals Optimization Mk1",
+    "friendlyName": "Heuristic Noble Metals Optimization Mk2",
     "dataName": "Project_NobleMetalsHarvesterOptimization_L2",
     "description": "We refine the heuristic models that guide noble-metal extraction, so the mines can read their ore and draw more of the valuable fraction from each pass. The work is not a new machine; it is a better way of judging what the ground holds and how to take it.<br/><br/>The gain matters because noble metal feeds the weapons and fittings we depend on. A modest improvement in yield compounds across the fleet: fewer wasted passes, steadier supply, and less strain on the refineries that turn mined ore into usable material.",
     "techCategory": "Materials",
@@ -951,7 +951,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Noble Metals Optimization Mk2",
+    "friendlyName": "Heuristic Noble Metals Optimization Mk3",
     "dataName": "Project_NobleMetalsHarvesterOptimization_L3",
     "description": "We refine the heuristic processes that govern noble-metal extraction, drawing on the superconducting magnets we have developed. The work does not change the ore itself; it changes how we read and work the vein, so the same mining effort yields a heavier share of noble metal.<br/><br/>That matters because noble metal feeds the materials side of the fleet and the weapon line. Every increment of efficiency compounds across the mines, and the gains are felt in the same way the magnets are: a steady, widening margin rather than a single leap.",
     "techCategory": "Materials",
@@ -975,7 +975,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Noble Metals Optimization Mk3",
+    "friendlyName": "Heuristic Noble Metals Optimization Mk4",
     "dataName": "Project_NobleMetalsHarvesterOptimization_L4",
     "description": "This stage of the heuristic work pushes the noble-metals harvest further. The processes we have been refining across the line now draw more noble metal from the same extraction effort, so the tonnage we bring in is steadier and less wasteful. The gain is not a new source of metal; it is a better way of taking what is already there.<br/><br/>The payoff is material efficiency for the weapons and components that depend on noble metal. Every ton recovered is one less ton we have to buy, and one less ton we have to carry. The work builds on the earlier heuristic stages and on the construction capacity that keeps the mining lines running, and it leaves the next stage of the line with a stronger foundation.",
     "techCategory": "Materials",
@@ -999,7 +999,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Noble Metals Optimization Mk4",
+    "friendlyName": "Heuristic Noble Metals Optimization Mk5",
     "dataName": "Project_NobleMetalsHarvesterOptimization_L5",
     "description": "We refine the heuristic routines that run our mines, so noble metals come out of the ground more cleanly and in greater quantity. The work builds on the lighter, larger shipbuilding techniques already in hand, and it feeds the same material stream that feeds weapon production.<br/><br/>Each pass through the heuristic model tightens the picking and sorting decisions at the mine, reducing waste and keeping the noble fraction high. The result is a steadier supply of noble metal for the craft and arms that depend on it, which matters as we push heavier hulls and more demanding weapon systems.",
     "techCategory": "Materials",
@@ -1023,7 +1023,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Noble Metals Optimization Mk5",
+    "friendlyName": "Heuristic Noble Metals Optimization Mk6",
     "dataName": "Project_NobleMetalsHarvesterOptimization_L6",
     "description": "We have refined the heuristic model for noble-metal extraction. The process now weighs ore-body geometry, vein continuity and extraction cost together, rather than treating each deposit as a simple yield.<br/><br/>The result is a steady gain in noble-metal output from the same mining effort, which keeps weapon-grade material flowing into production without demanding a larger fleet of extractors.<br/><br/>The gain compounds across the line: each step of the heuristic work raises the efficiency of the mines, so the same extraction effort returns more noble metal for the shipyards and weapon lines.",
     "techCategory": "Materials",
@@ -1047,7 +1047,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Noble Metals Optimization Mk6",
+    "friendlyName": "Heuristic Fissile Optimization Mk1",
     "dataName": "Project_FissilesHarvesterOptimization_L1",
     "description": "The mines are the first place this work lands: the crews read the ore field through heuristic processes rather than fixed assumptions, and the same ground yields more radioactive material.<br/><br/>The gain is modest on its own, but it gives the mining side a better basis for judging what is worth extracting and how to extract it, setting the pattern for later refinement when supply is tight.",
     "techCategory": "Materials",
@@ -1070,7 +1070,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Fissile Optimization Mk1",
+    "friendlyName": "Heuristic Fissile Optimization Mk2",
     "dataName": "Project_FissilesHarvesterOptimization_L2",
     "description": "We refine the heuristic processes that guide fissile extraction, so the same ores yield more usable material. The gain compounds across the harvesting chain, easing the pressure on weapon-grade stockpiles.<br/><br/>With the refinement in place, the mines spend less effort on low-yield veins and concentrate on the ore that pays. The result is a steadier flow of fissile material for the fleet, without widening the search beyond what the heuristic already judges worthwhile.",
     "techCategory": "Materials",
@@ -1094,7 +1094,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Fissile Optimization Mk2",
+    "friendlyName": "Heuristic Fissile Optimization Mk3",
     "dataName": "Project_FissilesHarvesterOptimization_L3",
     "description": "We refine the heuristic routines used in our fissile mines, letting each operation read the deposit and adjust its extraction choices in step with the ore. The work does not change the ore itself; it sharpens the way we take it out.<br/><br/>The result is a steadier supply of radioactive fissile material for the materials program, with less waste left behind and more usable output from the same ground. That matters because fissiles are the backbone of our weapon-grade stock, and a leaner extraction routine keeps that stock from falling short when production demands rise.",
     "techCategory": "Materials",
@@ -1118,7 +1118,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Fissile Optimization Mk3",
+    "friendlyName": "Heuristic Fissile Optimization Mk4",
     "dataName": "Project_FissilesHarvesterOptimization_L4",
     "description": "We refine the heuristic processes that govern fissile extraction, so the mines can read a given ore body more carefully and pull more usable material from it. The work is not a new extraction line but a sharper judgment about where the valuable material sits and how to take it without wasting the rest.<br/><br/>That matters because fissile material feeds the weapons we need, and every gain in yield tightens the margin between production and use. Better judgment at the mine means fewer wasted passes and a steadier supply for the arsenal, which is why this optimization is worth carrying forward into the next level.",
     "techCategory": "Materials",
@@ -1142,7 +1142,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Fissile Optimization Mk4",
+    "friendlyName": "Heuristic Fissile Optimization Mk5",
     "dataName": "Project_FissilesHarvesterOptimization_L5",
     "description": "We refine the heuristic routines that guide fissile extraction, so our mines can read the ore more efficiently and draw more radioactive material from the same ground. The work builds on the earlier optimization steps and the containment research behind them, and it matters because weapon materials are the limiting resource for a credible arsenal.<br/><br/>By tightening the search routines, we make the mines less wasteful of their effort and more willing to pursue the best-grade ores. The result is a steady gain in fissile output that compounds across the line, and it keeps the weapon-material pipeline from falling behind the rest of the industrial program.",
     "techCategory": "Materials",
@@ -1166,7 +1166,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Fissile Optimization Mk5",
+    "friendlyName": "Heuristic Fissile Optimization Mk6",
     "dataName": "Project_FissilesHarvesterOptimization_L6",
     "description": "We keep the heuristic pass on fissile mining running, and it keeps yielding more radioactive material from the same deposits. The earlier levels taught the algorithm how to read a deposit; this step lets it push the margin further, so the mines return more fissile material without asking for a new field.<br/><br/>That matters because weapon material is the bottleneck for the arsenal. Every extra tonne of fissile feedstock is one we can turn into the stockpile before the next campaign, and the heuristic approach keeps the process honest: it does not invent ore, it only finds what is already there.",
     "techCategory": "Materials",
@@ -1190,7 +1190,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Heuristic Fissile Optimization Mk6",
+    "friendlyName": "Mission Control Usage Masked - Basic",
     "dataName": "Project_HidingInPlainSight_Beginner",
     "description": "Our basic masking work lets us run mission control with a lower profile, so the aliens are less likely to read our space operations as a threat. The work is modest at this stage, but it establishes the discipline that later masking stages build on.<br/><br/>The point is not to hide every detail, but to keep the pattern of our usage from inviting retaliation while we expand presence in space. It gives the council a way to project power without the attention that would otherwise bring alien interest.",
     "techCategory": "InformationScience",
@@ -1218,7 +1218,7 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked - Basic",
+    "friendlyName": "Mission Control Usage Masked Mk2",
     "dataName": "Project_HidingInPlainSight_Intermediate",
     "description": "We refine the masking of mission control usage so our space presence can expand without drawing the aliens' attention. The work turns routine control traffic into patterns that do not stand out, letting us operate more freely while keeping our intentions obscure.<br/><br/>The stage builds on the basic masking approach and on self-driving vehicles, which let our systems move and act without constant human oversight. Together they reduce the chance that enemy detection will pick up our activity, preserving operational security while we push further into space.",
     "techCategory": "InformationScience",
@@ -1247,7 +1247,7 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked Mk2",
+    "friendlyName": "Mission Control Usage Masked - Advanced",
     "dataName": "Project_HidingInPlainSight_Advanced",
     "description": "We refine the masking of mission control usage so our space operations can be carried out without drawing the aliens' attention. The work builds on the intermediate masking approach and on the long-range climate projections that help us judge where our efforts can be sustained.<br/><br/>The effect is not a flourish of stealth but a steady reduction in the signals that make our presence visible. By keeping mission control activity from inviting retaliation, we can press our presence in space while preserving the operational security that the masking program is meant to protect.",
     "techCategory": "InformationScience",
@@ -1276,7 +1276,7 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked - Advanced",
+    "friendlyName": "Mission Control Usage Masked - Expert",
     "dataName": "Project_HidingInPlainSight_Expert",
     "description": "We refine the masking of mission control usage so our space presence reads as ordinary rather than conspicuous. The work draws on the advanced masking approach and the automation of white-collar tasks, turning routine control activity into something the aliens are less likely to read as a deliberate signal.<br/><br/>The result is not a cloak for every operation; it is a discipline for the routine. By keeping usage patterns obscured, we can extend our presence in space without drawing the aliens' attention, and the gain is measured in the quiet of ordinary activity rather than in any visible surge.",
     "techCategory": "InformationScience",
@@ -1305,7 +1305,7 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked - Expert",
+    "friendlyName": "Mission Control Usage Masked",
     "dataName": "Project_HidingInPlainSight_Master",
     "description": "We refine the masking of mission control activity so our operations in space can expand while staying below the alien detection threshold. The work builds on the Expert masking approach and on the military science of non-Earth combat, turning obscuring usage patterns into a practical way to keep our presence out of alien notice.<br/><br/>The result is a faction that can push further into space without inviting retaliation. It lets us stretch our reach while keeping the alien response contained, and it gives our command posture a quieter, less legible shape.",
     "techCategory": "InformationScience",
@@ -1334,7 +1334,7 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked",
+    "friendlyName": "Point Defense Array",
     "dataName": "Project_PointDefenseArray_T0",
     "description": "A basic battery of defensive weaponry built to protect the hab from attack. It is not a heavy installation; it is a first line of defense, meant to stand guard over the outpost and hold it against incoming threats.<br/><br/>The battery is designed to keep pace with our wider work. As we develop new technologies, its weapons and armor upgrade automatically, so the defense does not fall behind the rest of the program. It is a simple, dependable answer to the problem of a vulnerable habitat, giving the station a shield while the rest of the effort matures.",
     "techCategory": "MilitaryScience",
@@ -1355,7 +1355,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Point Defense Array",
+    "friendlyName": "Automated Point Defense Array",
     "dataName": "Project_AutomatedPointDefenseArray",
     "description": "We build this array for small bases and platforms that cannot spare a crewed watch. It provides continuous protection against incoming threats without the need for manual operation, so a remote outpost or unmanned installation can hold its ground with minimal maintenance requirements.<br/><br/>The array is designed for critical infrastructure that must stay safe while it is left to the machinery. It gives the installation a steady defense rather than a one-time response, keeping the site protected even when no one is present to operate the equipment.",
     "techCategory": "MilitaryScience",
@@ -1376,7 +1376,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Automated Point Defense Array",
+    "friendlyName": "Argon Hybrid Slug Mk1",
     "dataName": "Project_ShipMagDamage_lvl1",
     "description": "The slug is the part of a magnetic shot that carries the charge into the target. We are shaping the argon hybrid shell at nano scale so the same magnetic energy is packed more cleanly and delivered with more force.<br/><br/>The payoff is damage for magnetic weapons, not a new weapon class. The shell has to hold up under repeated firing, so the work is as much about durability as raw output, and it gives the magnetic systems a better way to put their energy into a target.",
     "techCategory": "InformationScience",
@@ -1399,7 +1399,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Argon Hybrid Slug Mk1",
+    "friendlyName": "Argon Hybrid Slug Mk2",
     "dataName": "Project_ShipMagDamage_lvl2",
     "description": "The argon hybrid slug is a shaping of the magnetic payload, not a new weapon by itself. It takes the nano-optimized shell thinking and the self-guiding missile doctrine we have adapted for spacecraft combat and turns both into a slug that delivers energy harder.<br/><br/>The result is a step in the magnetic-weapon line: damage output rises without changing the basic doctrine of the system. It feeds the later quantum destabilization work, so the slugs give the next stage a stronger foundation rather than a finished answer.",
     "techCategory": "InformationScience",
@@ -1423,7 +1423,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Argon Hybrid Slug Mk2",
+    "friendlyName": "Quantum Destabilized Mass Drivers Mk3",
     "dataName": "Project_ShipMagDamage_lvl3",
     "description": "We refine the quantum-destabilized mass drivers so magnetic weapons can deliver more damage to their targets. The work is not a new weapon but a deeper coupling between the driver and the projectile, letting each shot carry more of the energy we can generate.<br/><br/>That matters because magnetic weapons are our long-range answer to fast, hard-to-track threats. A stronger shot gives us more leverage in a clash, and it feeds the next step in the line, where the same principle is pushed further.",
     "techCategory": "InformationScience",
@@ -1447,7 +1447,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Destabilized Mass Drivers Mk3",
+    "friendlyName": "Quantum Destabilized Mass Drivers Mk4",
     "dataName": "Project_ShipMagDamage_lvl4",
     "description": "We have spent the last stretch of the quantum destabilization program tightening the mass drivers that drive our magnetic weapons. Each stage of the work has pushed the output of the coils higher, and this stage is the one that closes the gap between the current drivers and the coil optimization work that lies ahead.<br/><br/>The result is a sharper hit from every magnetic weapon we field. The drivers now destabilize target mass more aggressively, so the projectile carries more of the coil's energy into the strike. We expect the gain to compound with the coil work that follows, and it is the step that makes that next stage worth pursuing.",
     "techCategory": "InformationScience",
@@ -1471,7 +1471,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Destabilized Mass Drivers Mk4",
+    "friendlyName": "Merculite Enhanced Coil Optimization Mk5",
     "dataName": "Project_ShipMagDamage_lvl5",
     "description": "The work centers on the coil assembly that drives our magnetic weapons. Every stage of the line has tightened the coil's response, and this step pushes that optimization further, so the weapons we field deliver their blows with more force. The gain is not a new weapon but a deeper tuning of the one we already use.<br/><br/>That matters because magnetic weapons are a core part of our strike capability, and the extra damage compounds across the fleet. The optimized coils also set the stage for the next step in the line, where phased coilshell technology will be explored to improve projectile performance and range.",
     "techCategory": "InformationScience",
@@ -1495,7 +1495,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Merculite Enhanced Coil Optimization Mk5",
+    "friendlyName": "Phased Coilshell Exploration",
     "dataName": "Project_PhasedCoilshellTechnology_Exploration",
     "description": "We push the phased coilshell line further, using the work on Merculite coils and the reactor line to tighten the magnetic weapon systems. The result is a sharper output for magnetic weapons, not a new class of armament but a deeper response from the same coil-driven projectile.<br/><br/>That matters because our magnetic weapons are the backbone of the fleet's long-range striking force. A higher damage response lets the same projectile reach its target with more force, so the line can be used with confidence against hardened targets. The exploration also opens the path to the next phased coilshell step, which carries the same idea into velocity and impact.",
     "techCategory": "Energy",
@@ -1519,7 +1519,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Coilshell Exploration",
+    "friendlyName": "Phased Coilshell Damage",
     "dataName": "Project_PhasedCoilshellTechnology_Kinetics",
     "description": "We refine the phased coilshell around magnetic projectiles so each shot carries more impact. The work does not change the weapon's reach; it makes the strike itself more damaging, which matters when a hit has to decide the outcome of a clash.<br/><br/>The gain is meant to compound with the rest of the coilshell line: a projectile that already carries momentum and range now carries a heavier blow. We keep the effect focused on the projectile, not on the ship that fires it, so the advantage stays where it belongs.",
     "techCategory": "Energy",
@@ -1542,7 +1542,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Coilshell Damage",
+    "friendlyName": "Phased Coilshell Alpha Particle Vacuum",
     "dataName": "Project_PhasedCoilshellTechnology_AlphaParticleVacuum",
     "description": "We are refining the alpha particle vacuum around phased coilshell projectiles so the magnetic weapons we field carry more impact. The work tightens the shell around the projectile and lets the vacuum do more of the work, so the shot lands with a heavier sting.<br/><br/>This matters because magnetic weapons are a core part of our ship arsenal, and the extra impact is felt directly in the damage they deliver. The vacuum is not a cosmetic change; it is a way to make the projectile do more of its job before it reaches the target.",
     "techCategory": "Energy",
@@ -1565,7 +1565,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Coilshell Alpha Particle Vacuum",
+    "friendlyName": "Phased Coilshell Implosion Vacuum",
     "dataName": "Project_PhasedCoilshellTechnology_ImplosionVacuum",
     "description": "We refine the phased coilshell by tightening the implosion vacuum around the projectile. The work is meant to make magnetic weapons strike with a deeper, more concentrated force rather than simply adding more of the same energy.<br/><br/>The value is in the impact itself: a projectile that can collapse its energy into a sharper blow is more useful against targets reached by magnetic fire. We do not expect a new class of weapon; the gain is in the lethality of the existing ones.",
     "techCategory": "Energy",
@@ -1588,7 +1588,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Coilshell Implosion Vacuum",
+    "friendlyName": "Thermal Fission Freighters",
     "dataName": "Project_ThermalFissionFreighters",
     "description": "We adapt the solid-core fission systems we have developed into propulsion for freighters, giving our cargo haulers a steady, compact source of power that can carry hab modules and material far beyond the familiar range of conventional drives.<br/><br/>The result is a practical gain for our logistics: modules reach their destinations faster, and material sent from Earth past Low Earth Orbit can be moved with less boost expenditure, so the long hauls stop being a bottleneck in the supply chain.",
     "techCategory": "Energy",
@@ -1612,7 +1612,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Thermal Fission Freighters",
+    "friendlyName": "Earth Transfer Optimization",
     "dataName": "Project_EarthTransferOptimization",
     "description": "We have reworked the logistics of moving material from Earth outward. Starlight-powered haulers now carry hab modules to their destinations more quickly, and boost-assisted transport beyond Low Earth Orbit no longer consumes the same fuel margin. The result is a steadier flow of parts and people into the outer reaches, with less time lost in transit.<br/><br/>The optimization does not change what we build; it changes how we move it. Boost is reserved for the long legs of the journey, and the cost of that leg is reduced, so the supply line can stretch farther without becoming a bottleneck. It makes the outer reaches more reachable for the work that follows.",
     "techCategory": "Energy",
@@ -1637,7 +1637,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Earth Transfer Optimization",
+    "friendlyName": "Super Heated Graviton Drives",
     "dataName": "Project_SuperHeatedGravitonDrives",
     "description": "We are pushing the graviton drive past its present limits. The work is not a new engine for a single ship; it is a shared refinement for the haulers that move hab modules across the system. With the drive tuned, those haulers deliver modules faster, shortening the time between a module's completion and its arrival.<br/><br/>The same refinement lowers the boost cost of sending material from Earth to beyond Low Earth Orbit. Boost transport is priced from an exhaust velocity, and the improved drive changes that calculation so the same cargo can be moved with less boost. The result is a more economical supply line for the outer reaches of the system, with less fuel burned per trip and a faster turnaround for the haulers that carry it.",
     "techCategory": "Energy",
@@ -1662,7 +1662,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Super Heated Graviton Drives",
+    "friendlyName": "Flying Vehicles",
     "dataName": "Project_FlyingVehicles",
     "description": "We have moved past the limits of ground and rail. The work builds flying vehicles that can move people and cargo where the land cannot, and it ties that movement to the economy by directing more investment toward the priority.<br/><br/>The vehicles are not a novelty; they are a working system for moving goods and people across distances that would otherwise be slow or impossible. With the self-driving foundation already in place, the flight work extends that autonomy into the air, so the same vehicles can carry cargo and passengers without constant human supervision.<br/><br/>The effect is modest but useful: more of the national investment we direct to the economy priority goes toward the work that keeps the colonies moving. That matters because transport is the backbone of the economy, and a better way to move people and cargo across the map makes the rest of the system more reliable.",
     "techCategory": "InformationScience",
@@ -1685,7 +1685,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Flying Vehicles",
+    "friendlyName": "AI Controlled Flying Vehicles",
     "dataName": "Project_AIControlledFlyingVehicles",
     "description": "The work extends the self-driving precedent into the air. Vehicles that already move without a pilot now carry the same judgment into flight, reading their surroundings and choosing their own course.<br/><br/>The payoff is not only a quieter route through the sky but a foundation for the next stage of the chain: more reliable autonomous movement, and a sharper sense of where the empire can reach.",
     "techCategory": "InformationScience",
@@ -1707,7 +1707,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "AI Controlled Flying Vehicles",
+    "friendlyName": "Virtual Tourist Guides",
     "dataName": "Project_VirtualTouristGuides",
     "description": "We build virtual guides that carry visitors through the world, giving each traveler a steady companion for the places they mean to see. The guides do not replace the road or the harbor; they make the journey legible, so a person can move from one destination to the next with a sense of direction and purpose.<br/><br/>The work also feeds the economy. By directing more investment toward that priority, the guides help the tourism and exploration side of our planning carry weight in the wider program. It is not a gadget for display; it is a way of turning attention into movement, and movement into value.",
     "techCategory": "InformationScience",
@@ -1729,7 +1729,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Virtual Tourist Guides",
+    "friendlyName": "Space-Infused Augmented Reality Tours",
     "dataName": "Project_SpaceInfusedAugmentedRealityTours",
     "description": "We build augmented reality tours that place the visitor inside a real-world location while the surrounding sky carries the space context. The implants and interfaces from the earlier work let the councilors and the public move between ground and orbital scenes without losing the sense of place.<br/><br/>The tours are meant to make space exploration feel reachable rather than distant: a city street, a coastline, or a station can be overlaid with the instruments and imagery of the void, so the public can move through both at once. The work also nudges the share of national investment we direct toward the economy, which is the point of the project: making the space program legible to the people who fund it.",
     "techCategory": "InformationScience",
@@ -1751,7 +1751,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Space-Infused Augmented Reality Tours",
+    "friendlyName": "Regional Command Structure",
     "dataName": "Project_RegionalCommandStructure",
     "description": "We have rebuilt the command picture into a regional structure, so that control points are held and moved with less friction and the economy can be fed more of our investment. The work is not a single tactic but a way of holding the whole operation together: commands travel outward in a disciplined pattern, and the points that keep our presence in the field are managed with a steadier hand.<br/><br/>That matters because the economy is the place where our gains are turned into capacity. With the structure in place, investment directed toward the economy is increased, and the work behind the front can be fed more steadily. The regional command structure lets us keep the military and the economic side of the operation moving together rather than pulling apart.",
     "techCategory": "SocialScience",
@@ -1775,7 +1775,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Regional Command Structure",
+    "friendlyName": "Augmented Organizational Structures",
     "dataName": "Project_AugementedOrganizationalStructures",
     "description": "We build on the regional command structure and the directed research methods to make our organization more responsive under pressure. The work tightens how we hold and manage control points, so our command capacity can be stretched without loosening discipline. It also shifts the flow of national investment toward the economy, letting our priorities follow the needs of the world rather than a single fixed line.<br/><br/>The result is a structure that can absorb more coordination without losing its shape. Control points are no longer a fixed ceiling; they become a resource we can push further. Investment follows the same logic: more of our national effort is directed toward economic development, which steadies the ground beneath our military plans.",
     "techCategory": "SocialScience",
@@ -1800,7 +1800,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Augmented Organizational Structures",
+    "friendlyName": "Sovereign Control Systems",
     "dataName": "Project_SovereignControlSystems",
     "description": "The work binds our control-point management into a tighter system. What we hold can be administered with less waste, and the gains of the coalition can be directed rather than allowed to drift.<br/><br/>It also shifts the balance of national investment toward economy and welfare. That is a deliberate choice: the faction's productive base and its people are both fed, and the two are made to reinforce one another. A stronger economy without a stronger welfare base would leave the coalition brittle; the reverse would leave it hollow. Sovereign control is meant to hold both at once.",
     "techCategory": "SocialScience",
@@ -1826,7 +1826,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Sovereign Control Systems",
+    "friendlyName": "Planetary Administrative Systems",
     "dataName": "Project_PlanetaryAdministrativeSystems",
     "description": "We have spent the last stretch of the road building a planetary administration that can hold more of the world at once. The work draws on the control systems we have already laid down and the regional arrangements that keep the Pacific flank steady, then turns them into a single administrative frame for the planet.<br/><br/>The frame is meant to carry our control point management further than the old arrangements allowed, while directing more of our investment toward the economy and toward welfare. It is not a command console; it is a way of keeping the machinery of government from outrunning the people it serves.",
     "techCategory": "SocialScience",
@@ -1852,7 +1852,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Planetary Administrative Systems",
+    "friendlyName": "AI-Governed Planetary Subsystems",
     "dataName": "Project_AIGovernedPlanetarySubsystems",
     "description": "We have spent years turning planetary administration into a living system rather than a stack of manual ledgers. The subsystems we build are meant to keep control points moving, to keep the flow of funds and care from stalling, and to make the machinery of government answerable to a single hand.<br/><br/>With AI governance in place, we can watch the rhythm of the world and shift resources with less delay. The work is not a gadget; it is a discipline. It lets us hold the economy and welfare priorities steady while the rest of the system keeps pace with the demands of the field.<br/><br/>The aim is not speed for its own sake. It is a way to govern the planetary layer without losing sight of what must be managed, and to keep the instruments of order from becoming a burden on the people they serve.",
     "techCategory": "SocialScience",
@@ -1878,7 +1878,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "AI-Governed Planetary Subsystems",
+    "friendlyName": "Solar System Integrated Governance",
     "dataName": "Project_SolarSystemIntegratedGovernance",
     "description": "We have built a governance framework that ties the solar system's control points into a common administrative rhythm. The work draws on the AI-governed planetary subsystems and the resort-class infrastructure around the system, so that administration, logistics and settlement planning can move as one rather than as separate islands.<br/><br/>The result is a steadier allocation of national investment toward the economy and toward welfare, with control-point management capacity raised enough to carry that coordination across the system. It is not a single command post; it is a working discipline, letting us hold the system together while the priorities shift.",
     "techCategory": "SocialScience",
@@ -1904,7 +1904,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Solar System Integrated Governance",
+    "friendlyName": "Planetary Monetary Governance Mk1",
     "dataName": "Project_PlanetaryMonetaryGovernance_I",
     "description": "The first layer of a common economic framework for the worlds we hold. It gives commanders a shared way to read investment, maintenance and supply across planets, so decisions made on one world can be carried to another without losing their meaning.<br/><br/>The work does not remake every local economy. It sets a baseline for control point management and for the points we direct toward economy and welfare, so those priorities move as one system rather than as separate local ledgers. The result is steadier coordination: less drift between worlds, and a clearer picture of what each planet can sustain.",
     "techCategory": "SpaceScience",
@@ -1929,7 +1929,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Planetary Monetary Governance Mk1",
+    "friendlyName": "Planetary Monetary Governance Mk2",
     "dataName": "Project_PlanetaryMonetaryGovernance_II",
     "description": "The first governance layer gave us a working ledger for the world's control points; this work tightens that discipline. Control points are held in better order, so the campaign's budget does not drift into improvisation when the situation tightens.<br/><br/>The same discipline is applied to the two priorities that matter most to a settled world: economy and welfare. More of our national investment points flow toward them, which means less of the budget is spent chasing emergency fixes and more is spent on the durable conditions that keep planets functioning.",
     "techCategory": "SpaceScience",
@@ -1954,7 +1954,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Planetary Monetary Governance Mk2",
+    "friendlyName": "Small Mining & Refining Module Mk1",
     "dataName": "Project_MiningRefiningModule_lvl1",
     "description": "Outposts in the asteroid belt need more than raw extraction: the small module turns the bodies interior to Jupiter's orbit into usable stock. It improves resource extraction and processing efficiency at an outpost, so the raw material does not sit in the ground.<br/><br/>Built for the first stage of the program, it gives an outpost a working edge before the larger modules arrive. It is modest in scale, but it lets a small station keep mining and refining moving rather than stalling.",
     "techCategory": "SpaceScience",
@@ -1975,7 +1975,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Small Mining & Refining Module Mk1",
+    "friendlyName": "Medium Mining & Refining Module Mk2",
     "dataName": "Project_MiningRefiningModule_lvl2",
     "description": "Outposts built around this module draw resources from the ground and turn them into usable stock with a steadier pace than a small station can manage. It is not a factory, but it gives a station the means to keep pace with the wider program.<br/><br/>The module is built for a medium-scale operation rather than a small one, and it is the step that makes the larger module worth pursuing. It sharpens what the outpost already does without replacing it.",
     "techCategory": "SpaceScience",
@@ -1997,7 +1997,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Medium Mining & Refining Module Mk2",
+    "friendlyName": "Large Mining & Refining Module Mk3",
     "dataName": "Project_MiningRefiningModule_lvl3",
     "description": "The outpost's haul is only useful once it is refined, and the large module is built to keep that chain moving. It is a heavier, more advanced unit than the medium module, meant for stations that draw more raw material and need the processing to keep pace.<br/><br/>What it buys is not a new source of resources but a better way to turn what we already draw into usable output. Outposts are where raw material becomes stock, so a stronger module keeps the chain from stalling when the haul grows.",
     "techCategory": "SpaceScience",
@@ -2019,7 +2019,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Large Mining & Refining Module Mk3",
+    "friendlyName": "Heat Optimized Mining Techniques",
     "dataName": "Project_HeatOptimizedMiningTechniques",
     "description": "We have spent the last stretch of the program tuning the extraction cycle to the heat load of the mine itself. The work does not change the ore we can reach; it changes how much of it we can bring back before the machinery has to be throttled back to a safe thermal state.<br/><br/>That matters because the mines are the first line of the supply line. Every extra tonne we lift is one less demand on the rest of the network, and every module we can run without Mission Control oversight is one less point of coordination we have to carry into the field. The heat-optimized cycle lets the crews keep the extraction running in the hotter sections of the work, where the older methods would have to slow down.<br/><br/>The gains are modest, but they add up across the fleet. A mining module that can work longer and bring back more material is a better tool for the whole network, and the heat-tuned techniques make that possible without adding new hardware.",
     "techCategory": "Materials",
@@ -2048,7 +2048,7 @@
     ]
   },
   {
-    "friendlyName": "Heat Optimized Mining Techniques",
+    "friendlyName": "Magnetic Optimized Mining Techniques",
     "dataName": "Project_MagneticOptimizedMiningTechniques",
     "description": "We refine magnetic extraction so that mining hardware can be supported without paying Mission Control for each module. The work ties the technique to the habitat side of the network, where extra capacity is useful before it is efficient.<br/><br/>Space Mines also benefit: the same magnetic handling lifts the yield of materials pulled from the field. That matters because the mines are the backbone of our materials supply, and a better extraction method lets the network keep pace with demand rather than stalling on control costs.",
     "techCategory": "Materials",
@@ -2078,7 +2078,7 @@
     ]
   },
   {
-    "friendlyName": "Magnetic Optimized Mining Techniques",
+    "friendlyName": "Thermal Nanotube Enhanced Mining Techniques",
     "dataName": "Project_ThermalNanotubeEnhancedMiningTechniques",
     "description": "We have spent the work turning thermal nanotube behavior into a mining edge. The technique lets our space mines draw a little more from the same extraction runs, and it lets us support more mining modules without paying Mission Control for them.<br/><br/>That matters because the network is only as strong as the modules we can keep running. With the magnetic extraction line already in hand and the nuclear hardening work behind us, we can push the mines harder without widening the control burden. The result is a cleaner path from raw extraction to usable materials, with less friction between the mine and the mission.",
     "techCategory": "Materials",
@@ -2108,7 +2108,7 @@
     ]
   },
   {
-    "friendlyName": "Thermal Nanotube Enhanced Mining Techniques",
+    "friendlyName": "Bronze Rush",
     "dataName": "Project_BronzeRush",
     "description": "The bronze rush is a push to make our space-mine network more dependable. It lets us support more mining modules without paying Mission Control cost, and it raises the materials we draw from Space Mines. The gain is not a single haul but a steadier flow of feedstock for the wider program.<br/><br/>That matters because the mines feed the rest of the effort: hulls, equipment, and the supply lines that keep the fleet fed. With the network stretched and the yield lifted, we can keep more operations running at once and turn the rush into a lasting advantage rather than a one-off surge.",
     "techCategory": "Materials",
@@ -2137,7 +2137,7 @@
     ]
   },
   {
-    "friendlyName": "Bronze Rush",
+    "friendlyName": "Silver Rush",
     "dataName": "Project_SilverRush",
     "description": "Silver Rush opens a new vein of silver to our space mining corps. The rush steadies the flow of ore from the mines and gives the network a firmer footing for the work ahead.<br/><br/>With the vein in hand, we can support more habitat mining modules without paying Mission Control cost, and the space mines yield a better share of materials. The gains are modest in themselves, but they compound: more modules, more output, and a wider reach for the network.",
     "techCategory": "Materials",
@@ -2167,7 +2167,7 @@
     ]
   },
   {
-    "friendlyName": "Silver Rush",
+    "friendlyName": "Diamond Rush",
     "dataName": "Project_DiamondRush",
     "description": "The diamond rush is a materials effort, not a single new mine. It lets our mining corps stretch further across the space network while keeping the cost of control low enough to stay useful.<br/><br/>With the extra reach, the space mines return more material than before, so the same crews can feed production without asking Mission Control to carry the load. The gain is practical: more mining capacity and a steadier flow of materials for the faction.",
     "techCategory": "Materials",
@@ -2197,7 +2197,7 @@
     ]
   },
   {
-    "friendlyName": "Diamond Rush",
+    "friendlyName": "Quantum Flux Accelerator Mk1",
     "dataName": "Project_QuantumFluxAccelerator_Mk1",
     "description": "The Mk1 drive couples quantum fluctuations with electromagnetic fields to accelerate propellant ions, giving a spacecraft high exhaust velocity and better fuel efficiency. It draws on superconducting magnets, high-energy electromagnetic propulsion and supercapacitor storage, and it runs on any general power plant.<br/><br/>This is the first rung of the line: a working baseline rather than the finished drive. It proves the concept and gives the later Mk2 through Mk6 drives a foundation to build on, so the line can be pushed toward higher thrust and exhaust velocity without losing the basic mechanism.",
     "techCategory": "SpaceScience",
@@ -2221,7 +2221,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Accelerator Mk1",
+    "friendlyName": "Quantum Flux Accelerator Mk2",
     "dataName": "Project_QuantumFluxAccelerator_Mk2",
     "description": "The Mk2 quantum flux accelerator keeps the electromagnetic-field approach of the Mk I, but pushes propellant ions harder and more efficiently, giving a spacecraft a stronger push and a more useful exhaust stream.<br/><br/>That gain matters for long-range hauling and high-speed transit: a drive that moves more propellant with less waste lets us carry heavier payloads and reach distant systems without giving up speed. It is a stepping stone toward the Mk III and beyond, not a final answer.",
     "techCategory": "SpaceScience",
@@ -2243,7 +2243,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Accelerator Mk2",
+    "friendlyName": "Quantum Flux Accelerator Mk3",
     "dataName": "Project_QuantumFluxAccelerator_Mk3",
     "description": "We refine the quantum flux accelerator for advanced spacecraft, pushing electromagnetic fields to drive propellant ions with much higher exhaust velocity and thrust than the earlier Mk II line. The Mk3 drive is built for craft that must move quickly and efficiently, not for short-range teleportation or a single-purpose engine.<br/><br/>The work matters because advanced spacecraft need a propulsion system that can keep pace with the rest of the fleet while remaining efficient under heavy thrust. It gives us a practical drive for the next generation of ships, feeding the Mk IV step that follows.",
     "techCategory": "SpaceScience",
@@ -2265,7 +2265,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Accelerator Mk3",
+    "friendlyName": "Quantum Flux Accelerator Mk4",
     "dataName": "Project_QuantumFluxAccelerator_Mk4",
     "description": "The Mk4 quantum flux accelerator uses electromagnetic fields to accelerate propellant ions, giving spacecraft a high exhaust velocity and improved fuel efficiency. It is the pinnacle of non-fusion propulsion in the line, and it is built to carry the family toward the next step rather than to close it out.<br/><br/>The hardware is meant for craft that need speed without a fusion core: efficient, fast propulsion that can sit alongside the antimatter and fission work in the wider drive chain. The Mk4 is the rung in the family that sets the stage for the Mk V beyond it, so this drive is the point where the line stops being a promise and starts being a working propulsion option.",
     "techCategory": "SpaceScience",
@@ -2287,7 +2287,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Accelerator Mk4",
+    "friendlyName": "Quantum Flux Accelerator Mk5",
     "dataName": "Project_QuantumFluxAccelerator_Mk5",
     "description": "The Mk5 accelerator is built around electromagnetic fields that move propellant ions with unusual efficiency, carrying a drive toward the practical edge of pre-fusion propulsion.<br/><br/>Its value is not only the thrust it delivers but the exhaust velocity and fuel efficiency it can sustain across a mission, letting a ship move far beyond what conventional electromagnetic systems allow while leaving room for the next step in the line.<br/><br/>The hardware is designed to pair with general power plants and scale across drive configurations, so its worth is measured in efficiency and velocity rather than a single burst of speed.",
     "techCategory": "SpaceScience",
@@ -2309,7 +2309,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Accelerator Mk5",
+    "friendlyName": "Quantum Flux Accelerator Mk6",
     "dataName": "Project_QuantumFluxAccelerator_Mk6",
     "description": "The last quantum flux accelerator in the line turns electromagnetic fields into propellant ions with high exhaust velocity, giving ships strong thrust and efficient use of propellant before fusion drives arrive.<br/><br/>It is not a fusion drive and should not be treated as one. It is the high-performance quantum flux implementation we can field before that later hardware, giving the fleet a useful jump in speed and efficiency while the fusion program is still ahead of us.",
     "techCategory": "SpaceScience",
@@ -2331,7 +2331,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Accelerator Mk6",
+    "friendlyName": "Quantum Flux Singularity Drive Mk1",
     "dataName": "Project_QuantumFluxSingularityDrive_Mk1",
     "description": "The Mk1 drive couples controlled micro-singularities to a compact electromagnetic propulsion unit, turning quantum flux into thrust and exhaust velocity at small scales. It is built for craft that need a strong push without a large power plant, and it runs on a general power plant.<br/><br/>The work ties the quantum flux line to antimatter containment, so the drive is a practical module rather than a laboratory curiosity. It gives small vessels a high exhaust velocity and efficiency, and it sets the pattern for later singularity drives.",
     "techCategory": "SpaceScience",
@@ -2353,7 +2353,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive Mk1",
+    "friendlyName": "Quantum Flux Singularity Drive Mk2",
     "dataName": "Project_QuantumFluxSingularityDrive_Mk2",
     "description": "The Mk2 coupling keeps the same controlled micro-singularity principle as the earlier drive, but tightens the stability margin and the power handling around it. The result pushes more thrust and performance out of the same small-scale envelope, so a light craft can reach higher speed without the fragility of the first model.<br/><br/>Built for the same small-scale role, the drive lets us tune thrust and exhaust velocity more cleanly while keeping the unit compact and efficient. It is a stepping stone toward the later singularity drives, not a final answer.",
     "techCategory": "SpaceScience",
@@ -2375,7 +2375,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive Mk2",
+    "friendlyName": "Quantum Flux Singularity Drive Mk3",
     "dataName": "Project_QuantumFluxSingularityDrive_Mk3",
     "description": "The Mk III line pushes the singularity drive past the Mk II plateau. The mature variant offers extreme thrust and exhaust velocity for advanced spacecraft, while the experimental variants harness controlled micro-singularities to boost thrust and exhaust velocity with excellent efficiency at small scales.<br/><br/>This matters because spacecraft that must leave the local system need thrust and velocity without giving up efficiency. The Mk III line gives us that margin for advanced and high-performance hulls, and it leaves the Mk IV step to build on.",
     "techCategory": "SpaceScience",
@@ -2397,7 +2397,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive Mk3",
+    "friendlyName": "Quantum Flux Singularity Drive Mk4",
     "dataName": "Project_QuantumFluxSingularityDrive_Mk4",
     "description": "We refine the singularity-coupled drive into a Mk IV design: controlled micro-singularities are coupled to the thrust path, giving the drive exceptional performance for high-end spacecraft. The work emphasizes stability and power handling, so the drive can be brought up to speed without losing its grip on the load.<br/><br/>That matters because the drive is meant for interstellar work, where thrust and exhaust velocity have to stay usable under sustained acceleration. With the Mk IV, we can push a spacecraft toward the upper end of the singularity-drive line while keeping the coupling disciplined enough to survive the demands of long flight.",
     "techCategory": "SpaceScience",
@@ -2419,7 +2419,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive Mk4",
+    "friendlyName": "Quantum Flux Singularity Drive Mk5",
     "dataName": "Project_QuantumFluxSingularityDrive_Mk5",
     "description": "The Mk5 drive is the cutting-edge step in the singularity line, built for top-tier spacecraft rather than for general hulls. It couples controlled micro-singularities with electromagnetic thrust, pushing thrust and exhaust velocity beyond the earlier line while keeping the hardware compact enough for high-performance craft.<br/><br/>The single-unit variant is the cutting-edge implementation; the coupled variants harness the same micro-singularities at small scales, lifting thrust and exhaust velocity further with excellent efficiency. Any general power plant can feed the drive, so the hardware is meant to carry a ship through the Solar System and beyond, where speed and stability decide the outcome of a mission.",
     "techCategory": "SpaceScience",
@@ -2441,7 +2441,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive Mk5",
+    "friendlyName": "Quantum Flux Singularity Drive Mk6",
     "dataName": "Project_QuantumFluxSingularityDrive_Mk6",
     "description": "The Mk6 drive is the last singularity implementation before fusion. It couples controlled micro-singularities to the drive, giving advanced spacecraft exceptional thrust and performance at small scales.<br/><br/>The work matters because it pushes the fleet hard and fast in the gap between singularity and fusion: a compact electromagnetic drive with excellent efficiency, and a clear path toward the fusion era.",
     "techCategory": "SpaceScience",
@@ -2462,7 +2462,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive Mk6",
+    "friendlyName": "Quantum Cascade Drive Mk1",
     "dataName": "Project_QuantumCascadeDrive_Mk1",
     "description": "The Quantum Cascade Drive Mk1 is an electromagnetic drive built for short hops between established supply stations, where speed matters more than economy. It trades fuel efficiency for powerful acceleration, so vessels can move quickly across the inner system rather than lingering on long-haul routes.<br/><br/>That trade is deliberate: the Mk1 is a tool for inner-system transit, not a deep-space cruiser. Fleets and expeditions can use it to reach stations and missions without waiting for a slower, economical drive, while efficiency is left to the longer-range options.",
     "techCategory": "SpaceScience",
@@ -2483,7 +2483,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Quantum Cascade Drive Mk1",
+    "friendlyName": "Quantum Cascade Drive Mk2",
     "dataName": "Project_QuantumCascadeDrive_Mk2",
     "description": "The Mk II cascade drive is built for the inner system, where short routes between established refueling stations reward acceleration over economy. It carries enhanced thrust and moderately better efficiency, so a fleet can move between the established stations faster than the Mk I could.<br/><br/>The work matters because it supports logistics and rapid response missions in the inner system, where speed is the deciding factor. It is not a general-purpose drive; it is a focused instrument for short-range, high-acceleration travel, and it gives us a practical way to keep the inner system moving when the situation demands it.",
     "techCategory": "SpaceScience",
@@ -2741,7 +2741,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Automated Refinery",
+    "friendlyName": "Small Automated Mining & Refining Module",
     "dataName": "Project_AutomatedRefinery",
     "description": "We build the module to take over the routine work of extraction and processing at outposts. It is small, automated, and advanced, and it is meant to keep operations moving without constant hands on the machinery.<br/><br/>Its effect is efficiency: resources are drawn and refined more cleanly, so the outpost can turn raw material into usable stock without the same strain on crew and systems. The work matters because remote outposts are where the faction's supply line is most vulnerable, and a module that steadies that line lets us hold the ground we have.",
     "techCategory": "InformationScience",
@@ -2763,7 +2763,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Small Automated Mining & Refining Module",
+    "friendlyName": "Automated Quantum Mini Reactor",
     "dataName": "Project_AutomatedQuantumMiniReactor",
     "description": "We build this module to give outposts a dependable source of power without the burden of constant supervision. It is compact and fully automated, designed to provide efficient and reliable generation for outposts, ensuring continuous operation and supporting various energy needs with minimal maintenance.<br/><br/>The value of the reactor is not in any single burst of output but in the steadiness it brings to remote stations. Where a conventional plant would demand attention and crew, this module runs itself, freeing our people to do other work while the outpost keeps drawing power. It is a quiet piece of infrastructure, built for the long stretches of operation when the station must simply keep going.",
     "techCategory": "InformationScience",
@@ -2785,7 +2785,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Automated Quantum Mini Reactor",
+    "friendlyName": "Cascade Extraction Water Mk1",
     "dataName": "Project_ExtractionCascade_Water_T1",
     "description": "The cascade is the first stage of a chain meant to draw water from deposits more cleanly. Working from the damage-control doctrine prepared for the extraction line, it tightens the processing stages so a single pass yields more water.<br/><br/>The gain is modest at this depth, but it is the first step in a chain that can be carried upward. Once the cascade is tuned, later processing stages can build on it and turn a single deposit into a more dependable supply.",
     "techCategory": "Materials",
@@ -2808,7 +2808,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Water Mk1",
+    "friendlyName": "Cascade Extraction: Water Mk2",
     "dataName": "Project_ExtractionCascade_Water_T2",
     "description": "The Cascade Extraction line has been tuned for the deposits we work, and the Sunda Strait link gives that water a route from the mines into the systems that depend on it.<br/><br/>The result is a stronger yield from the same deposits rather than a new source. It lets us move more water from mining into the operations that need it, without changing the character of the extraction itself.",
     "techCategory": "Materials",
@@ -2832,7 +2832,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Water Mk2",
+    "friendlyName": "Cascade Extraction Water Mk3",
     "dataName": "Project_ExtractionCascade_Water_T3",
     "description": "The cascade line is tuned so water deposits yield more usable output. The deposit itself is unchanged; the run is made more efficient, so the same mined water comes out with a stronger result. This matters because water is the foundation of industrial and civilian life, and every extra measure of yield eases the pressure on the mines and on the depots that depend on them.<br/><br/>The gain is modest, but it compounds across the extraction chain: a better cascade feeds the next stage of water work and keeps the line moving when deposits are tight. We treat it as a practical improvement rather than a breakthrough, and we keep the equipment tuned for steady, repeatable output.",
     "techCategory": "Materials",
@@ -2856,7 +2856,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Water Mk3",
+    "friendlyName": "Cascade Extraction: Water Mk4",
     "dataName": "Project_ExtractionCascade_Water_T4",
     "description": "We run the cascade line at the Materials Institute for water, not for the quick skim of a deposit. It takes the mined stream and runs it through the extraction sequence, so the same material leaves the mine with more usable water in it.<br/><br/>That matters because water is the first thing the operation has to secure: it feeds the hab, the crews, and the machines that keep the site alive. With this stage of the cascade, the mine can turn a given deposit into a larger yield without changing the basic work of the extraction crew.<br/><br/>The result is a stronger water supply from the same mining effort, and it leaves the next step of the line ready to push the yield further.",
     "techCategory": "Materials",
@@ -2880,7 +2880,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Water Mk4",
+    "friendlyName": "Cascade Extraction: Volatiles Mk1",
     "dataName": "Project_ExtractionCascade_Volatiles_T1",
     "description": "The volatile fraction of the load is the part that resists the cascade, and this work starts the line there. We tune the early extraction stage so the volatile material is carried through the process with less loss, keeping the first pass simple enough to carry into the next step.<br/><br/>That matters because volatiles are the thin, hard-to-handle part of the stream, and a better first cascade lets us keep more of it before it is lost to the process. The gain is expected in the yield line rather than in any single deposit, so the method has to hold across the whole volatile stream and leave room for the following cascade work.",
     "techCategory": "Materials",
@@ -2903,7 +2903,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Volatiles Mk1",
+    "friendlyName": "Cascade Extraction Volatiles Mk2",
     "dataName": "Project_ExtractionCascade_Volatiles_T2",
     "description": "The cascade line for volatile deposits is tuned one step further. The same mined material is run through the process with a stronger result, so the volatile line gives the faction more usable output from the ground we already work.<br/><br/>That gain carries the earlier Cascade work into the next stage of the line, keeping the process practical for the mines we operate. It is not a new deposit type; it is a better result from the same material, which matters when volatile output has to feed production without opening a new field.",
     "techCategory": "Materials",
@@ -2927,7 +2927,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Volatiles Mk2",
+    "friendlyName": "Cascade Extraction: Volatiles Mk3",
     "dataName": "Project_ExtractionCascade_Volatiles_T3",
     "description": "The cascade runs the volatile pass with a tighter rhythm, so the same deposit yields more usable material without changing the basic method. It is not a new ore, but a better way to run the cascade, and the gain is meant to compound with the rest of the extraction chain.<br/><br/>That matters because volatile output feeds the wider materials picture: a stronger supply for the faction and a cleaner basis for later processing. We keep the method disciplined so the gain can be carried forward without straining the line.",
     "techCategory": "Materials",
@@ -2951,7 +2951,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Volatiles Mk3",
+    "friendlyName": "Volatiles Cascade Extraction Mk4",
     "dataName": "Project_ExtractionCascade_Volatiles_T4",
     "description": "The volatile line runs through the same deposit with a tighter cascade, moving more of the volatile fraction out of the material without pushing the mine harder.<br/><br/>That matters because volatiles are a hard-to-replace feedstock for the industrial side of the program. A better cascade keeps the plant steady as the mines are worked, so the output holds its pace instead of dropping when the deposit is pressed.",
     "techCategory": "Materials",
@@ -2975,7 +2975,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Volatiles Cascade Extraction Mk4",
+    "friendlyName": "Cascade Extraction Metals Mk1",
     "dataName": "Project_ExtractionCascade_Metals_T1",
     "description": "The first Cascade Extraction pass treats mined metal as a controlled process rather than a one-pass harvest. It gives our mining crews a steadier route from deposit to usable metal, which matters when supply lines depend on predictable metal flow.<br/><br/>The work is modest at this stage, but it establishes the habit of treating extraction as a controlled process rather than a one-pass harvest. That discipline carries forward into later Cascade Extraction work, where the same principle is pushed further.",
     "techCategory": "Materials",
@@ -2998,7 +2998,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Metals Mk1",
+    "friendlyName": "Cascade Extraction: Metals Mk2",
     "dataName": "Project_ExtractionCascade_Metals_T2",
     "description": "The extraction line is tuned to the deposits we can reach, so the same ore yields more usable metal without changing the mining itself.<br/><br/>The gain is incremental rather than revolutionary, but it compounds across a long campaign: every tonne of ore that leaves the field carries more usable metal into the line. We treat it as a discipline of the extraction process, not a new source of metal.",
     "techCategory": "Materials",
@@ -3022,7 +3022,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Metals Mk2",
+    "friendlyName": "Cascade Extraction: Metals Mk3",
     "dataName": "Project_ExtractionCascade_Metals_T3",
     "description": "The Cascade line is built around steady extraction, and this step tightens the processing stage so more metal comes out of the same runs. The work is not a new source of ore; it is a better way to turn what we already pull into usable metal.<br/><br/>That matters because metal is the backbone of our construction and repair, and a modest gain in yield compounds across every mine we run. With the processing tightened, the same extraction effort returns more material, which lets us keep projects moving without pushing the same deposits harder.<br/><br/>The change is incremental by design. It does not replace the basic Cascade method; it sharpens it, so the line can keep improving as the deposits get harder and the demand for metal keeps rising.",
     "techCategory": "Materials",
@@ -3046,7 +3046,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Metals Mk3",
+    "friendlyName": "Cascade Extraction Metals Mk4",
     "dataName": "Project_ExtractionCascade_Metals_T4",
     "description": "The Cascade Extraction line is built around the metal flow itself: ore comes in, the cascade is tuned, and the useful fraction leaves the plant in a steadier stream. At this rung the work concentrates on the metal deposits rather than on any other commodity, so the same mined output is turned into a more useful stream for construction, repair and the wider faction.<br/><br/>That matters because metal is the backbone of our industrial and military build-out. A stronger yield lets the program keep pace with the demands of the wider faction without asking for more raw ore, and it carries the same cascading logic into the next step of the line.",
     "techCategory": "Materials",
@@ -3070,7 +3070,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Metals Mk4",
+    "friendlyName": "Cascade Extraction Noble Metals Mk1",
     "dataName": "Project_ExtractionCascade_NobleMetals_T1",
     "description": "The work takes the Cascade Extraction method and tunes it for noble metal deposits. It leaves the ore itself untouched; the gain comes in the processing stage, where more of what is drawn from the ground can be recovered. That matters because noble metals are a limited supply, and even a modest lift in yield feeds the wider materials effort.<br/><br/>The result is a steadier flow of noble metal from the same extraction work, with the improvement carried forward into later stages of the cascade. We treat it as a practical step in the chain rather than a new source of ore.",
     "techCategory": "Materials",
@@ -3093,7 +3093,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Noble Metals Mk1",
+    "friendlyName": "Noble Metal Cascade Extraction Mk2",
     "dataName": "Project_ExtractionCascade_NobleMetals_T2",
     "description": "The noble-metal deposit is the raw material; the work is the processing stage that turns it into a steadier stream of usable metal. Cascade Extraction concentrates on that stage rather than the mine itself, so the same deposit can yield more of what we can actually use.<br/><br/>The payoff is a working margin rather than a single dramatic gain: noble-metal output becomes more dependable across the chain of extraction, refining and use. That matters for the materials side of the program, where noble metals are the feedstock for advanced construction and ship systems.<br/><br/>The result is a process that can be pushed further as the chain advances, with each stage feeding the next rather than replacing it.",
     "techCategory": "Materials",
@@ -3117,7 +3117,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Noble Metal Cascade Extraction Mk2",
+    "friendlyName": "Cascade Extraction: Noble Metals Mk3",
     "dataName": "Project_ExtractionCascade_NobleMetals_T3",
     "description": "The next step in the Cascade Extraction line for noble metals. The earlier tiers taught the line to pull more metal from the same feed, and this work pushes the same processing further, so the same deposits yield more usable nobles.<br/><br/>The gain is not a new source but a better pass through the existing cascade: the same feedstock is worked more efficiently, and the output rises. It matters because noble metals feed the modules and systems we build, and a steady yield keeps those projects from stalling on short supply.",
     "techCategory": "Materials",
@@ -3141,7 +3141,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Noble Metals Mk3",
+    "friendlyName": "Cascade Extraction: Noble Metals Mk4",
     "dataName": "Project_ExtractionCascade_NobleMetals_T4",
     "description": "The ore we already mine returns more usable metal, rather than a new source of ore. Cascade Extraction for noble metals carries the processing discipline proven on rich deposits into a higher-yield stage.<br/><br/>That matters because noble metals feed construction, ship fitting, and the equipment that keeps our bases productive. It keeps the line moving toward the next stage of the same program, where yield can be pushed still further.",
     "techCategory": "Materials",
@@ -3165,7 +3165,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Noble Metals Mk4",
+    "friendlyName": "Cascade Extraction: Fissiles Mk1",
     "dataName": "Project_ExtractionCascade_Fissiles_T1",
     "description": "The superconducting magnets in hand let us pull fissile material through the first stage of Cascade Extraction more cleanly. Magnetic separation and staged refining cut away the low-grade fraction before the core furnace, leaving a steadier yield from the same deposits and a waste fraction that is easier to track.<br/><br/>The work matters because fissiles are the feedstock for weapons and power, and a small gain in extraction efficiency compounds across every deposit we work. It also opens the next stage of the cascade, so the same method can be pushed further as the line matures.",
     "techCategory": "Materials",
@@ -3188,7 +3188,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Fissiles Mk1",
+    "friendlyName": "Cascade Extraction Fissiles Mk2",
     "dataName": "Project_ExtractionCascade_Fissiles_T2",
     "description": "The Cascade Extraction line now runs past the opening rung: the same mined deposits are handled more tightly, so the fissile return from each load is stronger. The gain is not a new source of material; it is a better use of what we already bring out of the ground.<br/><br/>That matters because fissile output feeds weapon production and the strategic stockpile. A modest improvement in yield compounds across the fleet and the industrial base, letting us keep more of the material we extract rather than losing it to poor processing. It also prepares the ground for the next stage of extraction, where the same method is pushed further.",
     "techCategory": "Materials",
@@ -3212,7 +3212,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Fissiles Mk2",
+    "friendlyName": "Cascade Extraction: Fissiles Mk3",
     "dataName": "Project_ExtractionCascade_Fissiles_T3",
     "description": "The Cascade Extraction line for fissiles has reached the point where the same deposit yields more usable material. Built on the earlier fissile pass and the hardening work for our armies, this step tightens the processing so that mined fissiles come out in greater quantity without changing the deposit itself.<br/><br/>That matters because fissile output feeds weapon materials and the hardening that keeps our forces standing near nuclear strikes. With this step in place, our extraction line can carry more of the scarce material into the heuristic optimization work that follows, and the deposits we already work become more valuable.",
     "techCategory": "Materials",
@@ -3236,7 +3236,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Fissiles Mk3",
+    "friendlyName": "Cascade Extraction: Fissiles Mk4",
     "dataName": "Project_ExtractionCascade_Fissiles_T4",
     "description": "Fissile deposits are the backbone of our nuclear and energy programs, and every pass through the Cascade Extraction line has to be tuned for what the ore can give up. This work refines the processing stage so the same mined material yields more usable fissile output, without widening the footprint of the operation.<br/><br/>The gain matters because fissile supply is the limiting input for the programs that depend on it. A stronger extraction pass lets us keep the chain moving when deposits are marginal, and it gives the mining network a more reliable feed of radioactive material for the rest of the industrial base.",
     "techCategory": "Materials",
@@ -3260,7 +3260,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Fissiles Mk4",
+    "friendlyName": "Cascade Extraction: Water Mk5",
     "dataName": "Project_ExtractionCascade_Water_T5",
     "description": "The water line is the bottleneck in the extraction stack, and the next stage of the cascade is meant to keep the flow from stalling. With the earlier stage in place and private mining interests moving into space, the work turns the same deposit into a more useful yield rather than a thin, uneven draw.<br/><br/>The process now returns more water from each pass through the cascade, which matters for the mines and for the faction's supply of hydrogen and oxygen. It does not change what is mined; it changes how much of it we can bring back from the same deposit.",
     "techCategory": "Materials",
@@ -3284,7 +3284,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Water Mk5",
+    "friendlyName": "Cascade Extraction: Water Mk6",
     "dataName": "Project_ExtractionCascade_Water_T6",
     "description": "The Materials Institute keeps the cascade line moving past the earlier tiers, and the latest pass tightens the same method. We do not change the deposits; we change how much of them we can draw off.<br/><br/>The gain matters because water underpins settlement, industry, and the wider materials chain. Every additional draw eases pressure on supply and keeps our operations moving.",
     "techCategory": "Materials",
@@ -3308,7 +3308,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Water Mk6",
+    "friendlyName": "Cascade Extraction: Volatiles Mk5",
     "dataName": "Project_ExtractionCascade_Volatiles_T5",
     "description": "We build the Cascade Extraction line to move volatile material through a staged flow, so the same deposit can yield more of what we need. The work is not a new mine but a sharper processing discipline: each stage is tuned to keep the volatile fraction from being lost in the churn of extraction.<br/><br/>That matters because volatiles feed the systems we depend on, and a better yield keeps our mining effort from being wasted on material that cannot be used. The result is a more reliable flow of volatile output, with less waste and a stronger return from the deposits we already work.",
     "techCategory": "Materials",
@@ -3332,7 +3332,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Volatiles Mk5",
+    "friendlyName": "Cascade Extraction: Volatiles Mk6",
     "dataName": "Project_ExtractionCascade_Volatiles_T6",
     "description": "The cascade line for volatiles has reached its end of the line, and the ore it returns is the same material we already pull from the deposits. The work sits in the processing chain, not in the mine itself: the cascade is tuned to return more volatile output from what we already mine.<br/><br/>That matters when volatile output is the limiting factor for the rest of the faction's work. We keep the process disciplined, pulling more from the same material rather than chasing a different kind of ore.",
     "techCategory": "Materials",
@@ -3356,7 +3356,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Volatiles Mk6",
+    "friendlyName": "Cascade Extraction: Metals Mk5",
     "dataName": "Project_ExtractionCascade_Metals_T5",
     "description": "The cascade line for metal ore is tuned so each stage can pull more usable metal from the same deposit, separating the flow without disturbing the rest of the load. The work builds on the preceding metal line and prepares the next step, rather than replacing it.<br/><br/>Metal is the backbone of construction and repair, so a steadier yield from the same source means fewer trips to the mine and a more reliable supply for the yards. That steadiness keeps the wider program from stalling when ore runs short.",
     "techCategory": "Materials",
@@ -3380,7 +3380,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Metals Mk5",
+    "friendlyName": "Cascade Extraction: Metals Mk6",
     "dataName": "Project_ExtractionCascade_Metals_T6",
     "description": "The cascade line is tuned for the hardest metal seams, where the earlier stages leave too much of the ore behind. The work tightens the processing chain so the same deposit yields more usable metal, and the gain compounds with the earlier Cascade Extraction stages.<br/><br/>That matters because the metal supply feeds the rest of the program: construction, equipment and the expanding industrial base all depend on a steady stream of ore. With this step in place, the extraction line keeps pace with the higher-yield deposits instead of stalling at the earlier limit.",
     "techCategory": "Materials",
@@ -3404,7 +3404,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Metals Mk6",
+    "friendlyName": "Noble Metals Cascade Extraction Mk5",
     "dataName": "Project_ExtractionCascade_NobleMetals_T5",
     "description": "The noble-metal line is tuned for the fifth rung of the Cascade Extraction family, building on the Tier IV work and the hardened army base. It does not create new deposits; it draws more precious material from the same mined ground.<br/><br/>We carry that gain into operations where noble output is needed for modules and materials beyond the mine. With the hardened base behind it, the extraction line can keep pace with faction demand without widening the mine itself.",
     "techCategory": "Materials",
@@ -3428,7 +3428,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Noble Metals Cascade Extraction Mk5",
+    "friendlyName": "Noble Metal Cascade Extraction Mk6",
     "dataName": "Project_ExtractionCascade_NobleMetals_T6",
     "description": "The Cascade Extraction line for noble metals is pushed past the previous rung, so the same mined stream yields more of the metal we need. The deposit does not change; the processing discipline does.<br/><br/>That gain matters because noble metals feed the systems we build and the weapons we field. With the extra yield, our extraction network can keep pace with a widening industrial base, and the hardening work behind the line gives the effort a more durable footing.",
     "techCategory": "Materials",
@@ -3452,7 +3452,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Noble Metal Cascade Extraction Mk6",
+    "friendlyName": "Cascade Extraction: Fissiles Mk5",
     "dataName": "Project_ExtractionCascade_Fissiles_T5",
     "description": "The extraction line for fissile deposits is being tuned to pull more usable material from what is mined, so the same ore is not left behind as waste.<br/><br/>That matters because fissile stock is the hard part of the materials program. With the process running tighter, our lines can turn more of the mined output into usable stock, steadying the supply we depend on for the rest of the program.",
     "techCategory": "Materials",
@@ -3476,7 +3476,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction: Fissiles Mk5",
+    "friendlyName": "Cascade Extraction Fissiles Mk6",
     "dataName": "Project_ExtractionCascade_Fissiles_T6",
     "description": "The Cascade Extraction line now pulls a larger share of usable fissile material from the same deposits. Each pass through the ore returns more of what can be refined and carried forward, so the fissile supply keeps pace with the rest of the program.<br/><br/>That matters because fissile output anchors energy and weapons planning. A stronger pass steadies the chain from mine to refinery and keeps the line from lagging behind the rest of the program.",
     "techCategory": "Materials",
@@ -3500,7 +3500,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cascade Extraction Fissiles Mk6",
+    "friendlyName": "Neural Computing: Military Applications",
     "dataName": "Project_NeuralComputingMilitaryApplications",
     "description": "The work turns neural computing into a military tool: interfaces and networks that let commanders, units and systems work closer to the edge of human and machine speed. It is not a new weapon, but a way of making military effort more coherent.<br/><br/>Dedicated neural interfaces for military personnel are the practical core of the effort. They raise the capacity of the forces that use them, while the wider network work helps command and control move faster and more reliably across the theater.<br/><br/>The result is a higher ceiling for military technology and a stronger basis for command, without changing the role of the soldier or the unit.",
     "techCategory": "MilitaryScience",
@@ -3524,7 +3524,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Neural Computing: Military Applications",
+    "friendlyName": "Neural Computing: Army Neural Interface",
     "dataName": "Project_ArmyNeuralInterface",
     "description": "We develop dedicated neural interfaces for military personnel, linking the body and the machine so that command, coordination, and decision-making can move with less friction. The interfaces are not a weapon; they are a way of making the military system more responsive.<br/><br/>The work raises the ceiling of military technology for human nations and increases military capacity where personnel carry the interfaces. It matters because the army's edge is not only in hardware but in the speed and reliability of its decisions; a better interface turns that edge into sustained capability.",
     "techCategory": "MilitaryScience",
@@ -3549,7 +3549,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Neural Computing: Army Neural Interface",
+    "friendlyName": "Global Neural Command Network",
     "dataName": "Project_CommanderNeuralGlobalNetwork",
     "description": "We bind commander neural interfaces to the global network so that signals, movement, and threat can be read as one system rather than as isolated local commands. The work grows out of military neural applications and stabilization discipline, and it matters because a command that can keep pace with unrest and movement in several regions at once is less likely to be caught by a sudden change.<br/><br/>The payoff is not a single weapon or a new platform. It is a wider capacity for coordinated action: human nations gain a higher ceiling for military development, and commanders with network-connected neural interfaces can bring more of that capacity to bear. We do not claim that the network removes uncertainty; it gives us a better way to keep pace with it.",
     "techCategory": "MilitaryScience",
@@ -3574,7 +3574,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Global Neural Command Network",
+    "friendlyName": "Cybornetic Command Integration",
     "dataName": "Project_CyborneticCommandIntegration",
     "description": "We bind neural computing to cybernetic command so the military can coordinate decisions and systems more coherently. The work draws on the military applications of neural networks and the plasma-battery discipline that gives our forces their reach.<br/><br/>Its value is not a single weapon but a higher ceiling: command, planning, and system performance move together, so the military can reach further into its own technological range. The integration keeps decision-making and capacity from drifting apart as the force grows.",
     "techCategory": "MilitaryScience",
@@ -3599,7 +3599,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Cybornetic Command Integration",
+    "friendlyName": "Quantum Core Fission Reactor Mk1",
     "dataName": "Project_QuantumCoreFissionReactorI",
     "description": "We build the Quantum Core Fission Reactor I as a compact fission plant for small to medium-sized spacecraft. Its quantum core pushes output beyond what a conventional core can deliver, while holding efficiency high enough to keep a modest hull from carrying an excessive power burden.<br/><br/>The reactor settles the question of power without dragging a large plant into a small frame. It gives us a compact source of output that can sit in a spacecraft, feed the systems that depend on it, and leave room for the rest of the design.",
     "techCategory": "Energy",
@@ -3620,7 +3620,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor Mk1",
+    "friendlyName": "Quantum Core Fission Reactor Mk2",
     "dataName": "Project_QuantumCoreFissionReactorII",
     "description": "The second quantum-core fission reactor carries the first design past its compact limits. Enhanced core arrangements push more output from the same fission principle, and the plant runs with a higher efficiency than the earlier unit. It is built for medium to large spacecraft, where a compact reactor cannot meet the demand.<br/><br/>On a vessel, it gives us a power source that can sustain heavier systems without straining the hull around it. The design keeps the quantum-core approach in the line, so the next reactor in the family can build on what this stage proves.",
     "techCategory": "Energy",
@@ -3641,7 +3641,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor Mk2",
+    "friendlyName": "Quantum Core Fission Reactor Mk3",
     "dataName": "Project_QuantumCoreFissionReactorIII",
     "description": "We have completed the third stage of the quantum core fission line. The reactor pairs quantum core technology with fission output, giving large spacecraft a power source that is both exceptional in output and efficiency.<br/><br/>The work matters because large vessels need a dependable core that can sustain demanding systems without straining the rest of the ship. This design is built for that scale, where output and efficiency are not luxuries but the conditions that keep a large craft operational.",
     "techCategory": "Energy",
@@ -3662,7 +3662,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor Mk3",
+    "friendlyName": "Quantum Core Fission Reactor I Compact",
     "dataName": "Project_QuantumCoreFissionReactorI_Compact",
     "description": "We adapt the Quantum Core Fission Reactor I to vessels that cannot spare the volume of the full plant. The compact unit keeps the solid-core fission approach while fitting into smaller spacecraft, so power can be carried without giving up the hull's limited space.<br/><br/>The result is substantial output in a reduced package: enough to keep a constrained vessel operating, without pretending that space is not the binding constraint. It lets us fit a high-output reactor into a ship that would otherwise have to choose between power and payload.",
     "techCategory": "Energy",
@@ -3684,7 +3684,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor I Compact",
+    "friendlyName": "Quantum Core Fission Reactor II Compact",
     "dataName": "Project_QuantumCoreFissionReactorII_Compact",
     "description": "The compact reactor is built for medium-sized spacecraft that cannot spare the volume of a larger core. It keeps the fission heart of the second-generation design, but packs it into a tighter envelope without giving up the output and efficiency that made the line worth carrying.<br/><br/>That matters when a vessel must carry useful power through crowded hulls and constrained layouts: the reactor gives us a dependable source of energy without forcing the ship to carry a larger plant than the space allows. It is a practical step in the compact line, not a new class of reactor, but a tighter fit for the same purpose.",
     "techCategory": "Energy",
@@ -3705,7 +3705,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor II Compact",
+    "friendlyName": "Quantum Core Fission Reactor III Compact",
     "dataName": "Project_QuantumCoreFissionReactorIII_Compact",
     "description": "We build the compact form of the Quantum Core Fission Reactor III for large spacecraft that need exceptional power output while working within tight space limits. The design keeps the fission core's efficiency and output in a smaller footprint, so the vessel can carry a strong power plant without sacrificing the room it needs for other systems.<br/><br/>The compact reactor is meant for applications where space is the binding constraint and power is not. It lets us fit a high-performance solid-core fission plant into a constrained hull, supporting sustained operations on vessels that cannot spare a full-size plant. The work is less about adding capacity than about placing that capacity where it can be used.",
     "techCategory": "Energy",
@@ -3726,7 +3726,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor III Compact",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk1",
     "dataName": "Project_AdvancedQuantumCoreFissionReactorI",
     "description": "We build the Advanced Quantum Core Fission Reactor I as an enhanced version of the Quantum Core Fission Reactor I. Its quantum core designs are refined, and the cooling systems are advanced, so the plant delivers higher power output and efficiency.<br/><br/>The reactor is suited to small to medium-sized spacecraft, where output and efficiency must be balanced against the demands of a constrained hull. It gives us a compact power source that can sustain operations where space and mass are limited, without requiring a larger industrial plant.",
     "techCategory": "Energy",
@@ -3748,7 +3748,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor Mk1",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk2",
     "dataName": "Project_AdvancedQuantumCoreFissionReactorII",
     "description": "We refine the quantum core and its cooling around the Advanced Quantum Core Fission Reactor II, so the reactor can deliver higher output and efficiency in a compact package. The design is suited to small to medium-sized spacecraft, where power must be dense without crowding the hull.<br/><br/>The work matters because a compact reactor of this kind lets a vessel carry more dependable energy while staying within the space and mass limits of its class. It is a step toward the next reactor in the line, not a replacement for the larger core.",
     "techCategory": "Energy",
@@ -3769,7 +3769,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor Mk2",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk3",
     "dataName": "Project_AdvancedQuantumCoreFissionReactorIII",
     "description": "We build the Advanced Quantum Core Fission Reactor III as the next step in our quantum core fission line. Its improved core designs and advanced cooling systems push the plant beyond the earlier version, giving a small to medium-sized spacecraft a steadier and more efficient power source.<br/><br/>The plant is meant for vessels that cannot carry a large reactor, so every gain in output and efficiency has to be carried without excess mass or crew. In this role it supports the work of the ship rather than the ship's own systems, and it leaves room for the next stage of the quantum core line.",
     "techCategory": "Energy",
@@ -3790,7 +3790,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor Mk3",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk1",
     "dataName": "Project_QuantumSingularityFusionReactorI",
     "description": "We build the Quantum Singularity Fusion Reactor I around a quantum core, pairing the fusion process with the confinement methods learned from the electrostatic work. The design is meant to keep the reaction efficient while pushing output beyond the fission baseline.<br/><br/>Once in service, the reactor gives our installations a dense, steady source of power for the missions that follow. It is not a brute-force plant; it is a compact, high-efficiency core that lets us carry more energy into the field without giving up the reliability of the earlier reactor line.",
     "techCategory": "Energy",
@@ -3812,7 +3812,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Singularity Fusion Reactor Mk1",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk2",
     "dataName": "Project_QuantumSingularityFusionReactorII",
     "description": "This reactor pushes the quantum singularity approach beyond its earlier design, using cutting-edge advancements in quantum core design for superior performance.<br/><br/>It is not a new concept but a refinement of the same line, giving us a more capable power source for the systems that depend on it and carrying the work toward the next step in the chain.",
     "techCategory": "Energy",
@@ -3833,7 +3833,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Singularity Fusion Reactor Mk2",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk3",
     "dataName": "Project_QuantumSingularityFusionReactorIII",
     "description": "We have reached the pinnacle of quantum fusion technology. This reactor gives advanced spacecraft an unmatched power output and efficiency, setting a new standard for propulsion systems.<br/><br/>The design concentrates the quantum core into a compact, high-output plant. It is built for machines that must carry their own power across long distances, and it does so without sacrificing efficiency.<br/><br/>In the fleet, this reactor is the reference point for what quantum fusion can do. It lets us push spacecraft beyond the limits of earlier fission and quantum cores, and it anchors the next generation of propulsion work.",
     "techCategory": "Energy",
@@ -3854,7 +3854,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Singularity Fusion Reactor Mk3",
+    "friendlyName": "Miniaturized Mass Laser Defense Array Mk1",
     "dataName": "Project_MiniaturizedMassLaserDefenseArray_I",
     "description": "We adapt the miniaturized laser defense concept to vessels that cannot carry a full-sized array. The array is built to intercept incoming threats, favoring small, fast-moving targets such as missiles and projectiles.<br/><br/>Its compact form keeps the defensive capability in a limited space, with a higher rate of fire than the larger system, though range is shorter and energy use is higher. It is meant to give small platforms a useful shield against incoming attacks rather than a heavy-duty weapon.",
     "techCategory": "MilitaryScience",
@@ -3876,7 +3876,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Array Mk1",
+    "friendlyName": "Miniaturized Mass Laser Defense Array Mk2",
     "dataName": "Project_MiniaturizedMassLaserDefenseArray_II",
     "description": "We fit the array to a hull and crew it with a small complement, keeping the installation compact enough to ride with small vessels. Its visible-wavelength output and short-range interception make it a practical shield for tight spaces rather than a heavy platform.<br/><br/>The array is built to intercept threats quickly and with pinpoint accuracy, turning a compact installation into a serious defensive asset. It carries the miniaturized design forward with the interception capability the earlier array lacked, giving small vessels a defensive presence that can be deployed without the bulk of a larger system.",
     "techCategory": "MilitaryScience",
@@ -3897,7 +3897,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Array Mk2",
+    "friendlyName": "Miniaturized Mass Laser Defense Array Mk3",
     "dataName": "Project_MiniaturizedMassLaserDefenseArray_III",
     "description": "We fit the array to a single hull, where it guards the vessel's tight spaces against incoming threats. Its compact form keeps the defense light enough to remain useful on small craft rather than only on larger ships.<br/><br/>The array is built for interception: it is meant to catch incoming threats quickly and with precision, rather than to replace a full gun line. It gives a small vessel a defensive edge in the spaces where a larger system would be too heavy or awkward.",
     "techCategory": "MilitaryScience",
@@ -3918,7 +3918,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Array Mk3",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk1",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_I",
     "description": "We fit a small laser defense dome to the hull and give it a short wavelength to seize incoming threats before they reach us. It is built to intercept rather than to engage, and its compact mass keeps it useful where heavier systems cannot be carried.<br/><br/>The dome answers small, fast-moving threats and is meant to be deployed where a larger array would be too much for the hull. It opens a line of miniaturized defense domes, and it gives us a compact answer to incoming fire without the bulk of a full array.",
     "techCategory": "MilitaryScience",
@@ -3941,7 +3941,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk1",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk2",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_II",
     "description": "The follow-on stage of the miniaturized mass laser defense dome line builds on the compact dome we have already fielded. It keeps the same tight footprint and the same high-powered protection, but the targeting is refined so the dome can track incoming threats more reliably in the confined spaces where it is meant to work.<br/><br/>In practice, the dome is meant for small vessels and tight spaces, where a heavy defensive system would be too large or too power-hungry. The improved targeting and increased defensive power let us hold a perimeter without giving up the compactness that made the first dome useful. The work prepares the way for the next step in the line, where the dome is pushed further toward advanced targeting and greater power.",
     "techCategory": "MilitaryScience",
@@ -3962,7 +3962,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk2",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk3",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_III",
     "description": "We fit the dome to a single hull and keep its crew small, so it can ride with vessels that have no room for a larger shield. Its laser array is built for interception rather than broad coverage: it tracks incoming threats and engages them with a wavelength suited to compact defense.<br/><br/>The work matters because it turns a small hull into a defensive platform in crowded space, giving a vessel a focused shield without the mass of a full-scale dome. It is not a weapon for striking far away; it is a close-range guardian for the small craft that must stay near the threat.",
     "techCategory": "MilitaryScience",
@@ -3983,7 +3983,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk3",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk4",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_IV",
     "description": "The dome is built for compact vessels and tight spaces, and it carries an optimized design meant to keep the defense from becoming a burden on the hull. It intercepts what is already coming, rather than seeking out targets, so it gives a small ship a dependable way to hold the line when the threat is already on the way.<br/><br/>Its state-of-the-art interception capability is the point of the work: threats arriving from outside can be met before they reach the ship, and the crew is spared the need to rely on distance or maneuvering alone. That makes it a shield for a small vessel rather than a weapon that reaches outward, and it keeps the defense useful in the tight spaces where a larger system would not fit.",
     "techCategory": "MilitaryScience",
@@ -4004,7 +4004,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk4",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk5",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_V",
     "description": "The dome is a phased interception system built for a single hull: a compact defensive structure that can engage incoming threats with precision and reach. It is meant to hold a vessel or tight space in a defensive envelope rather than rely on raw mass alone.<br/><br/>The work matters because it gives us a way to protect a hull without broadening the mission into a heavy gun platform. It stands in the gap between a small vessel and a larger defensive installation, providing protection against a variety of threats while keeping the crew and mass burden low.",
     "techCategory": "MilitaryScience",
@@ -4025,7 +4025,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk5",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk6",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_VI",
     "description": "We field the Miniaturized Mass Laser Defense Dome VI as a compact guardian for small vessels and tight spaces. Its mass-blooming laser array is built around state-of-the-art interception, so it can turn incoming threats aside before they reach us.<br/><br/>The dome gives a hull dependable protection without asking for a large footprint, keeping the vessel working in the same tight spaces where the earlier domes have been proven. It is a defense built for interception, not for offense, and it stands as the sixth step in that line.",
     "techCategory": "MilitaryScience",
@@ -4046,7 +4046,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk6",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk7",
     "dataName": "Project_MiniaturizedMassLaserDefenseDome_VII",
     "description": "We fit the dome to a hull and give it an elite interception role, built to turn incoming threats aside before they can reach us.<br/><br/>It is compact and built for tight spaces, with state-of-the-art interception capabilities and precision, so it can hold a line against a wide range of threats rather than only one class of attack.",
     "techCategory": "MilitaryScience",
@@ -4067,7 +4067,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk7",
+    "friendlyName": "40 cm IR Laser Battery Rapid Fire",
     "dataName": "Project_40cmIRLaserBattery_RapidFire",
     "description": "We adapt the rapid-fire laser concept to a 40 cm infrared battery, trading some range and efficiency for a much faster cadence of fire. The battery is built to engage multiple targets in quick succession, pressing the advantage of speed against fast-moving threats rather than widening the arc of a single shot.<br/><br/>The work matters because the battery can hold its own on a hull without straining the crew or the mount, and it gives us a way to keep pace with targets that move before a heavier weapon can settle. It is not a long-range solution; it is a short-range, high-rate answer to a crowded engagement.",
     "techCategory": "MilitaryScience",
@@ -4089,7 +4089,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm IR Laser Battery Rapid Fire",
+    "friendlyName": "40 cm IR Arc Laser Battery Rapid Fire",
     "dataName": "Project_40cmIRArcLaserBattery_RapidFire",
     "description": "We are building a rapid-fire infrared arc laser battery, tuned to engage threats that move quickly and demand a fast response. The design pairs the infrared arc laser approach with a higher firing rate and improved efficiency, so the weapon can answer a swift approach without giving up the range and efficiency advantages of arc lasers.<br/><br/>Its value is defensive: it gives us a way to keep pace with fast-moving targets while preserving the efficiency that makes arc laser designs useful. In a layered defense, this battery supports rapid engagement rather than a single heavy strike, giving our platforms a quicker answer to threats that do not wait.",
     "techCategory": "MilitaryScience",
@@ -4112,7 +4112,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm IR Arc Laser Battery Rapid Fire",
+    "friendlyName": "40 cm IR Phaser Battery Rapid Fire",
     "dataName": "Project_40cmIRPhaserBattery_RapidFire",
     "description": "We build the rapid-fire infrared phaser battery to give a hull a sustained defensive answer to fast-moving threats. The infrared phaser approach keeps the weapon in the phaser family, but the rapid-fire emphasis changes the character of the battery: it is built to keep firing, rather than to spend its energy in a single heavy burst.<br/><br/>The work matters because Earth-based space infrastructure and the hulls that guard it must answer threats that arrive quickly and repeatedly. By coupling the infrared phaser design with a higher firing rate and better efficiency, the battery gives a mounted platform a more reliable defensive rhythm under pressure. It is not a new class of weapon; it is a sharper version of the phaser battery we already use, tuned for rapid engagement.",
     "techCategory": "MilitaryScience",
@@ -4135,7 +4135,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm IR Phaser Battery Rapid Fire",
+    "friendlyName": "40 cm Green Laser Battery Rapid Fire",
     "dataName": "Project_40cmGreenLaserBattery_RapidFire",
     "description": "The battery is built for rapid engagement: the green visible-spectrum beam is fired in quick succession rather than in long, deliberate bursts, so a hull can keep pressure on several moving contacts instead of waiting for a single shot to resolve.<br/><br/>The rapid-fire discipline trades some range and energy efficiency for firing speed, so the battery suits close, harassing engagements where cadence matters more than a single decisive hit. It lets us keep a green laser on the field while the hull moves, rather than pausing to reload or settle.",
     "techCategory": "MilitaryScience",
@@ -4158,7 +4158,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm Green Laser Battery Rapid Fire",
+    "friendlyName": "40 cm Green Arc Laser Battery Rapid Fire",
     "dataName": "Project_40cmGreenArcLaserBattery_RapidFire",
     "description": "We build the rapid-fire 40cm green arc laser battery to give a hull a high-rate visible-wavelength arc-laser capability. It is meant for engagements where targets move quickly and the battery must keep pace with the situation.<br/><br/>The design keeps the arc-laser efficiency and range benefits of the green arc family while trading some of the older battery's steady output for a faster firing rate. In practice it lets us answer a fast-moving threat with a sustained stream of fire rather than a single measured burst.<br/><br/>The battery is crewed by a small team and is built to stay ready for repeated shots, not to replace the arc laser's core purpose. It is a rapid-fire companion to the green arc family, useful when the enemy is not sitting still.",
     "techCategory": "MilitaryScience",
@@ -4181,7 +4181,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm Green Arc Laser Battery Rapid Fire",
+    "friendlyName": "40 cm Green Phaser Battery Rapid Fire",
     "dataName": "Project_40cmGreenPhaserBattery_RapidFire",
     "description": "We build the 40 cm Green Phaser Battery Rapid Fire as a rapid-fire version of the phaser battery line. The phaser array is managed by AI-controlled mirrors, so the weapon can reach targets at extreme ranges rather than relying on a single fixed beam. The green wavelength keeps the fire visible and readable, while the rapid-fire tuning gives us a faster cadence.<br/><br/>The battery mounts on a hull and is built for efficiency: it spends less energy per shot and sustains a quicker rate of output, so it can keep pressure on targets that would otherwise force us to slow down. It is not a heavy cannon; it is a fast, disciplined phaser battery meant to harass and suppress rather than to carry a single decisive blow.",
     "techCategory": "MilitaryScience",
@@ -4204,7 +4204,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm Green Phaser Battery Rapid Fire",
+    "friendlyName": "40 cm UV Laser Battery Rapid Fire",
     "dataName": "Project_40cmUVLaserBattery_RapidFire",
     "description": "We build the 40 cm UV Laser Battery Rapid Fire to put a rapid-fire ultraviolet weapon on a hull. It trades some range and efficiency for a quicker firing cadence, so it can answer moving threats before they settle into a pattern.<br/><br/>The ultraviolet wavelength gives it long-range damage potential, and the rapid-fire arrangement lets it keep pressure on several targets at once. It is meant to help defend space infrastructure and keep a battery from being caught off guard.",
     "techCategory": "MilitaryScience",
@@ -4227,7 +4227,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm UV Laser Battery Rapid Fire",
+    "friendlyName": "40 cm UV Arc Laser Battery Rapid Fire",
     "dataName": "Project_40cmUVArcLaserBattery_RapidFire",
     "description": "We build the rapid-fire 40 cm UV arc laser battery to give a hull a fast, efficient ultraviolet arc-laser arm. The design keeps the arc-laser approach of range and efficiency, but pushes the firing rate hard enough to answer threats that cannot be allowed to close quickly.<br/><br/>The battery is meant for defensive use, where a short, repeated burst can be more useful than a single heavy shot. Its ultraviolet wavelength and arc-laser character make it a weapon built for speed and efficiency rather than for one long-range engagement.",
     "techCategory": "MilitaryScience",
@@ -4250,7 +4250,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm UV Arc Laser Battery Rapid Fire",
+    "friendlyName": "40 cm UV Phaser Battery Rapid Fire",
     "dataName": "Project_40cmUVPhaserBattery_RapidFire",
     "description": "The battery is built to fire ultraviolet phaser energy at a high rate, trading the slower deliberate cadence of earlier batteries for a quicker, more relentless engagement. Its mirror-array optics are managed by AI, allowing the battery to hold target locks at extreme ranges while the crew keeps the weapon ready for repeated shots.<br/><br/>In a rapid-fire role it is built for multiple targets and for threats that move quickly, pressing firepower into a short window rather than a single long burst. The ultraviolet output favors sharp, high-energy shots, and the design is tuned so the battery can keep pace with fast-moving contacts without losing its efficiency.",
     "techCategory": "MilitaryScience",
@@ -4273,7 +4273,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "40 cm UV Phaser Battery Rapid Fire",
+    "friendlyName": "2048 cm Base Defense Violet Laser Cannon",
     "dataName": "Project_2048cmBaseVioletLaserCannon",
     "description": "We build the 2048 cm violet laser cannon for the defense of a planetary base, where its beam is meant to meet incoming threats before they reach the ground. It is a formidable addition to any planetary defense system, providing unparalleled firepower and range to safeguard critical infrastructure and population centers from spaceborne attacks.<br/><br/>The weapon is built around a single colossal beam rather than a magazine of projectiles, so its value lies in the scale of the threat it can answer. Mounted on base defense, it is meant to stand as the blunt edge of our shield against spaceborne attacks, holding the line where smaller systems cannot.",
     "techCategory": "MilitaryScience",
@@ -4294,7 +4294,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "2048 cm Base Defense Violet Laser Cannon",
+    "friendlyName": "4096 cm Gigantic Base Violet Laser Cannon",
     "dataName": "Project_4096cmBaseVioletLaserCannon",
     "description": "We mount this 4096 cm violet laser cannon as a base defense instrument, built to answer incoming threats with sustained firepower rather than piecemeal fire. Its beam is tuned to the violet band, and its reach is meant to cover the approaches that matter most to a protected installation.<br/><br/>The weapon is intended to stand with the planetary defense system as a formidable addition: unparalleled firepower and range for safeguarding critical infrastructure and population centers from spaceborne attacks. It is not a mobile ship-mounted weapon; it is a fixed, colossal instrument for holding the line at the ground.",
     "techCategory": "MilitaryScience",
@@ -4316,7 +4316,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "4096 cm Gigantic Base Violet Laser Cannon",
+    "friendlyName": "480 cm IR Arc Laser Cannon Rapid Fire",
     "dataName": "Project_480cmIRArcLaserCannon_RapidFire",
     "description": "We adapt the arc-laser design and rapid-fire battery into a 480 cm infrared cannon intended for defensive engagement against quick targets. The infrared wavelength and arc-laser efficiency let the weapon hold its output while the rapid-fire cycle shortens the interval between shots, so the cannon can answer agile threats without waiting for a long recharge.<br/><br/>This is not a long-range siege weapon; it is a fast-response instrument for the nose of a warship, built to keep a moving contact under repeated fire. The rapid-fire version trades range and efficiency for speed, and that trade is deliberate: it gives us a defensive battery that can keep pace with targets that do not give us time to aim.",
     "techCategory": "MilitaryScience",
@@ -4339,7 +4339,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "480 cm IR Arc Laser Cannon Rapid Fire",
+    "friendlyName": "480 cm Green Arc Laser Cannon Rapid Fire",
     "dataName": "Project_480cmGreenArcLaserCannon_RapidFire",
     "description": "The green arc laser cannon is built for visible-wavelength engagement, where the beam can hold its effect through atmospheres rather than fading as it travels. The rapid-fire version keeps the weapon ready to answer agile threats with sustained output, rather than a single heavy burst.<br/><br/>Arc-laser design gives the weapon range and efficiency over first-generation laser systems, and the rapid-fire arrangement trades the slower cadence for a steady stream of shots. It is meant to hold the line against quick targets, not to replace the heavier cannons.",
     "techCategory": "MilitaryScience",
@@ -4363,7 +4363,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "480 cm Green Arc Laser Cannon Rapid Fire",
+    "friendlyName": "480 cm UV Arc Laser Cannon Rapid Fire",
     "dataName": "Project_480cmUVArcLaserCannon_RapidFire",
     "description": "We adapt the ultraviolet arc laser design into a rapid-fire cannon, trading the slow, deliberate cadence of the earlier 480 cm weapon for a quicker rate of fire and improved efficiency. The cannon is built for defensive use against targets that move fast and punish hesitation.<br/><br/>In service, it gives our platforms a way to answer agile threats with sustained output rather than a single heavy burst. The ultraviolet wavelength keeps the weapon suited to long-range engagement, while the rapid-fire arrangement lets us keep pressure on a fleet that does not wait for a full exchange to settle.",
     "techCategory": "MilitaryScience",
@@ -4386,7 +4386,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "480 cm UV Arc Laser Cannon Rapid Fire",
+    "friendlyName": "720 cm IR Arc Laser Cannon Rapid Fire",
     "dataName": "Project_720cmIRArcLaserCannon_RapidFire",
     "description": "We build the 720 cm IR Arc Laser Cannon Rapid Fire as a rapid-fire infrared arc laser cannon with enhanced firing rate and efficiency. It mounts on a ThreeNoseAngle mount and is built to attack, giving our warships a quicker, more efficient answer to agile threats.<br/><br/>The cannon is meant for defensive firepower against quick targets: a high-rate engagement that keeps pace with fast approaching contacts rather than trading long-range shots. It carries the infrared arc-laser line into a larger caliber, extending the rapid-fire concept from the smaller infrared design into a heavier defensive weapon.",
     "techCategory": "MilitaryScience",
@@ -4409,7 +4409,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "720 cm IR Arc Laser Cannon Rapid Fire",
+    "friendlyName": "720 cm Green Arc Laser Cannon Rapid Fire",
     "dataName": "Project_720cmGreenArcLaserCannon_RapidFire",
     "description": "We bring the green arc laser cannon into a rapid-fire configuration, trading the deliberate pacing of the earlier design for a quicker rate of engagement. The green wavelength sits in the visible spectrum, so the weapon can reach enemies at longer ranges and fire through Earth's atmosphere, and the arc design keeps range and efficiency ahead of first-generation laser systems.<br/><br/>The rapid-fire battery concept sacrifices some range and energy efficiency for firing speed, but the resulting cannon is built to answer quickly moving threats rather than to hold a single target. With the 720 cm green arc laser cannon in this form, we can keep pressure on agile contacts while preserving the visible-spectrum reach that makes the weapon useful against distant and atmospheric targets.",
     "techCategory": "MilitaryScience",
@@ -4433,7 +4433,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "720 cm Green Arc Laser Cannon Rapid Fire",
+    "friendlyName": "720 cm UV Arc Laser Cannon Rapid Fire",
     "dataName": "Project_720cmUVArcLaserCannon_RapidFire",
     "description": "We build the 720 cm UV Arc Laser Cannon Rapid Fire from the arc-laser lineage and the ultraviolet combat-laser work. It keeps the long-range punch of the UV spectrum while tightening the firing cadence, so the cannon can answer a quick target before the engagement collapses into a single shot.<br/><br/>The design favors sustained, high-volume output over a single heavy burst. That matters in defensive duty: agile threats do not give us much time to choose, and a rapid-fire battery can hold the line by keeping the rate of fire high without giving up the efficiency that makes the arc design useful.",
     "techCategory": "MilitaryScience",
@@ -4456,7 +4456,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "720 cm UV Arc Laser Cannon Rapid Fire",
+    "friendlyName": "Light Ion Battery - Rapid Fire",
     "dataName": "Project_LightIonBattery_RapidFire",
     "description": "The Light Ion Battery - Rapid Fire is a rapid-fire variant of the Light Ion Battery, built to unleash a continuous barrage of ionized particles at high velocity. It excels at sustained firepower, making it ideal for overwhelming enemy defenses and maintaining pressure during prolonged engagements.<br/><br/>We mount it for attack mode and use it to hold the line against fast-moving threats, with an enhanced targeting range that lets us engage at greater distances while improved efficiency keeps each shot impactful.",
     "techCategory": "MilitaryScience",
@@ -4478,7 +4478,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Light Ion Battery - Rapid Fire",
+    "friendlyName": "Jitter Stream Battery Mk1",
     "dataName": "Project_JitterStreamBattery_I",
     "description": "The Jitter Stream Battery I is a particle weapon built around a stream of charged particles with a jittering pattern. That irregularity disturbs enemy targeting systems and makes the weapon more likely to reach agile targets, especially the small, fast-moving craft and missiles that can slip past heavier fire.<br/><br/>It is not a broad-spectrum gun but a defensive instrument: its advanced targeting and high output make it a formidable component of a ship's arsenal in space combat. Against missiles and fighter craft, it turns a stream of particles into a practical answer to targets that move faster than conventional weapons can comfortably track.",
     "techCategory": "MilitaryScience",
@@ -4499,7 +4499,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Jitter Stream Battery Mk1",
+    "friendlyName": "Jitter Stream Battery Mk2",
     "dataName": "Project_JitterStreamBattery_II",
     "description": "The Jitter Stream Battery II is an upgraded version of the original Jitter Stream Battery, built on enhanced particle acceleration and improved targeting systems. It delivers a more concentrated and powerful stream of charged particles, making it effective against a wider range of targets, including larger ships and fortified structures.<br/><br/>Its advanced targeting algorithms adapt the firing pattern in real time, allowing the battery to track and engage fast-moving targets with greater confidence. For a fleet, it is a critical asset in space combat, where precision and versatility matter more than raw output alone.",
     "techCategory": "MilitaryScience",
@@ -4521,7 +4521,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Jitter Stream Battery Mk2",
+    "friendlyName": "Jitter Stream Battery Mk3",
     "dataName": "Project_JitterStreamBattery_III",
     "description": "We have refined the particle accelerator to its highest point, and the Jitter Stream Battery III delivers a stream of charged particles with unparalleled damage output. It can reach small fighter craft and heavily armored capital ships alike, and its targeting systems keep the stream pointed at the right enemies.<br/><br/>Its adaptive firing pattern engages multiple targets at once, so a single battery can hold a broad battlefield rather than a single line. In large-scale space combat, that versatility makes it a must-have asset for any fleet that wants to dominate the field and secure victory.",
     "techCategory": "MilitaryScience",
@@ -4543,7 +4543,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Jitter Stream Battery Mk3",
+    "friendlyName": "Plasmoid Streaker Battery Mk1",
     "dataName": "Project_PlasmoidStreakerBattery_Mk1",
     "description": "We are building the first battery in the Plasmoid Streaker line, a small early prototype meant to prove that a high-velocity stream of superheated plasma can be made into a working weapon. The design removes the magnetic stabilization that would otherwise keep the stream tight, so the projectiles spread and cover a wider area rather than holding a narrow line.<br/><br/>That is the point of the work: a compact battery that can engage spacefaring targets without the precision of a conventional gun, trading tight accuracy for coverage and impact. It is not a finished heavy weapon, but it gives us a working first step for the Streaker concept and a basis for the larger batteries that follow.",
     "techCategory": "MilitaryScience",
@@ -4565,7 +4565,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Plasmoid Streaker Battery Mk1",
+    "friendlyName": "Plasmoid Streaker Battery Mk2",
     "dataName": "Project_PlasmoidStreakerBattery_Mk2",
     "description": "We develop the Mk II Plasmoid Streaker Battery as an improved plasma-based weapon battery. Its high-velocity plasmoid projectiles carry significant damage, giving a hull a hard-hitting answer to spacefaring targets without relying on conventional explosives.<br/><br/>The Mk II is not a new concept; it is the next step in the battery line, built on the Mk I and the railgun work already in hand. It is meant to keep the fleet's edge in large-scale space battles, where sustained fire and impact force matter more than a single burst.",
     "techCategory": "MilitaryScience",
@@ -4587,7 +4587,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Plasmoid Streaker Battery Mk2",
+    "friendlyName": "Plasmoid Streaker Battery Mk3",
     "dataName": "Project_PlasmoidStreakerBattery_Mk3",
     "description": "We bring the Mk3 battery to the fleet as a high-velocity plasmoid weapon. Its projectiles move fast and carry heavy damage, so it can reach both small and large spacefaring targets rather than being limited to one class of enemy.<br/><br/>The battery is meant to give our ships a hard-hitting option for large-scale space battles, where speed and impact have to work together. It stands in the Streaker line as the step that feeds the advanced prototypes that follow it.",
     "techCategory": "MilitaryScience",
@@ -4609,7 +4609,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Plasmoid Streaker Battery Mk3",
+    "friendlyName": "Plasmoid Streaker Battery Mk4",
     "dataName": "Project_PlasmoidStreakerBattery_Mk4",
     "description": "The Mk4 heavy variant carries the advanced plasmoid battery into the fleet as a heavy weapon of the same family. It fires very high-velocity plasmoid projectiles, and the design is meant to deal heavy damage while holding enhanced durability and performance.<br/><br/>Its value is not a single burst but the ability to keep that pressure across a sustained engagement, giving the battery a heavier edge in fleet combat. The heavy variant is the Mk4 step in the chain, built to press the advantage into the next work beyond it.",
     "techCategory": "MilitaryScience",
@@ -4632,7 +4632,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Plasmoid Streaker Battery Mk4",
+    "friendlyName": "Plasmoid Streaker Battery Mk5",
     "dataName": "Project_PlasmoidStreakerBattery_Mk5",
     "description": "The Mk5 advanced variant is built for the plasma battery line: a high-velocity weapon that can reach fighters and capital ships alike. It is tuned for sustained attack rather than isolated shots, and its cutting-edge enhancements are meant to improve performance and reliability across the full envelope of the battery.<br/><br/>It fires very high-velocity plasmoid projectiles that deal heavy damage, carrying the advanced prototype family toward the Mk VI step beyond it. The design keeps the Mk5 line in the advanced prototype family, with the same emphasis on heavy damage and reliability that the earlier Mk IV work established.",
     "techCategory": "MilitaryScience",
@@ -4654,7 +4654,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Plasmoid Streaker Battery Mk5",
+    "friendlyName": "Plasmoid Streaker Battery Mk6",
     "dataName": "Project_PlasmoidStreakerBattery_Mk6",
     "description": "The Mk VI battery is the elite variant of the advanced plasma weapon line: it fires very high-velocity plasmoid projectiles that deal heavy damage, with state-of-the-art enhancements for unmatched performance and reliability.<br/><br/>Its role is to carry that fire into fleet combat, giving the battery the edge needed to press a target hard and keep the engagement moving. The design is not a novelty; it is the latest stage of a long line of Plasmoid Streaker work, built to make the Mk VI the most reliable and decisive weapon in the family.",
     "techCategory": "MilitaryScience",
@@ -4676,7 +4676,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Plasmoid Streaker Battery Mk6",
+    "friendlyName": "Phased Plasma Cannon Mk1",
     "dataName": "Project_PhasedPlasmaCannon_Mk1",
     "description": "The Mk I prototype turns the phased-array and fusion-derived energy principles into a weapon that fires coherent plasma beams with high precision and damage. It is built to deliver a focused strike rather than a broad splash, and it is meant to be carried as part of the ship's nose-mounted armament.<br/><br/>Its value is in the way it concentrates energy into a narrow beam: we can aim at targets and expect the beam to carry its energy cleanly. The prototype is the first step in the phased plasma line, and it gives the later Mk II and Mk III work a working baseline to build on.",
     "techCategory": "MilitaryScience",
@@ -4701,7 +4701,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Plasma Cannon Mk1",
+    "friendlyName": "Phased Plasma Cannon Mk2",
     "dataName": "Project_PhasedPlasmaCannon_Mk2",
     "description": "We refine the phased plasma cannon into its Mk II form. The weapon fires coherent plasma beams, and the work concentrates that output into a more precise and damaging strike than the earlier prototype.<br/><br/>The mount and crew are kept compact for the nose, and the beam is built for attack duty rather than passive defense. In space combat the Mk II gives us a sharper answer to fighters and larger ships, with damage that can reach fortified targets.",
     "techCategory": "MilitaryScience",
@@ -4723,7 +4723,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Plasma Cannon Mk2",
+    "friendlyName": "Phased Plasma Cannon Mk3",
     "dataName": "Project_PhasedPlasmaCannon_Mk3",
     "description": "The Mk III phased plasma cannon is the latest step in our coherent-beam line: it fires plasma in a controlled, phased form rather than as a loose burst, giving the weapon a sharper point of impact and a cleaner read on the target. That lets us concentrate fire on a chosen ship instead of spreading energy across a wide arc.<br/><br/>The mounting and crew arrangements keep the weapon ready for sustained combat, and the beam's precision means it can be aimed at hardened targets without losing its edge. It is built to carry the Mk III line into larger engagements, where a single well-aimed shot can matter more than a broad spray of fire.",
     "techCategory": "MilitaryScience",
@@ -4745,7 +4745,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Phased Plasma Cannon Mk3",
+    "friendlyName": "Automated Quantum Singularity Reactor",
     "dataName": "Project_AutomatedQuantumSingularityReactor",
     "description": "We build a compact quantum singularity reactor that runs itself and keeps an outpost supplied with power. It is designed for remote posts, where crews cannot spare time for upkeep and where a steady supply matters more than a large reserve.<br/><br/>The module gives continuous operation with minimal maintenance, supporting the energy needs of the base rather than a single heavy load. It is meant to be placed where reliability is the deciding factor, and to keep the outpost running through the hours when attention is scarce.",
     "techCategory": "InformationScience",
@@ -4767,7 +4767,7 @@
     "effects": []
   },
   {
-    "friendlyName": "Automated Quantum Singularity Reactor",
+    "friendlyName": "Singularity Pile",
     "dataName": "Project_SingularityPile",
     "description": "We build the Singularity Pile as an entry-level power source for hab modules, drawing on micro-singularities to provide a stable and efficient supply for various operations. It is not meant to replace the larger arrays that follow it; it is the first practical way to keep a forward habitat running while the more advanced systems are still being developed.<br/><br/>The module gives us a dependable foundation for small installations, letting us sustain routine work without waiting for heavier infrastructure. Its value is in the steady output it provides, not in any single dramatic breakthrough.",
     "techCategory": "InformationScience",
@@ -4788,7 +4788,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Singularity Pile",
+    "friendlyName": "Singularity Reactor Array",
     "dataName": "Project_SingularityReactorArray",
     "description": "We build the Singularity Reactor Array as an entry-level power source for habitat modules. It harnesses the power of micro-singularities to generate energy, giving operations a stable and efficient supply while more advanced technologies are developed.<br/><br/>The array does not replace the larger installations we will need later; it gives smaller outposts a dependable foundation. Its output is meant to keep the basic work of a base running, so crews and equipment can be supported without waiting for a higher-tier source.",
     "techCategory": "InformationScience",
@@ -4809,7 +4809,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Singularity Reactor Array",
+    "friendlyName": "Singularity Reactor Farm",
     "dataName": "Project_SingularityReactorFarm",
     "description": "We field a basic singularity reactor farm module, built to harness the power of micro-singularities and turn it into a stable, efficient energy supply for hab modules. It is an entry-level power source, meant to carry various operations while more advanced technologies are developed.<br/><br/>The farm gives a habitat a dependable foundation for work and defense, letting us keep equipment running and crews productive without waiting for higher-tier systems. It is not a final answer; it is a practical stepping stone that keeps a forward installation powered while the research line moves on.",
     "techCategory": "InformationScience",
@@ -4832,7 +4832,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Singularity Reactor Farm",
+    "friendlyName": "Proto Plasma Array Mk1",
     "dataName": "Project_ProtoPlasmaArray_Mk1",
     "description": "The prototype plasma array fires plasma projectiles in rapid succession, giving us area denial and crowd control rather than a single heavy shot. It mounts on a hull and is crewed by a small crew, built to deny space and thin out crowds of hostile craft.<br/><br/>Its rapid-fire profile makes it a useful tool for holding ground and pushing back intruders, pressing an enemy into a narrower picture of the battlefield. It is an early step in a line of plasma arrays that will carry the concept further.",
     "techCategory": "MilitaryScience",
@@ -4854,7 +4854,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Array Mk1",
+    "friendlyName": "Proto Plasma Array Mk2",
     "dataName": "Project_ProtoPlasmaArray_Mk2",
     "description": "We refine the Mk2 array so that a single firing burst can throw several plasma projectiles into the same engagement. The mechanism is built around rapid succession rather than a single heavy discharge, and the array is designed to hold the line when an engagement spreads across a wide field.<br/><br/>The result is an improved prototype plasma array that adds area denial and crowd control to our weapons. It lets us pressure groups of targets at once instead of relying on one projectile at a time, and it gives the array a broader role in large-scale space operations.",
     "techCategory": "MilitaryScience",
@@ -4876,7 +4876,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Array Mk2",
+    "friendlyName": "Proto Plasma Array Mk3",
     "dataName": "Project_ProtoPlasmaArray_Mk3",
     "description": "We field the Proto Plasma Array Mk3 as a prototype plasma array built to fire plasma projectiles in rapid succession. Its cutting-edge enhancements are aimed at optimal performance, giving us a weapon that can press the field rather than merely punctuate it.<br/><br/>The array is built for large-scale space operations and the kind of pressure that must be sustained across a wide area. Where a single shot can only mark a point, this array spreads its effect across the space around the target, giving us area denial and crowd control when the engagement turns from a duel into a mass action.",
     "techCategory": "MilitaryScience",
@@ -4898,7 +4898,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Array Mk3",
+    "friendlyName": "Proto Plasma Array Mk4",
     "dataName": "Project_ProtoPlasmaArray_Mk4",
     "description": "We field the Mk4 as a heavy variant of the prototype plasma array. Its projectiles are fired in rapid succession, so the weapon can press an area rather than a single target.<br/><br/>The durability and performance gains matter when the array is asked to hold a broad zone under pressure: it gives area denial and crowd control in the same pass, and keeps that pressure from being easily broken.",
     "techCategory": "MilitaryScience",
@@ -4921,7 +4921,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Array Mk4",
+    "friendlyName": "Proto Plasma Array Mk5",
     "dataName": "Project_ProtoPlasmaArray_Mk5",
     "description": "We bring the Proto Plasma Array Mk5 - Advanced Variant to the fleet as a high-reliability plasma weapon. It fires multiple plasma projectiles in rapid succession, giving us superior area denial and crowd control where a single emitter would leave gaps.<br/><br/>The advanced variant carries cutting-edge enhancements for performance and reliability, so the array can be trusted in sustained engagements rather than only in isolated bursts. In large-scale operations, that reliability matters: when the array is engaged, it can keep pressure on a broad zone instead of leaving an opening for an enemy to exploit.",
     "techCategory": "MilitaryScience",
@@ -4943,7 +4943,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Array Mk5",
+    "friendlyName": "Proto Plasma Array Mk6",
     "dataName": "Project_ProtoPlasmaArray_Mk6",
     "description": "We fit the elite variant of the prototype plasma array to our hulls, tuned for rapid succession of plasma projectiles. It gives us superior area denial and crowd control, with state-of-the-art enhancements for performance and reliability.<br/><br/>The array is meant for large-scale space operations, where sustained output and dependable firing matter more than a single heavy burst. We rely on it to thin out hostile formations and hold ground against overwhelming numbers, and to keep our own forces from being swept aside when the action turns to close-range pressure.",
     "techCategory": "MilitaryScience",
@@ -4965,7 +4965,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Array Mk6",
+    "friendlyName": "Proto Plasma Cannon Mk1",
     "dataName": "Project_ProtoPlasmaCannon_Mk1",
     "description": "The Mk I is a phased plasma cannon built to fire coherent plasma beams with high precision and damage. It is intended for advanced spacecraft and station systems, where precision fire and sustained output matter more than raw bulk.<br/><br/>Its value is not in a single shot but in the discipline it imposes on plasma fire: coherent beams, high precision, and damage that can be relied on in space operations. It is the first Mk in the Prototype Plasma Cannon line, and it gives the later Mks a working foundation for energy-heavy space work.",
     "techCategory": "MilitaryScience",
@@ -4987,7 +4987,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Cannon Mk1",
+    "friendlyName": "Proto Plasma Cannon Mk2",
     "dataName": "Project_ProtoPlasmaCannon_Mk2",
     "description": "We refine the Mk I into a phased plasma cannon that fires coherent plasma beams with enhanced precision and damage. The Mk II is built for large-scale space operations, where controlled singularities turn energy into a sustained destructive effect rather than a single burst.<br/><br/>The weapon is meant to give us a more reliable beam for space operations, where output and efficiency matter more than raw one-shot force. It carries the same singularity-control principle forward, with the Mk II aiming to make that principle steadier and more useful in the field.",
     "techCategory": "MilitaryScience",
@@ -5009,7 +5009,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Cannon Mk2",
+    "friendlyName": "Proto Plasma Cannon Mk3",
     "dataName": "Project_ProtoPlasmaCannon_Mk3",
     "description": "The Mk III cannon is a phased plasma weapon built around coherent beams rather than a conventional projectile. It is meant for large-scale space operations, where energy output and control of the plasma field matter more than raw muzzle velocity.<br/><br/>Its cutting-edge enhancements give the beams superior precision and damage, so the weapon can be relied on when a target must be struck cleanly and decisively. The design keeps the plasma field stable enough to deliver that effect without losing the coherence the cannon depends on.",
     "techCategory": "MilitaryScience",
@@ -5030,7 +5030,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Cannon Mk3",
+    "friendlyName": "Proto Plasma Cannon Mk4",
     "dataName": "Project_ProtoPlasmaCannon_Mk4",
     "description": "The Mk IV heavy variant carries the singularity control of the earlier cannons into a heavier frame. It fires coherent plasma beams with superior precision and damage, and the enhancements give it durability and performance that hold up under sustained large-scale operations.<br/><br/>It is built to stand in the heavy role where precision and sustained output matter more than compactness, giving the fleet a weapon that can be relied on in the same large-scale space operations the line was designed for.",
     "techCategory": "MilitaryScience",
@@ -5053,7 +5053,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Proto Plasma Cannon Mk4",
+    "friendlyName": "Proto Plasma Cannon Mk5",
     "dataName": "Project_ProtoPlasmaCannon_Mk5",
     "description": "We bring the Mk V variant to the cannon line: an advanced phased plasma cannon that fires coherent plasma beams with superior precision and damage. The work is meant to make the weapon more reliable and better suited to the demands of large-scale space operations.<br/><br/>The Mk V stage is not a new weapon so much as a sharpened version of the same design, carrying the singularity control forward from the earlier marks. It gives us a cannon that can be trusted in sustained engagements, where precision and damage matter more than raw output.",
     "techCategory": "MilitaryScience",

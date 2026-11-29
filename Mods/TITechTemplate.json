@@ -1,6 +1,6 @@
 [
   {
-    "friendlyName": "Quantum Flux Accelerator Mk1",
+    "friendlyName": "Quantum Flux Accelerator",
     "dataName": "QuantumFluxAccelerator_Mrk1",
     "description": "We are working to turn electromagnetic propulsion into a more controlled quantum flux system. The research draws on the electromagnetic thruster work and on the heat-management concepts that keep the machinery from becoming unmanageable.<br/><br/>The result is a drive built around controlled micro-singularities, intended to raise thrust and exhaust velocity while staying efficient at small scales. That matters because it gives us a way to move compact craft further and faster without the waste heat and propellant demands of heavier systems.",
     "techCategory": "SpaceScience",
@@ -14,7 +14,7 @@
     ]
   },
   {
-    "friendlyName": "Quantum Flux Accelerator",
+    "friendlyName": "Quantum Flux Singularity Drive",
     "dataName": "QuantumFluxSingularityDrive",
     "description": "We bring the quantum flux accelerator and magnetic plasma confinement together into a singularity-coupled drive. The accelerator supplies the energy input, while the magnetic confinement keeps the high-temperature plasma under control so the propellant ions can be driven at extreme speeds.<br/><br/>The result is a non-fusion propulsion frontier suited to small to medium spacecraft, giving us a new way to move light craft through the vacuum without the mass of a fusion-class drive.",
     "techCategory": "SpaceScience",
@@ -28,7 +28,7 @@
     ]
   },
   {
-    "friendlyName": "Quantum Flux Singularity Drive",
+    "friendlyName": "Quantum Cascade Drive Mk1",
     "dataName": "QuantumCascadeDrive_Mk1",
     "description": "The Cascade Drive is built around rapid acceleration rather than thrift. It trades fuel economy for thrust, so it belongs on routes where refueling stations are established and speed matters more than economy.<br/><br/>That trade-off makes it useful for logistics and response rather than long-range exploration. It lets us carry cargo and personnel between inner planets without waiting for a slow, efficient cruise, keeping the system moving when speed outweighs economy.",
     "techCategory": "SpaceScience",
@@ -45,7 +45,7 @@
     ]
   },
   {
-    "friendlyName": "Quantum Cascade Drive Mk1",
+    "friendlyName": "Quantum Cascade Drive Mk2",
     "dataName": "QuantumCascadeDrive_Mk2",
     "description": "The Mk II takes the cascade drive from its first form and pushes it further. It keeps the high-thrust character of the design while adding efficiency, so a vessel can move through the system more quickly without giving up the acceleration that made the drive useful for short routes.<br/><br/>It is the stepping stone between the Mk I and the Mk III: the work that carries the cascade concept toward the advanced drive that will follow. The gain is not a new chassis or a new weapon; it is a better engine for the same inner-system task, giving fleets and freight a faster way to move between established stations.",
     "techCategory": "SpaceScience",
@@ -58,7 +58,7 @@
     ]
   },
   {
-    "friendlyName": "Quantum Cascade Drive Mk2",
+    "friendlyName": "Quantum Cascade Drive Mk3",
     "dataName": "QuantumCascadeDrive_Mk3",
     "description": "The Mk III pushes the cascade drive toward its strongest short-range form. It is built for rapid transit between inner planets, where speed matters more than fuel economy and where a fleet can move quickly once the route is set.<br/><br/>The work builds on the Mk II by concentrating thrust for inner-system operations, not by widening the range. It gives us a propulsion choice suited to deployment, where arrival time is the deciding factor.<br/><br/>The result favors urgency: fast movement between established stations, with the acceleration needed to get a force to the point of decision without waiting for a slower, more economical option.",
     "techCategory": "SpaceScience",
@@ -71,7 +71,7 @@
     ]
   },
   {
-    "friendlyName": "Quantum Cascade Drive Mk3",
+    "friendlyName": "Army Neural Interface",
     "dataName": "ArmyNeuralInterface",
     "description": "Command is no longer a chain of reports moving upward and downward. A neural interface gives a commander a direct line to the network, so awareness, intuition, and analysis move between officers in real time rather than through a hierarchy of messages.<br/><br/>The link is not a weapon; it is a way of thinking together. With global connectivity, commanding officers across theaters can share what they see and judge what must happen, and the work raises the ceiling of military science while strengthening the capacity of commanders who carry that link.",
     "techCategory": "MilitaryScience",
@@ -88,7 +88,7 @@
     ]
   },
   {
-    "friendlyName": "Army Neural Interface",
+    "friendlyName": "Commander Neural Global Network",
     "dataName": "CommanderNeuralGlobalNetwork",
     "description": "We build a common neural lattice for commanders, so thought, judgment and battlefield readouts can move between theaters without waiting for a message to travel. The link is not a courier service; it lets a commander carry the same tactical picture as colleagues elsewhere, and it raises the ceiling of military science for human nations.<br/><br/>The work matters because command in space warfare is now a shared problem rather than a chain of isolated orders. With global network connectivity, commander neural interfaces carry a wider military capacity, and the mesh gives our planners a single intelligence to draw on when theaters move together.",
     "techCategory": "MilitaryScience",
@@ -106,7 +106,7 @@
     ]
   },
   {
-    "friendlyName": "Commander Neural Global Network",
+    "friendlyName": "Cybornetic Command Integration",
     "dataName": "CyborneticCommandIntegration",
     "description": "We fold cybernetic command integration into the military apparatus, linking the neural mesh and quantum-assisted command layers into a single operating picture. The work does not replace the commanding officers; it gives them a shared, responsive view of forces, theaters and shifting threats.<br/><br/>The result is a stronger military capacity and a higher ceiling for military science. Commanders can coordinate across the theaters more coherently, and the system carries the same discipline into the work that follows it.",
     "techCategory": "MilitaryScience",
@@ -124,7 +124,7 @@
     ]
   },
   {
-    "friendlyName": "Cybornetic Command Integration",
+    "friendlyName": "Phase-Shifting Coil Overrun",
     "dataName": "PhaseShiftingCoilOverrunMethology",
     "description": "We have spent the last stretch of the program tuning phase-shifting coils so that overrun can be held in check. The work draws on the magnetic fields we learned to shape, the plasma we weaponized, the molecular assemblers that build at a fine scale, and the cybernetic command integration that ties our systems together.<br/><br/>The result is a methodology for running these coils past their usual limits without losing control of the field. It raises the ceiling on military research for all human nations, opening room for the next generation of weapons and command systems.",
     "techCategory": "MilitaryScience",
@@ -143,7 +143,7 @@
     ]
   },
   {
-    "friendlyName": "Phase-Shifting Coil Overrun",
+    "friendlyName": "Advanced Quantum Core Fission Reactor",
     "dataName": "AdvancedQuantumCoreFissionReactorTechnology",
     "description": "We are pushing the fission core toward quantum-scale control, drawing on the advanced fission systems and the plasma-field work that came before it. The aim is not a single dramatic breakthrough but a more usable atom-splitting core: one that can be tuned for power and propulsion rather than left as a raw source of energy.<br/><br/>That matters because our power and propulsion systems are the backbone of the fleet and the bases. A fission core that can be held to a tighter discipline gives us more to work with when the mission is long, the fuel is scarce, and the enemy is not waiting for us to catch up. We do not expect it to solve every problem, but it should make the atom-splitting approach steadier and more useful in the places where it is needed.",
     "techCategory": "EnergyScience",
@@ -157,7 +157,7 @@
     ]
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor",
+    "friendlyName": "Miniaturized Mass Laser Defense Array",
     "dataName": "MiniaturizedMassLaserDefenseArray",
     "description": "We adapt the laser defense work into a compact package built for small vessels. The miniaturized dome and array give those ships a defensive presence in a limited space, rather than a large-scale installation.<br/><br/>The design favors rapid response and a high rate of fire, with shorter range and higher energy consumption. It is strongest against small, fast-moving targets such as missiles and projectiles, making it a practical shield for vessels that cannot carry a full-scale defense system.",
     "techCategory": "MilitaryScience",
@@ -170,7 +170,7 @@
     ]
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Array",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome",
     "dataName": "MiniaturizedMassLaserDefenseDome",
     "description": "We have miniaturized the mass laser defense concept into a dome built for small vessels and tight spaces, where a compact emitter can still throw high-powered protection against incoming threats. The design borrows from the miniaturized mass laser array and from arc laser work, trading range for a rate of fire and efficiency that suits close-in defense.<br/><br/>The dome is meant to defend a tightly packed platform or vessel rather than a broad theater. It concentrates protection at the point where an attacker is most likely to close, and it keeps the system compact enough to fit where larger defenses cannot. That makes it a practical answer for small craft and confined spaces, where protection must be dense, fast, and local.",
     "techCategory": "MilitaryScience",
@@ -184,7 +184,7 @@
     ]
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome",
+    "friendlyName": "Rapid Fire Laser Batteries",
     "dataName": "RapidFireLaserBatteries",
     "description": "We adapt laser battery systems for rapid fire, shortening the interval between shots so the battery can track and engage targets that move quickly.<br/><br/>The trade is deliberate: the batteries give up some range and energy efficiency in exchange for speed, so they are suited to defensive roles where the threat is agile rather than distant.<br/><br/>With this capability, our spacecraft can hold the line against fast-moving threats instead of waiting for a single long-range shot, keeping defensive firepower high while the enemy is still in motion.",
     "techCategory": "MilitaryScience",
@@ -197,7 +197,7 @@
     ]
   },
   {
-    "friendlyName": "Rapid Fire Laser Batteries",
+    "friendlyName": "Rapid Fire Particle Batteries",
     "dataName": "RapidFireParticleBatteries",
     "description": "We adapt the particle-beam work into a battery system built for rapid discharge. The design keeps the accelerator principles in service of ionization rather than a single high-energy burst, so the battery can answer threats that move quickly.<br/><br/>The result is defensive firepower in volume: a battery that can engage fast-moving threats with repeated shots, rather than a single heavy release. It is meant to hold the line against pressure that arrives before a slower weapon can settle.",
     "techCategory": "MilitaryScience",
@@ -210,7 +210,7 @@
     ]
   },
   {
-    "friendlyName": "Rapid Fire Particle Batteries",
+    "friendlyName": "Cyclical Jitter Protocols",
     "dataName": "JitterStreamParticleTechnology",
     "description": "The work grows from the electrostatic confinement we have developed. It asks how a charged-particle stream can be made to vary, and what that variation can do for the systems we build around it. We are not after a single effect; we are after a pattern that can be carried into later work.<br/><br/>The value is in the discipline of the approach: a jittered stream is easier to reason about than a brittle, steady one, and it gives us a way to test whether confinement can hold under changing conditions. That is the point of the study. It does not promise a weapon or a module; it gives us a way to think about the next one.",
     "techCategory": "MilitaryScience",
@@ -223,7 +223,7 @@
     ]
   },
   {
-    "friendlyName": "Cyclical Jitter Protocols",
+    "friendlyName": "Plasmoid Streaker Prototype",
     "dataName": "PlasmoidStreakerPrototype",
     "description": "The prototype is a high-velocity energy weapon built around a stream of superheated plasma. Removing the magnetic stabilization leaves the stream erratic and spreads it across a wider area, which suits the defenses we expect to face.<br/><br/>The barrel must cool and resolidify between firings, so the weapon is a burst of force rather than a steady-rate system. The work gives the battery concepts that follow a working plasma stream to build on, showing how the energy can be shaped into a weapon capable of reaching spacefaring targets.",
     "techCategory": "MilitaryScience",
@@ -236,7 +236,7 @@
     ]
   },
   {
-    "friendlyName": "Plasmoid Streaker Prototype",
+    "friendlyName": "Plasmoid Streaker Advanced Prototype",
     "dataName": "PlasmoidStreakerAdvancedPrototype",
     "description": "The advanced prototype pushes the Streaker beyond the first experimental form. Enhanced plasma generation and an optimized emitter design let the stream leave the barrel with greater reliability, while the erratic, unstabilized plasma still spreads across a wider area and reaches point defenses that would otherwise hold.<br/><br/>The work matters because it turns a promising prototype into a usable weapon concept: faster acceleration, tighter targeting, and damage that can reach fighters and capital ships alike. The barrel still needs time to cool and resolidify, so the weapon is a burst of concentrated violence rather than a sustained torrent.",
     "techCategory": "MilitaryScience",
@@ -250,7 +250,7 @@
     ]
   },
   {
-    "friendlyName": "Plasmoid Streaker Advanced Prototype",
+    "friendlyName": "Twinspire Hulls",
     "dataName": "TwinspireHulls",
     "description": "We develop twin-turret hulls for the Twinspire line. The design gives a vessel twin turret stations and a propulsion engine, a modest upgrade over earlier designs.<br/><br/>The hulls are meant to carry that twin-turret concept into service, giving the line a more capable basic platform while keeping the propulsion arrangement simple.<br/><br/>The work is a Materials step: it turns the twin-turret arrangement into a hull that can be built and used, rather than a one-off concept.",
     "techCategory": "Materials",
@@ -263,7 +263,7 @@
     ]
   },
   {
-    "friendlyName": "Twinspire Hulls",
+    "friendlyName": "Certified 'Gigantuan' Siege Optics",
     "dataName": "AdvancedBaseDefenseSystems",
     "description": "We standardize the construction of siege optics for the station's spine. The arrays are massive, immobile, and officially rated as structural hazards, but they give the habitat a reliable way to reach high-tonnage targets from a fixed position.<br/><br/>The work matters because mobile defenses cannot answer that class of threat from the comfort of a habitat. By fixing the optics to the structure itself, we trade mobility for reach and weight, and make the station a platform that can answer threats it cannot outrun.",
     "techCategory": "Materials",
@@ -276,7 +276,7 @@
     ]
   },
   {
-    "friendlyName": "Certified 'Gigantuan' Siege Optics",
+    "friendlyName": "Singularity Power Source",
     "dataName": "SingularityPowerSourceTechnology",
     "description": "We pursue singularity physics as a source of compact energy, seeking a form of power that can be carried where conventional systems cannot. The work asks what a singularity can do for a machine, rather than what it can do for a laboratory.<br/><br/>The aim is not a single large reactor but a usable source: compact, efficient, and able to sustain systems that would otherwise be limited by energy. It matters because spacecraft and station systems depend on power that is dense enough to be carried and used where it is needed.",
     "techCategory": "Materials",
@@ -289,7 +289,7 @@
     ]
   },
   {
-    "friendlyName": "Singularity Power Source",
+    "friendlyName": "Prototype Plasma Array - Model 01",
     "dataName": "ProtoPlasmaArray_Model01",
     "description": "The work starts from the electromagnetic propulsion principles that preceded it and asks a narrower question: can plasma be made into a dependable source of power for machines that must carry their own energy. We are not chasing a single dramatic result. We are trying to make the prototype array behave like a working concept, one that can be carried forward without losing its usefulness.<br/><br/>The array is meant to support advanced spacecraft and station systems, where energy is not a spare commodity but a constraint on everything else. By keeping the prototype compact and efficient, we give the later arrays a clearer path: a design that can be tested, revised, and trusted before it is asked to do the heavy work.",
     "techCategory": "MilitaryScience",
@@ -305,7 +305,7 @@
     }
   },
   {
-    "friendlyName": "Prototype Plasma Array - Model 01",
+    "friendlyName": "Prototype Plasma Array - Model 02",
     "dataName": "ProtoPlasmaArray_Model02",
     "description": "We refine the prototype plasma array into a more compact and efficient form, drawing on advanced plasma technology and the superconducting materials that let us move charge without resistance. The array delivers immense output for advanced spacecraft and station systems, giving our installations and vessels a power source that scales with the missions they must carry.<br/><br/>This model is the stepping stone toward the Mk IV work: it proves the array can be built small enough to fit inside spacecraft and station systems while still sustaining the output those systems demand. The efficiency gain is the point \u2014 less mass and less waste per unit of power, so the array can be carried and deployed where the hardware is needed.",
     "techCategory": "MilitaryScience",
@@ -322,7 +322,7 @@
     }
   },
   {
-    "friendlyName": "Prototype Plasma Array - Model 02",
+    "friendlyName": "Prototype Plasma Cannon - Model 01",
     "dataName": "ProtoPlasmaCannon_Model01",
     "description": "Magnetic force manipulation gives us the tools to shape the plasma work ahead. Model 01 is the opening step in that effort: a controlled approach to plasma cannon development rather than a finished weapon.<br/><br/>The work matters because it sets the direction for the plasma cannon family. It keeps the path toward energy output and singularity control open, so later branches can be pursued without losing the underlying physics. We do not yet have a weapon; we have the foundation for one.",
     "techCategory": "MilitaryScience",

@@ -202,16 +202,30 @@ def write_lines(path: str, lines: list[str]) -> None:
 def json_blocks(lines: list[str]) -> dict[str, tuple[int, int]]:
     """`{dataName: (first line, last line)}` for one template file.
 
-    Every entry starts with its `dataName` and no key repeats it, so the block
-    for one entry is the span between two of those lines. Editing by line keeps
-    the diff to the fields that changed -- a `json.dump` round trip would
-    reformat 1,139 entries and hide the actual change.
+    No key repeats a `dataName`, so the block for one entry is the span between
+    two of those lines. Editing by line keeps the diff to the fields that
+    changed -- a `json.dump` round trip would reformat 1,139 entries and hide
+    the actual change.
+
+    The block starts at the entry's opening brace, not at its `dataName`: some
+    blocks put `friendlyName` *above* `dataName`, and a span that began at the
+    `dataName` left that property to the entry above it. `apply` then wrote
+    every such name onto its predecessor -- 213 entries shipped one name off
+    (notes row 86).
     """
-    starts = [
-        (index, match.group(1))
-        for index, line in enumerate(lines)
-        if (match := re.match(r'\s*"dataName": "([^"]+)"', line))
-    ]
+    starts = []
+    for index, line in enumerate(lines):
+        match = re.match(r'\s*"dataName": "([^"]+)"', line)
+        if not match:
+            continue
+        start = index
+        while start > 0:
+            above = lines[start - 1].strip()
+            if above.endswith("{") or above.endswith("["):
+                start -= 1
+                break
+            start -= 1
+        starts.append((start, match.group(1)))
     return {
         name: (start, starts[position + 1][0] if position + 1 < len(starts)
                else len(lines))
@@ -272,9 +286,24 @@ def set_json_field(lines: list[str], span: tuple[int, int], field: str,
         return lines, "replaced"
     if value is None:
         return lines, "absent"
-    indent = re.match(r"^(\s*)", lines[first]).group(1)
-    new = f'{indent}"{field}": {json.dumps(value)},'
-    return lines[:first + 1] + [new] + lines[first + 1:], "added"
+    # After the `dataName`, wherever that is in the block: a block can open
+    # with `friendlyName`, and inserting above the identity key reads badly in
+    # the file a maintainer opens first.
+    after = first
+    for index in range(first, last):
+        if re.match(r'\s*"dataName":', lines[index]):
+            after = index
+            break
+    indent = re.match(r"^(\s*)", lines[after]).group(1)
+    # Commas again, now for the inserted line: a property that follows others
+    # carries a comma, one that ends the block does not and instead makes the
+    # property above it carry one.
+    if lines[after].rstrip().endswith(","):
+        new = f'{indent}"{field}": {json.dumps(value)},'
+    else:
+        lines[after] = lines[after].rstrip() + ","
+        new = f'{indent}"{field}": {json.dumps(value)}'
+    return lines[:after + 1] + [new] + lines[after + 1:], "added"
 
 
 def snapshot(mods: str, backup: str = BACKUP) -> str:

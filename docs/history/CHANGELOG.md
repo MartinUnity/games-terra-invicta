@@ -1,3 +1,33 @@
+## v2.47.0 — 2026-11-29
+
+`friendlyName` and the display name were one entry apart for 217 entries.
+
+`apply` edits template JSON by line: it finds an entry's block and rewrites the
+field inside it. A block was defined as starting at its `dataName` line, and
+some blocks put `friendlyName` *above* `dataName` — so that entry's name fell
+outside its own span and inside the span of the entry above it. Every write for
+those entries landed one entry up. `Project_JitterStreamBattery_I` shipped with
+`"friendlyName": "Light Ion Battery - Rapid Fire"`, its neighbour's name.
+
+Nothing was broken for players — the game shows `displayName`, which was always
+correct — but the field is what a maintainer greps, so searching the data for a
+name the game displays found nothing (backlog #28).
+
+The span now opens at the entry's brace, and an inserted property goes after
+`dataName` with the comma rule applied in both directions (a property that ends
+a block takes no comma and gives one to the line above). 217 entries were
+re-applied through the fixed path; the `.en` files are byte-identical, so no
+player-visible text moved.
+
+Two tests hold it: a two-block fixture whose first block opens with
+`friendlyName` (the shape that was broken), and an integrity check that every
+`friendlyName` in `Mods/` equals its `TI<Template>.displayName.<dataName>` key —
+1,369 entries, 0 mismatches. `tiv find` no longer reports the mismatch for the
+`HidingInPlainSight` family, which is why its test now asserts the flag's
+absence there.
+
+Notes row 86; backlog #28(a) is closed.
+
 ## v2.46.0 — 2026-11-29
 
 The weapon-damage curve has a slope now.
