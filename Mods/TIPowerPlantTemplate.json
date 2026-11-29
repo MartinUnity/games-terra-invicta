@@ -6,7 +6,7 @@
     "maxOutput_GW": 640,
     "specificPower_tGW": 1.6,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorI",
+    "requiredProjectName": "Project_QuantumCoreFissionReactor_Mk1",
     "efficiency": 0.93,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -25,7 +25,7 @@
     "maxOutput_GW": 780,
     "specificPower_tGW": 1.5,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorII",
+    "requiredProjectName": "Project_QuantumCoreFissionReactor_Mk2",
     "efficiency": 0.935,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -44,7 +44,7 @@
     "maxOutput_GW": 980,
     "specificPower_tGW": 1.45,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorIII",
+    "requiredProjectName": "Project_QuantumCoreFissionReactor_Mk3",
     "efficiency": 0.9475,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -63,7 +63,7 @@
     "maxOutput_GW": 460,
     "specificPower_tGW": 1.2,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorI_Compact",
+    "requiredProjectName": "Project_QuantumCoreFissionReactorICompact",
     "efficiency": 0.94,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -82,7 +82,7 @@
     "maxOutput_GW": 560,
     "specificPower_tGW": 1.15,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorII_Compact",
+    "requiredProjectName": "Project_QuantumCoreFissionReactorIICompact",
     "efficiency": 0.945,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -101,7 +101,7 @@
     "maxOutput_GW": 660,
     "specificPower_tGW": 1.1,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorIII_Compact",
+    "requiredProjectName": "Project_QuantumCoreFissionReactorIIICompact",
     "efficiency": 0.955,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -120,7 +120,7 @@
     "maxOutput_GW": 2660,
     "specificPower_tGW": 1.1,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactorI",
+    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactor_Mk1",
     "efficiency": 0.95,
     "crew": 8,
     "weightedBuildMaterials": {
@@ -140,7 +140,7 @@
     "maxOutput_GW": 4160,
     "specificPower_tGW": 0.95,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactorII",
+    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactor_Mk2",
     "efficiency": 0.955,
     "crew": 10,
     "weightedBuildMaterials": {
@@ -159,7 +159,7 @@
     "maxOutput_GW": 8960,
     "specificPower_tGW": 0.8,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactorIII",
+    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactor_Mk3",
     "efficiency": 0.96,
     "crew": 12,
     "weightedBuildMaterials": {
@@ -178,7 +178,7 @@
     "maxOutput_GW": 38960,
     "specificPower_tGW": 0.75,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumSingularityFusionReactorI",
+    "requiredProjectName": "Project_QuantumSingularityFusionReactor_Mk1",
     "efficiency": 0.96,
     "crew": 12,
     "weightedBuildMaterials": {
@@ -197,7 +197,7 @@
     "maxOutput_GW": 74960,
     "specificPower_tGW": 0.65,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumSingularityFusionReactorII",
+    "requiredProjectName": "Project_QuantumSingularityFusionReactor_Mk2",
     "efficiency": 0.965,
     "crew": 14,
     "weightedBuildMaterials": {
@@ -216,7 +216,7 @@
     "maxOutput_GW": 108960,
     "specificPower_tGW": 0.5,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumSingularityFusionReactorIII",
+    "requiredProjectName": "Project_QuantumSingularityFusionReactor_Mk3",
     "efficiency": 0.97,
     "crew": 16,
     "weightedBuildMaterials": {

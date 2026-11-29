@@ -331,26 +331,25 @@ FINDER = REPO / "scripts" / "analysis" / "find_project.py"
 def test_find_project_reports_the_in_game_name():
     """The finder must show the display name, which is what the game displays.
 
-    This exists because the dataName and the in-game name can share nothing:
-    `Project_HidingInPlainSight_Beginner` is "Mission Control Usage Masked -
-    Basic" in game (notes row 38), so searching the game for the name in the
-    JSON finds nothing.
+    A maintainer holds a name from the research screen, not a `dataName`;
+    v2.60.0 the two shared nothing, so searching for what the game showed found
+    nothing (notes rows 38, 99).
     """
     proc = subprocess.run(
-        [sys.executable, str(FINDER), "hiding"],
+        [sys.executable, str(FINDER), "masked"],
         cwd=REPO,
         capture_output=True,
         text=True,
         timeout=60,
     )
     assert proc.returncode == 0, proc.stderr[-1500:]
-    assert "Project_HidingInPlainSight_Beginner" in proc.stdout
+    assert "Project_MissionControlUsageMasked_Basic" in proc.stdout
     assert "Mission Control Usage Masked - Basic" in proc.stdout
     # The finder flags a `friendlyName` that disagrees with the displayed name.
     # It does not for this family: the flag exists for the case where the JSON
     # carried a neighbour's name, which v2.47.0 repaired (notes row 86).
     assert "[name mismatch]" not in proc.stdout.split(
-        "Project_HidingInPlainSight_Beginner"
+        "Project_MissionControlUsageMasked_Basic"
     )[0]
 
 
@@ -609,13 +608,13 @@ def test_graph_depth_needs_the_base_game(graph_module, graph):
     base-game nodes. The assertion is a pair on purpose -- a version that
     passes both before and after a regression protects nothing.
     """
-    merged = graph.depth("Project_25mmAutocannon")
+    merged = graph.depth("Project_25mmLightRapidAutocannon")
     mod_only = graph_module.Graph(
         nodes=graph_module.load_nodes(base=str(REPO / "no-such-dir")),
         links={},
         base_available=False,
     )
-    assert merged > mod_only.depth("Project_25mmAutocannon"), (
+    assert merged > mod_only.depth("Project_25mmLightRapidAutocannon"), (
         "merging the base game must not leave the depth unchanged"
     )
     assert merged == 3
@@ -630,7 +629,7 @@ def test_graph_unlocks_include_required_project_name(graph):
     reads only `prereqs` describes a project without knowing it unlocks the
     25mm gun.
     """
-    unlocks = graph.unlocks("Project_25mmAutocannon")
+    unlocks = graph.unlocks("Project_25mmLightRapidAutocannon")
     assert "TIGunTemplate.25mmAutocannon_LightRapid" in unlocks
     assert unlocks != [
         n for n in unlocks if not n.startswith("TI")
@@ -645,7 +644,7 @@ def test_graph_cost_to_reach_covers_the_chain(graph):
     summing the node alone would make a deep project look as cheap as a
     shallow one.
     """
-    name = "Project_HidingInPlainSight_Expert"
+    name = "Project_MissionControlUsageMasked_Expert"
     node = graph.nodes[name]
     total = graph.cost_to_reach(name)
     assert total is not None and total > node.cost
@@ -660,7 +659,7 @@ def test_graph_cost_to_reach_covers_the_chain(graph):
 @pytest.mark.skipif(not HAVE_BASE, reason="base game not installed")
 def test_graph_peers_share_category_depth_and_cost_band(graph):
     """A peer set is comparable: same category, neighbouring depth and cost."""
-    name = "Project_HidingInPlainSight_Expert"
+    name = "Project_MissionControlUsageMasked_Expert"
     node = graph.nodes[name]
     peers = graph.peers(name)
     assert peers, "the cohort must not be empty for a normal project"
@@ -689,7 +688,7 @@ def test_graph_parses_the_base_games_trailing_commas(graph_module, tmp_path):
 def test_graph_command_reports_a_node():
     """The CLI is the inventory: an unregistered tool is invisible."""
     proc = run_tiv(
-        "graph", "--node", "Project_HidingInPlainSight_Expert"
+        "graph", "--node", "Project_MissionControlUsageMasked_Expert"
     )
     assert proc.returncode == 0, proc.stdout[-1500:] + proc.stderr[-1000:]
     assert "cost to reach:" in proc.stdout
@@ -824,14 +823,14 @@ def test_describe_records_a_passing_candidate(describe, job, tmp_path):
     """The happy path writes to reviews/ and leaves Mods/ untouched."""
     before = snapshot(MODS)
     code = describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        ["--new", "Project_BiosphereGenesis", "--limit", "1"],
         chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
         reviews=str(tmp_path),
     )
     assert code == 0
     run = job.Run.latest(str(tmp_path))
     assert run.counts()["done"] == 1
-    item = run.result("Project_HidingInPlainSight_Intermediate")
+    item = run.result("Project_BiosphereGenesis")
     assert item["verdict"] == "pass"
     assert item["candidate"]["displayName"] == GOOD_ANSWER["displayName"]
     assert item["raw"].strip().startswith("{")
@@ -855,12 +854,12 @@ def test_describe_fails_a_candidate_quoting_numbers(describe, job,
         "already have in service across the system."
     )
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        ["--new", "Project_BiosphereGenesis", "--limit", "1"],
         chat=lambda prompt, **k: json.dumps(bad),
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
-    item = run.result("Project_HidingInPlainSight_Intermediate")
+    item = run.result("Project_BiosphereGenesis")
     assert item["verdict"] == "fail"
     assert "T2" in [problem["rule"] for problem in item["problems"]]
 
@@ -889,12 +888,12 @@ def test_describe_repair_shows_the_model_its_rejection(describe, job,
         return json.dumps(bad)
 
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        ["--new", "Project_BiosphereGenesis", "--limit", "1"],
         chat=first,
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
-    assert run.result("Project_HidingInPlainSight_Intermediate")["verdict"] \
+    assert run.result("Project_BiosphereGenesis")["verdict"] \
         == "fail"
 
     def second(prompt, **k):
@@ -902,13 +901,13 @@ def test_describe_repair_shows_the_model_its_rejection(describe, job,
         return json.dumps(GOOD_ANSWER)
 
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--repair",
+        ["--new", "Project_BiosphereGenesis", "--repair",
          "--limit", "1"],
         chat=second,
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
-    item = run.result("Project_HidingInPlainSight_Intermediate")
+    item = run.result("Project_BiosphereGenesis")
     assert item["verdict"] == "pass"
     assert item["attempt"] == 2
     assert "PREVIOUS ATTEMPT WAS REJECTED" in seen["repair"]
@@ -928,29 +927,29 @@ def test_describe_repair_leaves_passing_entries_alone(describe, job, tmp_path):
     gives the reviewer a second opinion nobody requested.
     """
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1"],
+        ["--new", "Project_BiosphereGenesis", "--limit", "1"],
         chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
-    assert run.result("Project_HidingInPlainSight_Intermediate")["verdict"] \
+    assert run.result("Project_BiosphereGenesis")["verdict"] \
         == "pass"
 
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--repair",
+        ["--new", "Project_BiosphereGenesis", "--repair",
          "--limit", "1"],
         chat=lambda *a, **k: pytest.fail("nothing left to repair"),
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
-    item = run.result("Project_HidingInPlainSight_Intermediate")
+    item = run.result("Project_BiosphereGenesis")
     assert item["attempt"] == 1, "the passing attempt must be left in place"
 
 
 def test_describe_dry_run_writes_nothing(describe, tmp_path):
     """`--dry-run` must not create a run, a lock or an item."""
     describe.main(
-        ["--new", "Project_25mmAutocannon", "--dry-run"],
+        ["--new", "Project_25mmLightRapidAutocannon", "--dry-run"],
         chat=lambda *a, **k: pytest.fail("dry run must not call the model"),
         reviews=str(tmp_path),
     )
@@ -1000,7 +999,7 @@ def test_describe_sends_the_model_it_records(describe, job, tmp_path):
         return json.dumps(GOOD_ANSWER)
 
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1",
+        ["--new", "Project_BiosphereGenesis", "--limit", "1",
          "--model", "some-other-model"],
         chat=fake_chat,
         reviews=str(tmp_path),
@@ -1040,20 +1039,20 @@ def test_describe_survives_an_endpoint_error(describe, job, tmp_path):
     def flaky(prompt, **kwargs):
         # Match the bundle's dataName, not "25mm": the style prompt mentions a
         # 25mm autocannon as an example, so a loose match fails both entries.
-        if '"dataName": "Project_25mmAutocannon"' in prompt:
+        if '"dataName": "Project_25mmLightRapidAutocannon"' in prompt:
             raise RuntimeError("read timed out")
         return json.dumps(GOOD_ANSWER)
 
     describe.main(
-        ["--new", "Project_25mmAutocannon",
-         "Project_HidingInPlainSight_Intermediate", "--limit", "2"],
+        ["--new", "Project_25mmLightRapidAutocannon",
+         "Project_BiosphereGenesis", "--limit", "2"],
         chat=flaky,
         reviews=str(tmp_path),
     )
     run = job.Run.latest(str(tmp_path))
     counts = run.counts()
     assert counts["done"] == 1, "the second entry must still be processed"
-    errored = run.result("Project_25mmAutocannon")
+    errored = run.result("Project_25mmLightRapidAutocannon")
     assert errored["verdict"] == "error"
     assert "read timed out" in errored["error"]
     assert counts["pending"] == 1, "a failed call stays retryable"
@@ -1132,19 +1131,19 @@ def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass",
               current: dict | None = None):
     """A one-entry run on disk, so `apply` reads a real run directory."""
     run = job.Run.create(
-        ["Project_HidingInPlainSight_Intermediate"],
+        ["Project_BiosphereGenesis"],
         model="test", style_version="test", prompt_sha="0",
         parent=str(reviews),
     )
     item = {
-        "dataName": "Project_HidingInPlainSight_Intermediate",
+        "dataName": "Project_BiosphereGenesis",
         "status": "done" if verdict == "pass" else "failed",
         "verdict": verdict,
         "flags": [],
         "bundle": {
             "kind": "project", "description_needed": False,
             "prereqs": [], "unlocks": [], "effects": [],
-            "in_game_name": "Mission Control Usage Masked - Intermediate",
+            "in_game_name": "Biosphere Genesis",
         },
         "candidate": candidate,
         "problems": [] if verdict == "pass" else [
@@ -1154,7 +1153,7 @@ def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass",
     }
     if current is not None:
         item["current"] = current
-    run.record("Project_HidingInPlainSight_Intermediate", item)
+    run.record("Project_BiosphereGenesis", item)
     return run
 
 
@@ -1195,7 +1194,7 @@ def test_apply_writes_name_and_summary_and_drops_the_description(
     loc = style.load_loc(
         str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
     )
-    key = "Project_HidingInPlainSight_Intermediate"
+    key = "Project_BiosphereGenesis"
     assert loc[f"TIProjectTemplate.displayName.{key}"] == \
         "Masked Mission Control - Intermediate"
     assert loc[f"TIProjectTemplate.summary.{key}"].startswith("We hide")
@@ -1260,10 +1259,12 @@ def test_apply_leaves_a_line_that_moved_since_the_draft(
         "summary": "We hide command traffic inside ordinary orbital business.",
         "description": None,
     }, current={
-        # Not what the file says: somebody renamed this entry after the draft.
-        "displayName": "Mission Control Usage Masked",
-        "summary": "A mask for mission control usage that lets our space "
-                   "presence grow without inviting alien retaliation.",
+        # The title is not what the file says: somebody renamed this entry
+        # after the draft was written, so the draft's premise is gone. The
+        # summary below IS what the file says, so that field still lands.
+        "displayName": "Masked Mission Control",
+        "summary": "A heavier share of national investment directed toward "
+                   "the Environment priority.",
     })
     code = apply_module.main([
         "--reviews", str(reviews), "--mods", str(mods_copy),
@@ -1271,14 +1272,14 @@ def test_apply_leaves_a_line_that_moved_since_the_draft(
     ])
     assert code == 0
     out = capsys.readouterr().out
-    assert "stale Project_HidingInPlainSight_Intermediate displayName" in out
+    assert "stale Project_BiosphereGenesis displayName" in out
     style = _load("style_under_test_stale", STYLE)
     loc = style.load_loc(
         str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
     )
-    key = "Project_HidingInPlainSight_Intermediate"
+    key = "Project_BiosphereGenesis"
     assert loc[f"TIProjectTemplate.displayName.{key}"] == \
-        "Mission Control Usage Masked Mk2", \
+        "Biosphere Genesis", \
         "the line is not the one the draft was written against"
     assert loc[f"TIProjectTemplate.summary.{key}"].startswith("We hide"), \
         "the fields the draft still matches are written"
@@ -1294,9 +1295,9 @@ def test_apply_writes_a_draft_the_file_still_matches(
         "summary": "We hide command traffic inside ordinary orbital business.",
         "description": None,
     }, current={
-        "displayName": "Mission Control Usage Masked Mk2",
-        "summary": "A mask for mission control usage that lets our space "
-                   "presence grow without inviting alien retaliation.",
+        "displayName": "Biosphere Genesis",
+        "summary": "A heavier share of national investment directed toward "
+                   "the Environment priority.",
     })
     code = apply_module.main([
         "--reviews", str(reviews), "--mods", str(mods_copy),
@@ -1307,7 +1308,7 @@ def test_apply_writes_a_draft_the_file_still_matches(
     loc = style.load_loc(
         str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
     )
-    key = "Project_HidingInPlainSight_Intermediate"
+    key = "Project_BiosphereGenesis"
     assert loc[f"TIProjectTemplate.displayName.{key}"] == \
         "Masked Mission Control - Intermediate"
 
@@ -1447,37 +1448,37 @@ def test_ladder_rung_is_read_from_the_data_name(context):
     with no mark at all (29) and "Turret. Version Three" (2) -- one family,
     four styles, which is what players read as inconsistency (notes row 71).
     """
-    assert context.ladder_rung("Project_ExtractionCascade_Metals_T3") == 3
-    assert context.ladder_rung("Project_MiningRefiningModule_lvl2") == 2
-    assert context.ladder_rung("Project_Twinspire_Mk_II") == 2
-    assert context.ladder_rung("Project_ResonantMaelstrom_Three") == 3
+    assert context.ladder_rung("Project_CascadeExtractionMetals_Mk3") == 3
+    assert context.ladder_rung("Project_MediumMiningRefiningModule_Mk2") == 2
+    assert context.ladder_rung("Project_Twinspire_Mk2") == 2
+    assert context.ladder_rung("Project_ResonantTurret_Mk3") == 3
     assert context.ladder_rung("ResonantMaelstrom_Three") == 3
     assert context.ladder_rung(
-        "Project_HidingInPlainSight_Intermediate"
+        "Project_BiosphereGenesis"
     ) is None
     assert context.ladder_rung("QuantumFluxAccelerator_Mk5x1") is None
     # Closed-up form: no separator, so the numeral is only visible by the
     # lowercase letter in front of it.
-    assert context.ladder_rung("Project_QuantumCoreFissionReactorI") == 1
+    assert context.ladder_rung("Project_QuantumCoreFissionReactor_Mk1") == 1
     assert (
-        context.ladder_rung("Project_AdvancedQuantumCoreFissionReactorII")
+        context.ladder_rung("Project_AdvancedQuantumCoreFissionReactor_Mk2")
         == 2
     )
 
 
 def test_gate_requires_the_rung_mark(context):
     """A rung without its mark is refused, whether a project or hardware."""
-    bundle = context.rich_bundle("Project_ExtractionCascade_Metals_T3")
+    bundle = context.rich_bundle("Project_CascadeExtractionMetals_Mk3")
     prose = {
         "summary": "A cascade that lifts metal yield from every mine we run.",
         "description": None,
     }
-    ok = context.grade("Project_ExtractionCascade_Metals_T3", bundle,
+    ok = context.grade("Project_CascadeExtractionMetals_Mk3", bundle,
                        {"displayName": "Cascade Extraction: Metals Mk3",
                         **prose})
     assert not [p for p in ok if p["rule"] == "N10"], ok
     for bad in ("Cascade Extraction Metals IV", "Cascade Metal Processing"):
-        problems = context.grade("Project_ExtractionCascade_Metals_T3", bundle,
+        problems = context.grade("Project_CascadeExtractionMetals_Mk3", bundle,
                                  {"displayName": bad, **prose})
         assert "N10" in [p["rule"] for p in problems], (bad, problems)
 
@@ -1499,7 +1500,7 @@ def test_gate_requires_the_rung_mark(context):
 
 
 TIER_ITEM = {
-    "dataName": "Project_PointDefenseArray_T0",
+    "dataName": "Project_EarlyPointDefenseArray",
     "verdict": "pass",
     "flags": [],
     "candidate": {
@@ -1543,12 +1544,12 @@ def test_rejected_items_reaches_a_draft_that_only_fails_today(
     """`--repair` must not trust a verdict written this morning."""
     reviews = tmp_path / "reviews"
     run = job.Run.create(
-        ["Project_PointDefenseArray_T0"], model="test", style_version="test",
+        ["Project_EarlyPointDefenseArray"], model="test", style_version="test",
         prompt_sha="0", parent=str(reviews),
     )
-    run.record("Project_PointDefenseArray_T0", dict(TIER_ITEM))
+    run.record("Project_EarlyPointDefenseArray", dict(TIER_ITEM))
     assert describe.rejected_items(run, context) == [
-        "Project_PointDefenseArray_T0"
+        "Project_EarlyPointDefenseArray"
     ]
     assert describe.rejected_items(run) == [], \
         "without a context it can only trust the recorded verdict"
@@ -1594,7 +1595,7 @@ def test_rename_candidates_are_only_the_names_that_break_a_rule(describe,
     assert "N8" in [p["rule"] for p in problems], problems
 
     prompt = describe.build_prompt(
-        context.bundle("Project_PointDefenseArray_T0"), context,
+        context.bundle("Project_EarlyPointDefenseArray"), context,
         candidates["Project_Tiered"],
     )
     assert "PREVIOUS ATTEMPT WAS REJECTED" in prompt
@@ -1613,10 +1614,10 @@ def test_exclude_recorded_skips_finished_entries(describe, job, tmp_path):
     run.record("Project_Accordance",
                dict(TIER_ITEM, dataName="Project_Accordance"))
     kept = describe.exclude_recorded(
-        ["Project_Accordance", "Project_Bastion_Protocols"],
+        ["Project_Accordance", "Project_BastionProtocols"],
         [str(run.root)], str(reviews),
     )
-    assert kept == ["Project_Bastion_Protocols"]
+    assert kept == ["Project_BastionProtocols"]
 
 
 def test_n9_refuses_a_name_another_entry_already_uses(describe, context):
@@ -1630,17 +1631,17 @@ def test_n9_refuses_a_name_another_entry_already_uses(describe, context):
     same" complaint that started the phase (notes row 56).
     """
     shipped = context.in_game_name("Project_Accordance")
-    clash = context.name_collision("Project_Bastion_Protocols", shipped)
+    clash = context.name_collision("Project_BastionProtocols", shipped)
     assert clash == "Project_Accordance", clash
     assert context.name_collision("Project_Accordance", shipped) is None, \
         "an entry may keep its own name"
 
-    taken = {"control point capacity": "Project_CP_Efficiency_Enhancer"}
+    taken = {"control point capacity": "Project_ControlPointLedgerExpansion"}
     prompt_context = {"displayName": "Control Point Capacity"}
     assert style_fold(prompt_context["displayName"]) in taken
     problems = context.recheck(dict(
         TIER_ITEM,
-        dataName="Project_Bastion_Protocols",
+        dataName="Project_BastionProtocols",
         candidate={"displayName": shipped, "summary": "A wall of protocols.",
                    "description": TIER_ITEM["candidate"]["description"]},
     ))
@@ -1671,7 +1672,7 @@ def test_apply_merges_a_chain_of_runs(apply_module, job, mods_copy, tmp_path):
         "description": None,
     })
     merged, failed = apply_module.merge_runs([first, second])
-    entry = merged["Project_HidingInPlainSight_Intermediate"]
+    entry = merged["Project_BiosphereGenesis"]
     assert entry["candidate"]["displayName"].startswith("Mission Control"), \
         "the newest accepted draft wins"
     assert not failed
@@ -1684,7 +1685,7 @@ def test_apply_merges_a_chain_of_runs(apply_module, job, mods_copy, tmp_path):
         "displayName": "Masking", "summary": "We mask.", "description": None,
     }, verdict="fail")
     merged, failed = apply_module.merge_runs([older_pass, broken])
-    assert merged["Project_HidingInPlainSight_Intermediate"]["verdict"] == \
+    assert merged["Project_BiosphereGenesis"]["verdict"] == \
         "pass", "a newer failure must not erase an accepted draft"
     assert not failed
 
@@ -1699,7 +1700,7 @@ def test_apply_refuses_a_duplicate_name(apply_module, job, mods_copy,
     """
     reviews = tmp_path / "reviews"
     run = job.Run.create(
-        ["Project_HidingInPlainSight_Intermediate", "Project_Accordance"],
+        ["Project_BiosphereGenesis", "Project_Accordance"],
         model="test", style_version="test", prompt_sha="0",
         parent=str(reviews),
     )
@@ -1944,8 +1945,8 @@ def test_a_dead_endpoint_stops_the_run(describe, job, tmp_path):
         raise RuntimeError("HTTP 504: upstream request timeout")
 
     code = describe.main(
-        ["--new", "Project_25mmAutocannon",
-         "Project_HidingInPlainSight_Intermediate", "--limit", "2",
+        ["--new", "Project_25mmLightRapidAutocannon",
+         "Project_BiosphereGenesis", "--limit", "2",
          "--max-errors", "2"],
         chat=dead,
         reviews=str(tmp_path),
@@ -1961,24 +1962,26 @@ def test_retry_exhausted_gives_an_outage_victim_another_go(describe, job,
                                                            tmp_path):
     """An entry retired by an outage is not an entry that failed the gate."""
     reviews = tmp_path / "reviews"
-    run = job.Run.create(["Project_25mmAutocannon"], model="test",
+    run = job.Run.create(["Project_25mmLightRapidAutocannon"], model="test",
                          style_version="test", prompt_sha="0",
                          parent=str(reviews))
     for _ in range(job.MAX_ATTEMPTS):
-        run.record("Project_25mmAutocannon", {
-            "dataName": "Project_25mmAutocannon", "status": "failed",
+        run.record("Project_25mmLightRapidAutocannon", {
+            "dataName": "Project_25mmLightRapidAutocannon", "status": "failed",
             "verdict": "error",
             "problems": [{"rule": "X3", "message": "down"}],
             "error": "ModelError: HTTP 504", "raw": "",
         })
-    assert run.manifest["items"]["Project_25mmAutocannon"]["attempts"] == 3
+    item = run.manifest["items"]["Project_25mmLightRapidAutocannon"]
+    assert item["attempts"] == 3
     assert run.pending() == [], "the entry is retired"
 
     describe.main(["--retry-exhausted", "--dry-run",
                    "--run", str(run.root)], reviews=str(reviews))
     fresh = job.Run.open(str(run.root))
-    assert fresh.manifest["items"]["Project_25mmAutocannon"]["attempts"] == 0
-    assert fresh.pending() == ["Project_25mmAutocannon"]
+    fresh_item = fresh.manifest["items"]["Project_25mmLightRapidAutocannon"]
+    assert fresh_item["attempts"] == 0
+    assert fresh.pending() == ["Project_25mmLightRapidAutocannon"]
 
 
 def test_regrade_accepts_a_failure_the_fixed_gate_passes(describe, job,
@@ -2023,7 +2026,8 @@ def test_taken_from_stops_a_redraft_reusing_another_run_s_name(describe, job,
                                                                tmp_path):
     """Two runs drafted the same name; only the chain can see the clash.
 
-    Measured at the door: `Project_Resource_Focus` and `Project_Material_Focus`
+    Measured at the door: `Project_ResourceFocus` and
+    `Project_EconomyInvestmentFocus`
     were drafted in different runs and both came back "Economy Investment
     Focus", which `apply` refuses and no single run can notice.
     """
@@ -2043,13 +2047,13 @@ def test_taken_from_stops_a_redraft_reusing_another_run_s_name(describe, job,
     duplicate["displayName"] = "Xenology Field Station"
 
     describe.main(
-        ["--new", "Project_HidingInPlainSight_Intermediate", "--limit", "1",
+        ["--new", "Project_BiosphereGenesis", "--limit", "1",
          "--taken-from", str(other.root)],
         chat=lambda prompt, **k: json.dumps(duplicate),
         reviews=str(reviews),
     )
     run = job.Run.latest(str(reviews))
-    item = run.result("Project_HidingInPlainSight_Intermediate")
+    item = run.result("Project_BiosphereGenesis")
     assert item["verdict"] == "fail"
     names = [p["message"] for p in item["problems"] if p["rule"] == "N9"]
     assert names and "Project_XenologyFieldStation" in names[0], (
@@ -2067,7 +2071,7 @@ def test_repair_treats_a_chain_taken_name_as_a_rejection(describe, job,
     the seeded registry (notes row 70).
     """
     reviews = tmp_path / "reviews"
-    name = "Project_HidingInPlainSight_Intermediate"
+    name = "Project_BiosphereGenesis"
     owner = job.Run.create(["Project_XenologyFieldStation"], model="test",
                            style_version="test", prompt_sha="0",
                            parent=str(reviews))
@@ -2186,13 +2190,13 @@ def test_a_project_may_carry_its_hardware_item_s_name(describe, job, tmp_path):
     answer = dict(GOOD_ANSWER)
     answer["displayName"] = "Hypervelocity Kinetic Cannon Mk2"
     describe.main(
-        ["--new", "Project_HypervelocityKineticCannon_Maelstrom_Two",
+        ["--new", "Project_HypervelocityKineticCannon_Mk2",
          "--limit", "1", "--taken-from", str(owner.root)],
         chat=lambda prompt, **k: json.dumps(answer),
         reviews=str(reviews),
     )
     run = job.Run.latest(str(reviews))
-    item = run.result("Project_HypervelocityKineticCannon_Maelstrom_Two")
+    item = run.result("Project_HypervelocityKineticCannon_Mk2")
     clashes = [p for p in item["problems"] if p["rule"] == "N9"]
     assert not clashes, clashes
 
@@ -2301,13 +2305,13 @@ def test_gate_refuses_a_name_that_is_the_bonus_it_grants(context):
     moves. The measure is the entry's own `affects`, and the comparison undoes
     the shorthand effect contexts use (`ShipMagDamage` -> "ship mag damage").
     """
-    bundle = context.bundle("Project_Celestial_Forge")
+    bundle = context.bundle("Project_CelestialForge")
     prose = {
         "summary": "A forge that focuses laser light to one cutting edge.",
         "description": None,
     }
     shipped = context.grade(
-        "Project_Celestial_Forge", bundle,
+        "Project_CelestialForge", bundle,
         {"displayName": "Ship Laser Damage", **prose},
     )
     assert "N12" in [p["rule"] for p in shipped], shipped
@@ -2316,19 +2320,19 @@ def test_gate_refuses_a_name_that_is_the_bonus_it_grants(context):
     )
 
     renamed = context.grade(
-        "Project_Celestial_Forge", bundle,
+        "Project_CelestialForge", bundle,
         {"displayName": "Celestial Forge", **prose},
     )
     assert "N12" not in [p["rule"] for p in renamed], renamed
 
     # Shorthand is undone on both sides, or "Shipboard" vs "Ship Mag" misses.
-    magnetic = context.bundle("Project_Advanced_Armament_Technology")
+    magnetic = context.bundle("Project_AdvancedMagneticArmament")
     assert context.effect_label_clash(
         "Shipboard Magnetic Damage", magnetic["affects"]
     )
     # A name may describe an outcome; it may not be the bonus's own label.
     assert context.effect_label_clash(
-        "Asteroid Yield", context.bundle("Project_Asteroid_Yield")["affects"]
+        "Asteroid Yield", context.bundle("Project_AsteroidYield")["affects"]
     ) is None
 
 

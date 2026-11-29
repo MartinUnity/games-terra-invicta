@@ -155,7 +155,7 @@ Safe to run any time: nothing here imports a writer, and every script exits
 | `analyze_powerplant_balance.py` | `analyze-powerplants` | Mod vs base output, efficiency, crew, output/cost per class. |
 | `analyze_radiator_balance.py` | `analyze-radiators` | Specific power, temperature, vulnerability, power/cost. |
 | `analyze_heatsink_balance.py` | `analyze-heatsinks` | Capacity, mass, capacity/cost per sink. |
-| `find_project.py` | `find` | Search projects by dataName, `friendlyName` or **in-game display name**, flagging where the last two disagree — the trap that made `Project_HidingInPlainSight_Beginner` unfindable as "Mission Control Usage Masked - Basic" (notes row 38). |
+| `find_project.py` | `find` | Search projects by dataName, `friendlyName` or **in-game display name**, flagging where the last two disagree — the trap that existed before dataNames were derived from display names in v2.60.0 (notes rows 38, 99). |
 | `game_log.py` | `game-log` | The live `Player.log`: mod files loaded, per-template merge confirmations, error lines with context, and the engine's own `bad mod templates` verdict. Read-only; warns when the log predates a change to `Mods/` (notes row 34). |
 | `graph.py` | `graph` | The merged (base + mod) tech/project graph, and the only place "tier" exists: `depth`, `unlocks` (prereq successors **plus** `requiredProjectName` hardware links), `cost_to_reach`, `peers`. Phase A1/B1 of `docs/CONTENT_PLAN.md`; also parses the six base-game templates that are not strict JSON (notes row 40). |
 | `common.py` | — | Shared loading: the merged base⊕mod project-cost table these three comparisons price against. |

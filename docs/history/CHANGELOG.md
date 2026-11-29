@@ -1,3 +1,49 @@
+## v2.60.0 — 2026-11-29
+
+Every project and tech now carries the name the player reads.
+
+`Project_HidingInPlainSight_Beginner` was "Mission Control Usage Masked - Basic"
+in the research list, so a maintainer holding a name from the screen could not
+find the file, the bug report and the row were different objects, and the mod's
+own tooling had to guess. This is the one-shot migration of Phase A5, and the
+last step of the v2 line.
+
+What moved, measured rather than estimated:
+
+- **1,042 of 1,151** derived names: 1,126 project `dataName`s and 25 tech
+  `dataName`s (109 already agreed with their display name and are untouched);
+- **192 `prereqs`** entries and **207 `requiredProjectName`** fields across 13
+  templates, including the 102 drive references — hardware points at projects by
+  name, so a half-done migration would have left drives unbuildable;
+- **3,478 `.en` keys**, whose third dot-segment *is* the `dataName`;
+- 4,368 replacements over 13 files in total.
+
+The 11 base-game overrides keep their names deliberately: the `dataName` is how
+the mod replaces a core entry, so renaming one would turn a deliberate override
+into a new entry and drop the override. They therefore inherit the base display
+name, which is what #33 already concluded.
+
+The writer replaces a decoded JSON string only when the **whole value** is one
+of the old names, and rewrites a localization key only in its name segment — no
+substring matching, so a description that mentions a project is out of reach by
+construction. Two of the renames trade places (`Project_AquaGenesis` becomes
+"Genesis Waterworks" while `Project_Aqua_Genesis` becomes
+`Project_AquaGenesis`), which is why the tool verifies itself the only way that
+survives that: it re-plans afterwards and refuses to claim success unless
+**zero** names would still move.
+
+Checks, all run: `tiv validate` 0 issues, all prereqs and effects valid;
+`tiv loc` 0 orphans, 0 missing; `pytest` 159 green; `tiv audit` **identical**
+at 34 families / 1,044 grants / 62 flags, which is the evidence that a rename
+moves no balance; `docs/Projects_Outline.md` regenerated.
+
+**Saved games do not survive this.** Every save references the old names. That
+is the accepted one-time cost of the close-out, and the reason this ships as the
+last version of the line rather than mid-stream — `docs/PLAYTEST.md` now says to
+pass this build on a new game.
+
+Notes row 99. Backlog #31 closed; the 62 audit flags become #41 (v3).
+
 ## v2.59.0 — 2026-11-29
 
 A draft only lands on the text it was written against.

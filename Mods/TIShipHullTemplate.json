@@ -149,7 +149,7 @@
       "OBJ_battle_earth_ES",
       "OBJ_battle_earth_ES_ALT"
     ],
-    "requiredProjectName": "Project_JunkrakerShip",
+    "requiredProjectName": "Project_JunkrakerHull",
     "weightedBuildMaterials": {
       "volatiles": 0.1,
       "metals": 0.7,
@@ -260,7 +260,7 @@
       "OBJ_battle_earth_DES",
       "OBJ_battle_earth_DES_ALT"
     ],
-    "requiredProjectName": "Project_Twinspire_Mk_I",
+    "requiredProjectName": "Project_Twinspire_Mk1",
     "weightedBuildMaterials": {
       "volatiles": 0.1,
       "metals": 0.7,
@@ -368,7 +368,7 @@
       "OBJ_battle_earth_DES",
       "OBJ_battle_earth_DES_ALT"
     ],
-    "requiredProjectName": "Project_Twinspire_Mk_II",
+    "requiredProjectName": "Project_Twinspire_Mk2",
     "weightedBuildMaterials": {
       "volatiles": 0.1,
       "metals": 0.8,
@@ -476,7 +476,7 @@
       "OBJ_battle_earth_DES",
       "OBJ_battle_earth_DES_ALT"
     ],
-    "requiredProjectName": "Project_Twinspire_Mk_III",
+    "requiredProjectName": "Project_Twinspire_Mk3",
     "weightedBuildMaterials": {
       "volatiles": 0.1,
       "metals": 0.7,
@@ -589,7 +589,7 @@
       "OBJ_battle_earth_DES",
       "OBJ_battle_earth_DES_ALT"
     ],
-    "requiredProjectName": "Project_Twinspire_Mk_IV",
+    "requiredProjectName": "Project_Twinspire_Mk4",
     "weightedBuildMaterials": {
       "volatiles": 0.1,
       "metals": 0.8,

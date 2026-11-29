@@ -113,21 +113,25 @@ run before anything is shown:
 Only candidates that pass all five enter review. `--apply` merges approved
 entries, then `tiv validate`, `tiv loc` and the test suite must pass.
 
-### A5. The one migration
+### A5. The one migration — done in v2.60.0
 
-Rename `dataName`s so they describe the thing: `Project_HidingInPlainSight_Beginner`
-→ `Project_MissionControlUsageMasking_Basic`, and so on for all 1128 + 25.
-Everything that mentions a name moves with it, in one commit:
+Every `dataName` is now derived from its display name: 1,042 moved
+(`Project_HidingInPlainSight_Beginner` → `Project_MissionControlUsageMasked_Basic`),
+109 already agreed with it, and the 11 base-game overrides keep their name
+because it is the override key. Everything that mentions a name moved with it,
+in one commit:
 
 - `prereqs` in projects and techs; `requiredProjectName` in 13 templates;
 - `.en` keys, which embed the `dataName`;
-- the 11 base-game overrides — they must either gain an explicit `displayName`
-  or be recorded as deliberately inherited;
+- the 11 base-game overrides — recorded as deliberately inherited: an override
+  keeps the base `dataName`, so it inherits the base display name too;
 - `docs/Projects_Outline.md` and the CSVs are **generated**, so they are rebuilt
   by the generator, never hand-edited.
 
-Acceptance: `tiv validate` reports 0 dangling refs, `tiv loc` 0 orphans,
-`pytest` green, and a rename map is committed as the audit trail.
+Acceptance met: `tiv validate` 0 dangling refs, `tiv loc` 0 orphans, `pytest`
+green, `tiv audit` unchanged at 34 families / 1,044 grants / 62 flags (a rename
+moves no balance), and `tiv rename-datanames` re-plans to zero moves, which is
+the map and the audit trail in one command.
 
 ### A6. Apply in reviewed batches
 

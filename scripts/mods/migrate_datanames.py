@@ -9,10 +9,10 @@ display name, which is the name the player, the wiki and the bug report use.
 
 What it touches, measured:
 
-  * `dataName` on 1,144 mod projects and techs;
-  * `prereqs` (250 sites) and `requiredProjectName` (207 sites) that point at
-    one of them;
-  * 3,400-odd `.en` keys: `<Template>.<field>.<dataName>`.
+  * `dataName` on 1,151 mod projects and techs (1,126 projects, 25 techs);
+  * 192 `prereqs` entries and 207 `requiredProjectName` fields that point at
+    one of them, across all 16 templates;
+  * 3,478 `.en` keys: `<Template>.<field>.<dataName>`.
 
 What it deliberately does not touch:
 
@@ -25,6 +25,12 @@ What it deliberately does not touch:
     (backlog #33 -- which is why #33 needs no work: an override keeps its base
     name and therefore inherits the base display name, which is correct).
 
+How it rewrites: a name only ever appears as a whole JSON string or as the
+third segment of a localization key, so the writer decodes each string literal
+and replaces it only when the whole value *is* one of the old names. No
+substring matching, so a description that happens to mention a project is out
+of reach by construction.
+
 Save compat is broken: every save references the old names. That is the
 accepted one-time cost of the v2 close-out, which is why this ships as its own
 version with release notes.
@@ -35,6 +41,7 @@ version with release notes.
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
@@ -181,14 +188,101 @@ def plan() -> dict:
     }
 
 
+STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+
+
+def rewrite_names(text: str, rename: dict[str, str]) -> tuple[str, int]:
+    """Replace every JSON string value that *is* one of the old names."""
+    count = 0
+
+    def swap(match: re.Match) -> str:
+        nonlocal count
+        value = json.loads(match.group(0))
+        new = rename.get(value)
+        if new is None:
+            return match.group(0)
+        count += 1
+        return json.dumps(new)
+
+    return STRING.sub(swap, text), count
+
+
+def rewrite_loc(text: str, rename: dict[str, str]) -> tuple[str, int]:
+    """Rewrite the `<dataName>` tail of a `<Template>.<field>.<name>` key."""
+    count = 0
+    lines = []
+    for line in text.split("\n"):
+        if "=" in line and not line.lstrip().startswith("#"):
+            key, value = line.split("=", 1)
+            parts = key.split(".", 2)
+            if len(parts) == 3 and parts[2] in rename:
+                key = "%s.%s.%s" % (parts[0], parts[1], rename[parts[2]])
+                line = "%s=%s" % (key, value)
+                count += 1
+        lines.append(line)
+    return "\n".join(lines), count
+
+
+def read(path: str) -> str:
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def write(path: str, text: str) -> None:
+    """Replace a file's contents in one step, keeping its line endings."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
+
+
+def write_all(rename: dict[str, str]) -> list[tuple[str, int]]:
+    """Rename in every template and every localization table; report counts."""
+    done: list[tuple[str, int]] = []
+    for path in sorted(glob.glob(os.path.join(MODS, "TI*.json"))):
+        if os.path.basename(path) == "ModInfo.json":
+            continue
+        text, count = rewrite_names(read(path), rename)
+        if count:
+            write(path, text)
+            done.append((path, count))
+    for path in sorted(glob.glob(os.path.join(LOC_DIR, "*.en"))):
+        text, count = rewrite_loc(read(path), rename)
+        if count:
+            write(path, text)
+            done.append((path, count))
+    return done
+
+
+def recheck() -> tuple[dict[str, str], list[tuple[str, str]]]:
+    """Plan again after writing: nothing should still be waiting to move.
+
+    A textual leftover scan cannot answer this, because two of the renames
+    trade places -- `Project_AquaGenesis` becomes "Genesis Waterworks" and
+    `Project_Aqua_Genesis` becomes `Project_AquaGenesis`, so the old spelling
+    is also a correct new one. Re-planning asks the only question that matters:
+    does every entry now carry the name its own display text derives to?
+    """
+    again = plan()
+    return ({old: new for old, new in again["rename"].items() if old != new},
+            again["no_text"])
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     result = plan()
     rename = result["rename"]
+    # 109 entries already carry the name their display text derives to. They
+    # are part of the map -- they hold a name and must not be handed to
+    # anyone else -- but there is nothing to write for them.
+    moves = {old: new for old, new in rename.items() if old != new}
 
-    print("entries to rename: %d" % len(rename))
+    print("entries whose name moves: %d (of %d derived, %d already correct)"
+          % (len(moves), len(rename), len(rename) - len(moves)))
     for template in SCOPE:
-        subset = {n: p for n, p in rename.items() if n in
+        subset = {n: p for n, p in moves.items() if n in
                   {e.get("dataName")
                    for e in result["per_template"][template][0]}}
         print("  %-22s %d  e.g. %s" % (
@@ -225,8 +319,25 @@ def main(argv: list[str] | None = None) -> int:
         print()
         print("dry run: nothing written")
         return 0
+
     print()
-    print("writing the migration is not implemented yet; nothing written")
+    done = write_all(moves)
+    for path, count in done:
+        print("  %-42s %d name(s)" % (os.path.relpath(path), count))
+    print("rewritten: %d file(s), %d replacement(s)"
+          % (len(done), sum(count for _, count in done)))
+
+    stale, no_text = recheck()
+    if stale or no_text:
+        print()
+        print("FAIL: %d name(s) would still move, %d without a display name"
+              % (len(stale), len(no_text)))
+        for old, new in sorted(stale.items())[:20]:
+            print("  %-46s still reads %s" % (old, new))
+        for template, name in no_text[:10]:
+            print("  %-22s %s has no display name" % (template, name))
+        return 1
+    print("verified: every entry carries the name its display text derives to")
     return 0
 
 

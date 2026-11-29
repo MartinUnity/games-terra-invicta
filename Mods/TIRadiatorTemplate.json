@@ -9,7 +9,7 @@
     "emissivity": 0.8,
     "vulnerability": 30,
     "collector": false,
-    "requiredProjectName": "Project_ScrappedAluminiumFinRadiator",
+    "requiredProjectName": "Project_ScrappedAluminumFinRadiator",
     "crew": 0,
     "weightedBuildMaterials": {
       "volatiles": 0,

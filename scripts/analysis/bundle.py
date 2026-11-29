@@ -18,8 +18,8 @@ What goes in, and why each part is here rather than obvious:
   should not read the same, and a family should read as a progression rather
   than five unrelated inventions.
 
-    ./scripts/tiv.py bundle Project_25mmAutocannon
-    ./scripts/tiv.py bundle Project_HidingInPlainSight_Expert --json
+    ./scripts/tiv.py bundle Project_25mmLightRapidAutocannon
+    ./scripts/tiv.py bundle Project_MissionControlUsageMasked_Expert --json
 """
 
 from __future__ import annotations

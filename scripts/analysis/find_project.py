@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Find a project by anything you might know about it.
 
-The trap this exists for: the game shows `TIProjectTemplate.displayName.*`
-from the `.en` files, **not** the `friendlyName` field in the JSON. The two
-disagree on 81 of the 1139 mod projects (notes row 38), so searching the game
-for the name you read in the data can find nothing at all —
-`Project_HidingInPlainSight_Beginner` is "Mission Control Usage Masked - Basic"
-in game.
+The game shows `TIProjectTemplate.displayName.*` from the `.en` files, and a
+`friendlyName` in the JSON that used to disagree with it. Since v2.60.0 the
+dataName is derived from the display name, so the three usually agree -- this
+still searches all of them, because a hardware entry or an older saved name
+may not.
 
-    ./scripts/tiv.py find hiding            # matches dataName, friendlyName
+    ./scripts/tiv.py find masked            # matches dataName, friendlyName
     ./scripts/tiv.py find "masked"          # ... and the in-game display name
     ./scripts/tiv.py find SpacTugs --json   # close-enough dataName match
 
