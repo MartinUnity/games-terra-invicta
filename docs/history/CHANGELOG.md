@@ -1,3 +1,20 @@
+## v2.40.0 — 2026-11-29
+
+Nine rungs the rule could not see, and four it could.
+
+**The rung rule only recognised a separator, so `QuantumCoreFissionReactorI` —
+roman numeral closed up against the name — was not a rung at all**, and nine
+shipped entries kept `I`/`II`/`III` styling. `VII`/`VIII`/`IX`/`X` were
+missing from the numeral table for the same reason. Both are in `LADDER` now:
+154 rungs, every one carrying its Arabic `Mk` mark, and the four hardware
+entries that the wider rule then flagged were re-drafted.
+
+Verified on the written data: **0 'Maelstrom', 0 'Tier', 0 quoted nicknames,
+0 roman suffixes, 0 duplicate names within a project or tech**, 1,383 entries
+applied, all 17 templates parse, `tiv validate` and `tiv loc` clean.
+
+Notes row 79.
+
 ## v2.39.0 — 2026-11-29
 
 Phase A lands: 1,383 entries rewritten from their own facts.

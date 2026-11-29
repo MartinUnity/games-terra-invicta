@@ -116,7 +116,7 @@
   {
     "dataName": "AdvancedQuantumCoreFissionReactorI",
     "description": "Solid-core fission power plant that supplies power to small to medium-sized spacecraft, with high output and efficiency.",
-    "friendlyName": "Advanced Quantum Core Fission Reactor I",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk1",
     "maxOutput_GW": 2660,
     "specificPower_tGW": 1.1,
     "powerPlantClass": "Solid_Core_Fission",
@@ -173,8 +173,8 @@
   },
   {
     "dataName": "QuantumSingularityFusionReactorI",
-    "description": "A solid-core fission power plant that feeds a hab module with steady power, fitting large-scale energy demand.",
-    "friendlyName": "Quantum Singularity Fusion Reactor",
+    "description": "Solid-core fission power plant that feeds a hab module steady power, suited to large-scale energy demand.",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk1",
     "maxOutput_GW": 38960,
     "specificPower_tGW": 0.75,
     "powerPlantClass": "Solid_Core_Fission",
@@ -212,7 +212,7 @@
   {
     "dataName": "QuantumSingularityFusionReactorIII",
     "description": "Solid-core fission power plant that supplies high-output power for large spacecraft and installations, fitting hulls and modules that need sustained energy.",
-    "friendlyName": "Quantum Singularity Fusion Reactor III",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk3",
     "maxOutput_GW": 108960,
     "specificPower_tGW": 0.5,
     "powerPlantClass": "Solid_Core_Fission",

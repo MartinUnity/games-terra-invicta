@@ -17,8 +17,8 @@ TILaserWeaponTemplate.displayName.MiniaturizedMassLaserDefenseDome_V=Miniaturize
 TILaserWeaponTemplate.description.MiniaturizedMassLaserDefenseDome_V=Hull-mounted laser defense dome that fires short-wavelength pulses to intercept incoming threats around the ship, cycling quickly enough to hold a defensive position.
 TILaserWeaponTemplate.displayName.MiniaturizedMassLaserDefenseDome_VI=Miniaturized Mass Laser Defense Dome Mk6
 TILaserWeaponTemplate.description.MiniaturizedMassLaserDefenseDome_VI=Hull-mounted laser defense dome that intercepts incoming threats with rapid short-wavelength shots, fitted to one hull and crewed by a single operator.
-TILaserWeaponTemplate.displayName.MiniaturizedMassLaserDefenseDome_VII=Miniaturized Mass Laser Defense Dome VII
-TILaserWeaponTemplate.description.MiniaturizedMassLaserDefenseDome_VII=Hull-mounted laser defense dome for a single crew, built to intercept incoming threats in a defensive role rather than as an attack-mode weapon.
+TILaserWeaponTemplate.displayName.MiniaturizedMassLaserDefenseDome_VII=Miniaturized Mass Laser Defense Dome Mk7
+TILaserWeaponTemplate.description.MiniaturizedMassLaserDefenseDome_VII=Hull-mounted laser defense dome that intercepts incoming threats in a defensive role rather than as an attack-mode weapon.
 
 TILaserWeaponTemplate.displayName.40cmIRLaserBattery_RapidFire=40cm IR Laser Battery Rapid Fire
 TILaserWeaponTemplate.description.40cmIRLaserBattery_RapidFire=Hull-mounted infrared laser battery that fires rapidly in a sustained attack mode, useful for pressuring targets with infrared fire.

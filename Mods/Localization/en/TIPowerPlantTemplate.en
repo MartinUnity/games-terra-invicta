@@ -12,16 +12,16 @@ TIPowerPlantTemplate.description.QuantumCoreFissionReactorII_Compact=Compact fis
 TIPowerPlantTemplate.displayName.QuantumCoreFissionReactorIII_Compact=Quantum Core Fission Reactor III Compact
 TIPowerPlantTemplate.description.QuantumCoreFissionReactorIII_Compact=Compact solid-core fission power plant for spacecraft with limited space, providing high power output while keeping crew requirements low.
 
-TIPowerPlantTemplate.displayName.AdvancedQuantumCoreFissionReactorI=Advanced Quantum Core Fission Reactor I
+TIPowerPlantTemplate.displayName.AdvancedQuantumCoreFissionReactorI=Advanced Quantum Core Fission Reactor Mk1
 TIPowerPlantTemplate.description.AdvancedQuantumCoreFissionReactorI=Solid-core fission power plant that supplies power to small to medium-sized spacecraft, with high output and efficiency.
 TIPowerPlantTemplate.displayName.AdvancedQuantumCoreFissionReactorII_Compact=Advanced Quantum Core Fission Reactor II Compact
 TIPowerPlantTemplate.description.AdvancedQuantumCoreFissionReactorII_Compact=Compact solid-core fission reactor that delivers high power output with strong efficiency for small to medium-sized spacecraft.
 TIPowerPlantTemplate.displayName.AdvancedQuantumCoreFissionReactorIII=Advanced Quantum Core Fission Reactor Mk3
 TIPowerPlantTemplate.description.AdvancedQuantumCoreFissionReactorIII=Solid-core fission reactor that supplies steady high-output power for spacecraft, suited to larger hulls and stations that need a reliable energy supply.
 
-TIPowerPlantTemplate.displayName.QuantumSingularityFusionReactorI=Quantum Singularity Fusion Reactor
-TIPowerPlantTemplate.description.QuantumSingularityFusionReactorI=A solid-core fission power plant that feeds a hab module with steady power, fitting large-scale energy demand.
+TIPowerPlantTemplate.displayName.QuantumSingularityFusionReactorI=Quantum Singularity Fusion Reactor Mk1
+TIPowerPlantTemplate.description.QuantumSingularityFusionReactorI=Solid-core fission power plant that feeds a hab module steady power, suited to large-scale energy demand.
 TIPowerPlantTemplate.displayName.QuantumSingularityFusionReactorII=Quantum Singularity Fusion Reactor Mk2
 TIPowerPlantTemplate.description.QuantumSingularityFusionReactorII=High-output solid-core fission reactor that supplies power to a hab or ship, efficient enough to support heavy industrial and military use.
-TIPowerPlantTemplate.displayName.QuantumSingularityFusionReactorIII=Quantum Singularity Fusion Reactor III
+TIPowerPlantTemplate.displayName.QuantumSingularityFusionReactorIII=Quantum Singularity Fusion Reactor Mk3
 TIPowerPlantTemplate.description.QuantumSingularityFusionReactorIII=Solid-core fission power plant that supplies high-output power for large spacecraft and installations, fitting hulls and modules that need sustained energy.

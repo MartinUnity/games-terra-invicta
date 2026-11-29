@@ -733,11 +733,15 @@ class Context:
 
     LADDER = re.compile(
         r"[_-](?:T|lvl|L|Mk\s*_?)(?P<digit>\d+)\s*$"
-        r"|[_-](?P<roman>I{1,3}|IV|V|VI)\s*$"
-        r"|[_-](?P<word>One|Two|Three|Four|Five|Six)\s*$",
+        r"|[_-](?P<roman>I{1,3}|IV|V|VI|VII|VIII|IX|X)\s*$"
+        r"|[_-](?P<word>One|Two|Three|Four|Five|Six)\s*$"
+        # Closed-up form: "QuantumCoreFissionReactorI" has no separator, so the
+        # numeral is only recognisable by the lowercase letter in front of it.
+        r"|(?<=[a-z])(?P<joined>I{1,3}|IV|V|VI|VII|VIII|IX|X)$",
         re.IGNORECASE,
     )
     ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6,
+             "VII": 7, "VIII": 8, "IX": 9, "X": 10,
              "ONE": 1, "TWO": 2, "THREE": 3, "FOUR": 4, "FIVE": 5,
              "SIX": 6}
 
@@ -753,8 +757,9 @@ class Context:
             return None
         if match.group("digit"):
             return int(match.group("digit"))
-        if match.group("roman"):
-            return cls.ROMAN[match.group("roman").upper()]
+        numeral = match.group("roman") or match.group("joined")
+        if numeral:
+            return cls.ROMAN[numeral.upper()]
         return cls.ROMAN[match.group("word").upper()]
 
     def _ladder_rule(self, name: str) -> dict:
@@ -781,7 +786,7 @@ class Context:
     TRAILING = re.compile(
         r"\s+[-\u2013\u2014]\s+[^-]*$"      # " - Advanced Targeting"
         r"|\s*[,:.]?\s*Version\s+\w+$"     # "Version Three"
-        r"|\s*,?\s*(?:Mk\.?\s*)?(?:\d+|I{1,3}|IV|V|VI)$",
+        r"|\s*,?\s*(?:Mk\.?\s*)?(?:\d+|I{1,3}|IV|V|VI|VII|VIII|IX|X)$",
         re.IGNORECASE,
     )
 

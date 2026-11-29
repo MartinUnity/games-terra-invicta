@@ -3622,7 +3622,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor I",
+    "friendlyName": "Quantum Core Fission Reactor Mk1",
     "dataName": "Project_QuantumCoreFissionReactorII",
     "description": "The second quantum-core fission reactor carries the first design past its compact limits. Enhanced core arrangements push more output from the same fission principle, and the plant runs with a higher efficiency than the earlier unit. It is built for medium to large spacecraft, where a compact reactor cannot meet the demand.<br/><br/>On a vessel, it gives us a power source that can sustain heavier systems without straining the hull around it. The design keeps the quantum-core approach in the line, so the next reactor in the family can build on what this stage proves.",
     "techCategory": "Energy",
@@ -3643,7 +3643,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor II",
+    "friendlyName": "Quantum Core Fission Reactor Mk2",
     "dataName": "Project_QuantumCoreFissionReactorIII",
     "description": "We have completed the third stage of the quantum core fission line. The reactor pairs quantum core technology with fission output, giving large spacecraft a power source that is both exceptional in output and efficiency.<br/><br/>The work matters because large vessels need a dependable core that can sustain demanding systems without straining the rest of the ship. This design is built for that scale, where output and efficiency are not luxuries but the conditions that keep a large craft operational.",
     "techCategory": "Energy",
@@ -3664,7 +3664,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Core Fission Reactor III",
+    "friendlyName": "Quantum Core Fission Reactor Mk3",
     "dataName": "Project_QuantumCoreFissionReactorI_Compact",
     "description": "We adapt the Quantum Core Fission Reactor I to vessels that cannot spare the volume of the full plant. The compact unit keeps the solid-core fission approach while fitting into smaller spacecraft, so power can be carried without giving up the hull's limited space.<br/><br/>The result is substantial output in a reduced package: enough to keep a constrained vessel operating, without pretending that space is not the binding constraint. It lets us fit a high-output reactor into a ship that would otherwise have to choose between power and payload.",
     "techCategory": "Energy",
@@ -3750,7 +3750,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor I",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk1",
     "dataName": "Project_AdvancedQuantumCoreFissionReactorII",
     "description": "We refine the quantum core and its cooling around the Advanced Quantum Core Fission Reactor II, so the reactor can deliver higher output and efficiency in a compact package. The design is suited to small to medium-sized spacecraft, where power must be dense without crowding the hull.<br/><br/>The work matters because a compact reactor of this kind lets a vessel carry more dependable energy while staying within the space and mass limits of its class. It is a step toward the next reactor in the line, not a replacement for the larger core.",
     "techCategory": "Energy",
@@ -3771,7 +3771,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor II",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk2",
     "dataName": "Project_AdvancedQuantumCoreFissionReactorIII",
     "description": "We build the Advanced Quantum Core Fission Reactor III as the next step in our quantum core fission line. Its improved core designs and advanced cooling systems push the plant beyond the earlier version, giving a small to medium-sized spacecraft a steadier and more efficient power source.<br/><br/>The plant is meant for vessels that cannot carry a large reactor, so every gain in output and efficiency has to be carried without excess mass or crew. In this role it supports the work of the ship rather than the ship's own systems, and it leaves room for the next stage of the quantum core line.",
     "techCategory": "Energy",
@@ -3792,7 +3792,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Advanced Quantum Core Fission Reactor III",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk3",
     "dataName": "Project_QuantumSingularityFusionReactorI",
     "description": "We build the Quantum Singularity Fusion Reactor I around a quantum core, pairing the fusion process with the confinement methods learned from the electrostatic work. The design is meant to keep the reaction efficient while pushing output beyond the fission baseline.<br/><br/>Once in service, the reactor gives our installations a dense, steady source of power for the missions that follow. It is not a brute-force plant; it is a compact, high-efficiency core that lets us carry more energy into the field without giving up the reliability of the earlier reactor line.",
     "techCategory": "Energy",
@@ -3814,7 +3814,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Singularity Fusion Reactor I",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk1",
     "dataName": "Project_QuantumSingularityFusionReactorII",
     "description": "This reactor pushes the quantum singularity approach beyond its earlier design, using cutting-edge advancements in quantum core design for superior performance.<br/><br/>It is not a new concept but a refinement of the same line, giving us a more capable power source for the systems that depend on it and carrying the work toward the next step in the chain.",
     "techCategory": "Energy",
@@ -3835,7 +3835,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Singularity Fusion Reactor II",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk2",
     "dataName": "Project_QuantumSingularityFusionReactorIII",
     "description": "We have reached the pinnacle of quantum fusion technology. This reactor gives advanced spacecraft an unmatched power output and efficiency, setting a new standard for propulsion systems.<br/><br/>The design concentrates the quantum core into a compact, high-output plant. It is built for machines that must carry their own power across long distances, and it does so without sacrificing efficiency.<br/><br/>In the fleet, this reactor is the reference point for what quantum fusion can do. It lets us push spacecraft beyond the limits of earlier fission and quantum cores, and it anchors the next generation of propulsion work.",
     "techCategory": "Energy",
@@ -3856,7 +3856,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Quantum Singularity Fusion Reactor III",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk3",
     "dataName": "Project_MiniaturizedMassLaserDefenseArray_I",
     "description": "We adapt the miniaturized laser defense concept to vessels that cannot carry a full-sized array. The array is built to intercept incoming threats, favoring small, fast-moving targets such as missiles and projectiles.<br/><br/>Its compact form keeps the defensive capability in a limited space, with a higher rate of fire than the larger system, though range is shorter and energy use is higher. It is meant to give small platforms a useful shield against incoming attacks rather than a heavy-duty weapon.",
     "techCategory": "MilitaryScience",
@@ -4069,7 +4069,7 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "Miniaturized Mass Laser Defense Dome VII",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk7",
     "dataName": "Project_40cmIRLaserBattery_RapidFire",
     "description": "We adapt the rapid-fire laser concept to a 40 cm infrared battery, trading some range and efficiency for a much faster cadence of fire. The battery is built to engage multiple targets in quick succession, pressing the advantage of speed against fast-moving threats rather than widening the arc of a single shot.<br/><br/>The work matters because the battery can hold its own on a hull without straining the crew or the mount, and it gives us a way to keep pace with targets that move before a heavier weapon can settle. It is not a long-range solution; it is a short-range, high-rate answer to a crowded engagement.",
     "techCategory": "MilitaryScience",
@@ -9518,7 +9518,7 @@
   {
     "dataName": "Project_Synergy_Matrix",
     "description": "The matrix is not a weapon or a machine. It is a way of aiming our national investment toward the Unity priority, so that the money we set aside for unity works as a single, coherent commitment rather than as scattered spending.<br/><br/>That matters because unity is the priority that holds our people, colonies, and fleets together under one purpose. A stronger commitment gives that purpose more room to move, and it lets the work of our disparate efforts reinforce one another. We do not claim that unity is easy; we claim that it is worth strengthening.",
-    "friendlyName": "Synergy Matrix",
+    "friendlyName": "Synergy Matr Mk9",
     "techCategory": "SpaceScience",
     "researchCost": 13930,
     "prereqs": [
@@ -9886,7 +9886,7 @@
   {
     "dataName": "Project_Prosperity_Index",
     "description": "The Mass Driver work gives us a clearer picture of how the empire's resources move, and the index turns that picture into a working rule for allocation. We do not chase a single spectacular output; we tune the flow so the economy priority carries more weight in the decisions that shape production and settlement.<br/><br/>The effect is deliberately modest, but it is meant to compound. When the economy priority is weighted more heavily, our investment decisions lean toward the chains that feed growth, and the benefit shows up in the way the empire spends, not in any one machine. It is a quiet instrument for a long-term plan: a way to keep prosperity from being a slogan and make it a discipline.",
-    "friendlyName": "Prosperity Index",
+    "friendlyName": "Prosperity Inde Mk10",
     "techCategory": "SpaceScience",
     "researchCost": 283,
     "prereqs": [
@@ -10668,7 +10668,7 @@
   {
     "dataName": "Project_Cohesion_Matrix",
     "description": "The Cohesion Matrix is a research line aimed at the Unity priority: it reshapes how our national investment points are directed toward that goal. Rather than spreading the same weight across every priority, the work concentrates the flow so that unity-oriented spending carries more force.<br/><br/>That matters because the federation's cohesion is not a single decree but a steady allocation of effort. When the matrix is in place, the investment we commit to unity becomes more effective, giving the priority a stronger hand in the choices we make. The work is not a weapon or a module; it is a way of steering the federation's spending toward common purpose.",
-    "friendlyName": "Cohesion Matrix",
+    "friendlyName": "Cohesion Matr Mk9",
     "techCategory": "Energy",
     "researchCost": 9232,
     "prereqs": [
@@ -11933,7 +11933,7 @@
   {
     "dataName": "Project_Metalflux",
     "description": "We have adapted heuristic processes for mining, letting our operations read the ground more closely and draw metal from ore with less waste.<br/><br/>It matters because metal is the backbone of our industrial and military build-out; a steadier yield lets us keep pace with the wider demands of the campaign without outrunning our supply lines.",
-    "friendlyName": "Metalflux",
+    "friendlyName": "Metalflu Mk10",
     "techCategory": "Xenology",
     "researchCost": 50025,
     "prereqs": [
@@ -14187,7 +14187,7 @@
   {
     "dataName": "Project_Subjugation_Matrix",
     "description": "The work sharpens how we commit national investment to the Oppression priority. Rather than spreading resources across every line of the agenda, we concentrate them where they can press the hardest.<br/><br/>The gain is not a weapon or a new system; it is a shift in how our priorities are funded. With the antimatter work behind us, we can make the oppression line carry more of what we can afford, and let that pressure show up in the worlds we move against.",
-    "friendlyName": "Subjugation Matrix",
+    "friendlyName": "Subjugation Matr Mk9",
     "techCategory": "Energy",
     "researchCost": 27134,
     "prereqs": [
@@ -17637,7 +17637,7 @@
   {
     "dataName": "Project_Volatile_Vortex",
     "description": "The work builds on the aerospace foundations of Next-Generation Aerospace, turning our attention toward the people who keep the faction running. By reshaping how investment points are allocated, we make the Welfare priority a more effective channel for the resources we commit.<br/><br/>The effect is not a new weapon or a new line of production; it is a shift in how we spend. With more of our investment directed toward welfare, our communities and their institutions can be supported more consistently, which matters as the faction grows and its needs become harder to meet.",
-    "friendlyName": "Welfare Investment Surge",
+    "friendlyName": "Welfare Investment Surge Mk10",
     "techCategory": "MilitaryScience",
     "researchCost": 1804,
     "prereqs": [
@@ -25319,7 +25319,7 @@
   {
     "dataName": "Project_Xenological_Control_Matrix",
     "description": "The matrix is not a weapon and not a new doctrine; it is a control surface for the oppression priority. We use it to tune how much of our national investment is directed there, so the pressure we apply to subjugated xeno-species can be matched to the situation rather than left to raw force.<br/><br/>That matters because the compromise with the Hydra is fragile. A steady, calibrated oppression posture keeps the subjugated population contained while leaving room for the harmonious terms we have sought. The matrix lets us hold that balance without pretending that the alien terms are a settled settlement.",
-    "friendlyName": "Xenological Control Matrix",
+    "friendlyName": "Xenological Control Matr Mk9",
     "techCategory": "Xenology",
     "researchCost": 12170,
     "prereqs": [

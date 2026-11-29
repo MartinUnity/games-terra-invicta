@@ -298,8 +298,8 @@
   },
   {
     "dataName": "MiniaturizedMassLaserDefenseDome_VII",
-    "description": "Hull-mounted laser defense dome for a single crew, built to intercept incoming threats in a defensive role rather than as an attack-mode weapon.",
-    "friendlyName": "Miniaturized Mass Laser Defense Dome VII",
+    "description": "Hull-mounted laser defense dome that intercepts incoming threats in a defensive role rather than as an attack-mode weapon.",
+    "friendlyName": "Miniaturized Mass Laser Defense Dome Mk7",
     "mount": "OneHull",
     "crew": 1,
     "sortOrder": 3,

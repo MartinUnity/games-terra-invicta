@@ -1376,6 +1376,13 @@ def test_ladder_rung_is_read_from_the_data_name(context):
         "Project_HidingInPlainSight_Intermediate"
     ) is None
     assert context.ladder_rung("QuantumFluxAccelerator_Mk5x1") is None
+    # Closed-up form: no separator, so the numeral is only visible by the
+    # lowercase letter in front of it.
+    assert context.ladder_rung("Project_QuantumCoreFissionReactorI") == 1
+    assert (
+        context.ladder_rung("Project_AdvancedQuantumCoreFissionReactorII")
+        == 2
+    )
 
 
 def test_gate_requires_the_rung_mark(context):
