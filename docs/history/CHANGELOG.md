@@ -1,3 +1,23 @@
+## v2.41.0 — 2026-11-29
+
+Two ledger items, one measured with the mod's own effect tool.
+
+**#34 parks the 305 cliché description openings.** The fix exists
+(`describe --repair --deslop`, ~5-6 h of endpoint); the user parked it rather
+than dropping it, so the measurement and the reason it is deliberately not a
+gate rule are recorded where the next session will find them.
+
+**#35 is the magnetic-damage finding, measured with
+`scripts/analysis/analyze_all_effects.py` plus a cost join.** The three
+identical projects that prompted it are three of **30 grants stacking to
+×220.77** in one context (missiles ×40, lasers ×40, particle ×39 for scale), and
+the mod already ships a nine-step effect ladder that five dedicated projects
+walk in cost order. The defect is the 18 projects granting a flat +10% whether
+they cost 660 or 26,313. Banding proposed, not applied: it changes how the mod
+plays and the ladder itself dominates the stack.
+
+Notes row 80.
+
 ## v2.40.0 — 2026-11-29
 
 Nine rungs the rule could not see, and four it could.
