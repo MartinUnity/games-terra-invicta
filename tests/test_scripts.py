@@ -1128,14 +1128,15 @@ def apply_module():
     return _load("apply_under_test", APPLY)
 
 
-def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass"):
+def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass",
+              current: dict | None = None):
     """A one-entry run on disk, so `apply` reads a real run directory."""
     run = job.Run.create(
         ["Project_HidingInPlainSight_Intermediate"],
         model="test", style_version="test", prompt_sha="0",
         parent=str(reviews),
     )
-    run.record("Project_HidingInPlainSight_Intermediate", {
+    item = {
         "dataName": "Project_HidingInPlainSight_Intermediate",
         "status": "done" if verdict == "pass" else "failed",
         "verdict": verdict,
@@ -1150,7 +1151,10 @@ def _fake_run(job, reviews: Path, candidate: dict, verdict: str = "pass"):
             {"rule": "T2", "message": "states a percentage"}
         ],
         "raw": "{}",
-    })
+    }
+    if current is not None:
+        item["current"] = current
+    run.record("Project_HidingInPlainSight_Intermediate", item)
     return run
 
 
@@ -1237,6 +1241,75 @@ def test_apply_refuses_a_failed_draft(apply_module, job, mods_copy, tmp_path):
     ])
     assert code == 1
     assert snapshot(mods_copy) == before
+
+
+def test_apply_leaves_a_line_that_moved_since_the_draft(
+    apply_module, job, mods_copy, tmp_path, capsys
+):
+    """A draft is older than the file, and `current` is the text it saw.
+
+    v2.50.0's three deliberate names were reverted by the v2.55.0 deslop apply
+    for exactly this reason: its drafts predated the edits, and `apply` only
+    asked whether a draft differs from the file, never whether its premise
+    still holds (notes row 97). The answer is per field, so a summary that
+    still matches is written while the name that moved is left alone.
+    """
+    reviews = tmp_path / "reviews"
+    _fake_run(job, reviews, {
+        "displayName": "Masked Mission Control - Intermediate",
+        "summary": "We hide command traffic inside ordinary orbital business.",
+        "description": None,
+    }, current={
+        # Not what the file says: somebody renamed this entry after the draft.
+        "displayName": "Mission Control Usage Masked",
+        "summary": "A mask for mission control usage that lets our space "
+                   "presence grow without inviting alien retaliation.",
+    })
+    code = apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(tmp_path / "backup"), "--write", "--quiet",
+    ])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "stale Project_HidingInPlainSight_Intermediate displayName" in out
+    style = _load("style_under_test_stale", STYLE)
+    loc = style.load_loc(
+        str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
+    )
+    key = "Project_HidingInPlainSight_Intermediate"
+    assert loc[f"TIProjectTemplate.displayName.{key}"] == \
+        "Mission Control Usage Masked Mk2", \
+        "the line is not the one the draft was written against"
+    assert loc[f"TIProjectTemplate.summary.{key}"].startswith("We hide"), \
+        "the fields the draft still matches are written"
+
+
+def test_apply_writes_a_draft_the_file_still_matches(
+    apply_module, job, mods_copy, tmp_path
+):
+    """The guard must not block the ordinary case: a fresh draft lands."""
+    reviews = tmp_path / "reviews"
+    _fake_run(job, reviews, {
+        "displayName": "Masked Mission Control - Intermediate",
+        "summary": "We hide command traffic inside ordinary orbital business.",
+        "description": None,
+    }, current={
+        "displayName": "Mission Control Usage Masked Mk2",
+        "summary": "A mask for mission control usage that lets our space "
+                   "presence grow without inviting alien retaliation.",
+    })
+    code = apply_module.main([
+        "--reviews", str(reviews), "--mods", str(mods_copy),
+        "--backup", str(tmp_path / "backup"), "--write", "--quiet",
+    ])
+    assert code == 0
+    style = _load("style_under_test_fresh", STYLE)
+    loc = style.load_loc(
+        str(mods_copy / "Localization" / "en" / "TIProjectTemplate.en")
+    )
+    key = "Project_HidingInPlainSight_Intermediate"
+    assert loc[f"TIProjectTemplate.displayName.{key}"] == \
+        "Masked Mission Control - Intermediate"
 
 
 def test_n7_rejects_a_name_that_ends_in_technology():

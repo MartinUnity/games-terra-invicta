@@ -13,6 +13,10 @@ what players read. Three rules make that step safe:
 * **Only passed drafts are eligible.** A failed entry is refused by name
   rather than silently skipped, because an entry that failed the gate is a
   decision someone has to make, not a line to quietly write.
+* **A draft only lands on the text it was written against.** Every item
+  records the text the model was shown; when a line has moved since -- reworded
+  by hand, or replaced by an apply of an older run -- that field is reported as
+  `stale` and left alone (notes row 97).
 
 Field policy follows `D0`: the base game gives 59 of 754 projects a
 description, so a draft that returns no description means *this entry should
@@ -100,6 +104,7 @@ def plan_entry(context, item: dict) -> list[dict]:
         return []
     fields = (HARDWARE_FIELDS if context.kind(name) == "hardware" else FIELDS)
     candidate = item.get("candidate") or {}
+    current = item.get("current") or {}
     edits = []
     for field in fields:
         value = candidate.get(field)
@@ -113,11 +118,17 @@ def plan_entry(context, item: dict) -> list[dict]:
                 "value": value if value else None,
                 "action": "remove" if not value else "set",
             })
+        elif value:
+            edits.append({"name": name, "key": key, "field": field,
+                          "value": value, "action": "set"})
+        else:
             continue
-        if not value:
-            continue
-        edits.append({"name": name, "key": key, "field": field,
-                      "value": value, "action": "set"})
+        # The text the model was shown when it wrote this draft. `apply` needs
+        # it to tell "a draft that changes the file" from "a draft whose
+        # premise is gone" (notes row 97); a run recorded before this existed
+        # has no `current` and keeps the old unconditional behaviour.
+        if field in current:
+            edits[-1]["was"] = current[field]
     return edits
 
 
@@ -166,26 +177,38 @@ def apply_edits(lines: list[str], edits: list[dict]) -> tuple[list[str], list]:
     report = []
     for edit in edits:
         key = edit["key"]
-        if key not in index:
+        field = edit["field"]
+        position = index.get(key)
+        old = None
+        if position is not None:
+            line = lines[position]
+            old = line.split("=", 1)[1] if "=" in line else ""
+        # A draft is written against the line the model was shown. If that line
+        # has moved since -- reworded by hand, or overwritten by an earlier
+        # apply of an older run -- then writing this draft reverts a decision
+        # nobody asked to revisit, which is how v2.50.0's names disappeared
+        # (notes row 97). Name it and leave the line alone.
+        if "was" in edit and (edit["was"] or "") != (old or ""):
+            report.append((field, "stale", old, edit["value"]))
+            continue
+        if position is None:
             if edit["action"] == "remove":
-                report.append((edit["field"], "absent", None, None))
+                report.append((field, "absent", None, None))
                 continue
             lines.append(f"{key}={edit['value']}")
             index[key] = len(lines) - 1
-            report.append((edit["field"], "added", None, edit["value"]))
+            report.append((field, "added", None, edit["value"]))
             continue
-        position = index[key]
         line = lines[position]
-        old = line.split("=", 1)[1] if "=" in line else ""
         if edit["action"] == "remove":
             lines[position] = None
-            report.append((edit["field"], "removed", old, None))
+            report.append((field, "removed", old, None))
             continue
         if old == edit["value"]:
-            report.append((edit["field"], "unchanged", old, edit["value"]))
+            report.append((field, "unchanged", old, edit["value"]))
             continue
         lines[position] = f"{key}={edit['value']}"
-        report.append((edit["field"], "replaced", old, edit["value"]))
+        report.append((field, "replaced", old, edit["value"]))
     return [line for line in lines if line is not None], report
 
 
@@ -442,9 +465,15 @@ def without_collisions(eligible: list[dict], context,
     return kept, dropped
 
 
-def plan_loc(eligible: list[dict], context,
-             args) -> tuple[dict[str, int], dict[str, list[str]]]:
-    """The `.en` line edits, and the counts the dry run prints."""
+def plan_loc(eligible: list[dict], context, args) -> tuple[
+    dict[str, int], dict[str, list[str]], set[tuple[str, str]]
+]:
+    """The `.en` line edits, the counts the dry run prints, and the stale set.
+
+    The stale set is decided here and only here: `apply_edits` compares each
+    edit against the text the draft was written against, and the JSON writer
+    follows that answer rather than making its own.
+    """
     by_template: dict[str, list[dict]] = {}
     for item in eligible:
         for edit in plan_entry(context, item):
@@ -452,8 +481,9 @@ def plan_loc(eligible: list[dict], context,
                 edit
             )
     counts = {"set": 0, "added": 0, "replaced": 0, "removed": 0,
-              "unchanged": 0, "absent": 0}
+              "unchanged": 0, "absent": 0, "stale": 0}
     pending: dict[str, list[str]] = {}
+    stale: set[tuple[str, str]] = set()
     for template, edits in sorted(by_template.items()):
         path = loc_path(template, args.mods)
         if not os.path.exists(path):
@@ -463,6 +493,15 @@ def plan_loc(eligible: list[dict], context,
         pending[path] = lines
         for edit, (field, action, before, after) in zip(edits, report):
             counts[action] += 1
+            if action == "stale":
+                stale.add((edit["name"], field))
+                # A skip nobody sees is the failure mode of notes rows 87 and
+                # 95, so this prints even under --quiet.
+                print(f"stale {edit['name']} {field}: the line is not the one "
+                      f"the draft was written against")
+                print(f"    draft saw: {(edit['was'] or '')[:100]}")
+                print(f"    file says: {(before or '')[:100]}")
+                continue
             if args.quiet or action in ("unchanged", "absent"):
                 continue
             print(f"{edit['name']} {field}: {action}")
@@ -470,17 +509,21 @@ def plan_loc(eligible: list[dict], context,
                 print(f"    - {before[:100]}")
             if after:
                 print(f"    + {after[:100]}")
-    return counts, pending
+    return counts, pending, stale
 
 
 def plan_json(eligible: list[dict], context, args,
-              pending_json: dict[str, list[str]]) -> dict[str, int]:
+              pending_json: dict[str, list[str]],
+              stale: set[tuple[str, str]]) -> dict[str, int]:
     """Carry the same text into the template JSON's own fields.
 
     The text lives twice: `.en` is what the localization table shows, and the
     template JSON carries a `friendlyName` for every entry plus an inline
     `description` on 23 of them. Writing only `.en` leaves "an ancient weapon
     of unbridled rage" in the file a reader opens first (notes row 59).
+
+    `stale` is the `.en` writer's answer about which fields moved since the
+    draft was written; a field it refused is refused here too (notes row 97).
     """
     json_counts: dict[str, int] = {}
     for item in eligible:
@@ -506,6 +549,10 @@ def plan_json(eligible: list[dict], context, args,
                            ("description", "description")):
             value = candidate.get(key)
             if field == "friendlyName" and not value:
+                continue
+            if (item["dataName"], key) in stale:
+                label = f"{field} stale"
+                json_counts[label] = json_counts.get(label, 0) + 1
                 continue
             lines, action = set_json_field(
                 lines, span, field, value if value else None
@@ -608,9 +655,9 @@ def main(argv: list[str] | None = None) -> int:
         print("nothing to apply")
         return 1 if refused else 0
 
-    counts, pending_writes = plan_loc(eligible, context, args)
+    counts, pending_writes, stale = plan_loc(eligible, context, args)
     pending_json: dict[str, list[str]] = {}
-    json_counts = plan_json(eligible, context, args, pending_json)
+    json_counts = plan_json(eligible, context, args, pending_json, stale)
 
     summary = ", ".join(f"{count} {name}" for name, count in counts.items()
                         if count)

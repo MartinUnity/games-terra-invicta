@@ -1,3 +1,40 @@
+## v2.59.0 — 2026-11-29
+
+A draft only lands on the text it was written against.
+
+Every describe item already records `current`: the text the model was shown.
+`apply` compared a draft to the file only to decide *whether it is a change*,
+never whether its premise still holds, so an old run silently overwrote newer
+hand work — which is exactly how v2.58.0's five lines disappeared. Now each
+field is checked against the text its draft saw, and a field that has moved is
+reported as `stale` with both texts and left alone:
+
+```
+stale Project_AquaGenesis displayName: the line is not the one the draft
+  was written against
+    draft saw: AquaGenesis
+    file says: Genesis Waterworks
+```
+
+The decision is made once, in the `.en` writer, and the template-JSON writer
+follows that answer rather than deciding again — including for `friendlyName`,
+whose baseline is the localization `displayName`. Stale reports print even
+under `--quiet`, for the same reason refusals are named: a skip nobody sees is
+how the queue problems of v2.54.0 and v2.56.0 went unnoticed.
+
+The guard is per field, so a run whose summary still matches writes the summary
+and leaves a renamed title alone. A run recorded before this version has no
+`current` and keeps the old behaviour, so nothing is blocked retroactively:
+2,194 of the 2,274 recorded items carry the baseline (96%).
+
+Replayed against the v2.55.0 deslop run that caused the damage, the guard names
+19 stale titles and 489 stale lines — most of them because that run was already
+applied — and the three names it refuses are exactly the ones v2.58.0 restored.
+Two tests hold it: one draft with a moved title and a matching summary, and one
+fresh draft that must still land.
+
+Notes row 98.
+
 ## v2.58.0 — 2026-11-29
 
 The three names and two descriptions chosen in v2.50.0 are back.
