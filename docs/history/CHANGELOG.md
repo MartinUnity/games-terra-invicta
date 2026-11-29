@@ -1,3 +1,33 @@
+## v2.43.0 — 2026-11-29
+
+A bonus should arrive when the player has earned it, not just cost a lot.
+
+**The v2.42.0 split sorted grants by their own `researchCost`, which is not when
+they arrive.** Measured by `cost_to_reach` — the cumulative cost of the
+prerequisites, i.e. what the player must actually spend before the project is
+offered — the result was inverted: `Project_Voidstrike_Protocol` handed out
++20% after 34,563 of reach while `Project_Orbital_Annihilator` gave +10% after
+207,196, and the deepest project in the mod (+735,775) gave the same +20% as one
+at 34,563.
+
+Magnetic is now banded on reach, so the percentage climbs with the tree:
+
+| cost-to-reach | bonus | grants |
+|---|---|---|
+| under 25,000 | +5% | 10 |
+| 25,000-150,000 | +10% | 10 |
+| 150,000-350,000 | +20% | 6 |
+| 350,000 and beyond | +35% | 4 (the four PhasedCoilshell endgame projects) |
+
+**×41.90** against missiles ×40.28, particle ×39.29, lasers ×40.08 — the same
+family band as before, but now every step up is earned rather than assigned.
+
+The same inversion exists in the other three families (`Advanced_Convoy_Missiles`
+gives +20% at 6,819 of reach; `Kinetic_Cascade` gives +10% at depth 11) and is
+recorded in #35 rather than changed, since the user asked for magnetic first.
+
+Notes row 82.
+
 ## v2.42.0 — 2026-11-29
 
 Magnetic damage now pays for itself, and lands on its family's band.

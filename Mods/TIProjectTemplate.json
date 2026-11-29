@@ -1388,7 +1388,7 @@
       "Project_SelfDrivingVehicles"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1436,7 +1436,7 @@
       "Project_AdvancedClimateModeling"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1508,7 +1508,7 @@
       "Project_VaporCoreFissionReactorII"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage_lvl3"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1531,7 +1531,7 @@
       "Project_PhasedCoilshellTechnology_Exploration"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage_lvl3"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1554,7 +1554,7 @@
       "Project_PhasedCoilshellTechnology_Kinetics"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage_lvl3"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1577,7 +1577,7 @@
       "Project_PhasedCoilshellTechnology_AlphaParticleVacuum"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage_lvl3"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -6394,7 +6394,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7268,7 +7268,7 @@
       "Project_TrainingSimulationImplants"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8004,7 +8004,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8855,7 +8855,7 @@
       "Project_SpaceInfusedAugmentedRealityTours"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8878,7 +8878,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -13409,7 +13409,7 @@
       "Project_RegulatoryCapture"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14352,7 +14352,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15479,7 +15479,7 @@
       "Project_SouthernCross"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18561,7 +18561,7 @@
       "Project_AntimatterSpiker"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -19251,7 +19251,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20378,7 +20378,7 @@
       "Project_SettlementMiningComplex"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20953,7 +20953,7 @@
       "Project_PredictiveAbductionModeling"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21045,7 +21045,7 @@
       "Project_OrbitalCore"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21620,7 +21620,7 @@
       "Project_IntegratedResourceMarket"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage20"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21827,7 +21827,7 @@
       "SolidCoreFissionSystems"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage5"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
