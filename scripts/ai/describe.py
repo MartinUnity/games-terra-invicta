@@ -49,7 +49,7 @@ import job as job_module  # noqa: E402
 import style as style_module  # noqa: E402
 from ai import client as ai_client  # noqa: E402
 
-STYLE_VERSION = "style-v18"
+STYLE_VERSION = "style-v19"
 
 STYLE_PROMPT = """You are writing in-game text for Terra Invicta, a hard
 science-fiction grand strategy game. You are given a bundle of facts about one
@@ -82,6 +82,12 @@ HOUSE STYLE (measured from the base game, follow it exactly):
 - description: 2-3 paragraphs of 250-1200 characters total, separated by the
   literal token <br/><br/>. Sober in-world engineering prose, first person
   plural. Explain what the work achieves and why it matters.
+- Do not open the description with a formula. In the 1,044-entry run, 284
+  entries opened with "We refine the ..." (99), "We have spent ..." (75),
+  "The work is ..." (56), "We have tuned ..." (30) or "We are not ..." (24).
+  The base game opens 0 of 60 descriptions with any of them. Start from the
+  concrete thing instead: the machine, the place, the constraint, or who
+  wanted it.
 - NEVER write a number or a percentage. Not a salvo size, not a cooldown, not
   a mass, not a magazine depth, not a tier, not a power draw. The game prints
   those on its own stat line, one line below the text you are writing. The only
@@ -566,7 +572,45 @@ def exclude_recorded(names: list[str], runs: list[str],
     return [n for n in names if n not in recorded]
 
 
-def plan_repair(source, context, limit: int) -> tuple[list[str], dict]:
+CLICHES = (
+    "we refine", "we have spent", "the work is", "we have tuned", "we are not",
+    "this effort", "it is not", "the work builds",
+)
+
+
+def cliche_problems(results: dict) -> dict[str, list]:
+    """Drafts that open the same way as hundreds of others.
+
+    Deliberately a *repair* reason and not a gate rule: a gate judges one entry
+    and cannot see that 99 descriptions start "We refine the ...", but shipping
+    that is the "one author on one afternoon" complaint the phase exists to
+    fix. Base game: 0 of 60 descriptions open with any of these (notes row 64).
+    """
+    groups: dict[str, list[str]] = {}
+    for name, (result, problems) in results.items():
+        if problems:
+            continue
+        text = ((result.get("candidate") or {}).get("description")
+                or "").lower()
+        for phrase in CLICHES:
+            if text.startswith(phrase):
+                groups.setdefault(phrase, []).append(name)
+                break
+    out = {}
+    for phrase, names in groups.items():
+        if len(names) < 20:
+            continue
+        for name in names:
+            out.setdefault(name, []).append({
+                "rule": "S6",
+                "message": f"description opens with {phrase!r}, the same "
+                           f"opening as {len(names) - 1} other entries",
+            })
+    return out
+
+
+def plan_repair(source, context, limit: int,
+                deslop: bool = False) -> tuple[list[str], dict]:
     """What a repair pass would attempt, and what to tell the model about it.
 
     The complaints are re-graded rather than read from the run: a draft that
@@ -574,6 +618,14 @@ def plan_repair(source, context, limit: int) -> tuple[list[str], dict]:
     verdict wastes the call.
     """
     reasons = rejected_with_reasons(source, context)
+    if deslop:
+        results = {}
+        for name in source.manifest["items"]:
+            result = source.result(name)
+            if result:
+                results[name] = (result, reasons.get(name, []))
+        for name, problems in cliche_problems(results).items():
+            reasons.setdefault(name, []).extend(problems)
     rejected = list(reasons)[: max(limit, 0)]
     previous_map = {}
     for name in rejected:
@@ -598,7 +650,8 @@ def prepare(args, context, model, reviews: str, parser):
         if source is None:
             parser.error("no run to repair")
         rejected_all = rejected_items(source, context)
-        names, previous_map = plan_repair(source, context, args.limit)
+        names, previous_map = plan_repair(source, context, args.limit,
+                                          args.deslop)
         if not names:
             print(f"nothing to repair in {os.path.basename(source.root)}")
             return None
@@ -711,6 +764,9 @@ def main(
     parser.add_argument("--exclude", action="append", default=None,
                         metavar="RUN",
                         help="skip entries already recorded in this run")
+    parser.add_argument("--deslop", action="store_true",
+                        help="with --repair: also re-draft entries whose "
+                             "description opens like hundreds of others")
     parser.add_argument("--repair", action="store_true",
                         help="re-attempt entries that failed the gate, "
                              "showing the model what it broke")

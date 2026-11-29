@@ -1,3 +1,31 @@
+## v2.28.0 — 2026-11-28
+
+The batch finished, and it reads like one author.
+
+**305 of 1,011 descriptions open with one of six phrases**: "We refine the …"
+(99), "We have spent …" (75), "The work is …" (56), "We have tuned …" (30),
+"We are not …" (24), "The work builds …" (21). The base game opens **0 of 60**
+descriptions with any of them, so this is not house style, it is a habit of one
+model over one night — exactly the "one author on one afternoon" complaint this
+phase exists to answer, and invisible to a gate that judges one entry at a time.
+
+Three pieces, deliberately separated by cost:
+
+* `review --openings N` measures it — which phrases, how many, and with `--md`
+  the entries themselves.
+* `describe --repair --deslop` fixes it through the machinery that already
+  exists: the cliché becomes a synthesised `S6` reason naming the phrase and how
+  many peers share it. It fires only at 20+ entries, because one sentence
+  opening "We refine the …" is a sentence.
+* The prompt now carries the measured list with its counts, so a new run starts
+  varied instead of inheriting the habit.
+
+It is *not* a gate rule: that would refuse a quarter of the batch at the door
+over a judgement call, and re-drafting 305 entries costs 5-6 hours of the
+endpoint. That decision belongs to the reviewer, with the number in hand.
+
+Notes row 64.
+
 ## v2.27.0 — 2026-11-28
 
 The ladders needed a number, and the tier rule had taken it away.

@@ -1667,3 +1667,48 @@ def test_t1_matches_whole_words_not_substrings():
                                        "A judgement-led survey.", leaked,
                                        facts="")
     ]
+
+
+def test_openings_report_counts_a_habit_across_the_batch():
+    """A gate judges one entry; only a batch view sees 99 openings alike.
+
+    Measured in the 1,044-entry run: 305 descriptions opened with one of six
+    phrases the base game never uses (0 of 60). That is the "one author on one
+    afternoon" complaint, so it needs a number, not a feeling (notes row 64).
+    """
+    review = _load("review_under_test", REPO / "scripts" / "analysis"
+                   / "review.py")
+    items = [
+        {"dataName": f"Project_{n}", "verdict": "pass",
+         "candidate": {"description":
+                       "We refine the ore curve.<br/><br/>More."}}
+        for n in range(3)
+    ] + [{"dataName": "Project_Other", "verdict": "pass",
+          "candidate": {"description":
+                        "A bridge of steel across the strait."}}]
+    groups = review.openings_report(items, 2)
+    assert len(groups) == 1
+    phrase, names = groups[0]
+    assert phrase == "we refine" and len(names) == 3
+    assert review.openings_report(items, 5) == [], "the threshold is honoured"
+    mixed = [dict(i, verdict="fail") for i in items[:3]]
+    assert review.openings_report(mixed, 2) == [], \
+        "only accepted drafts count"
+
+
+def test_deslop_repairs_a_habit_only_at_scale(describe):
+    """One entry opening "We refine the ..." is a sentence, not a defect.
+
+    The repair reason exists for the twenty-ninth, so the threshold is the
+    point: below it, re-drafting would burn a call on nothing (notes row 64).
+    """
+    def result(n):
+        return {"verdict": "pass",
+                "candidate": {"description": f"We refine the seam {n}."}}
+    many = {f"P{n}": (result(n), []) for n in range(21)}
+    problems = describe.cliche_problems(many)
+    assert len(problems) == 21
+    assert problems["P0"][0]["rule"] == "S6"
+    assert "20 other entries" in problems["P0"][0]["message"]
+    few = {f"P{n}": (result(n), []) for n in range(3)}
+    assert describe.cliche_problems(few) == {}

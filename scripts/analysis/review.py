@@ -79,6 +79,38 @@ def drift(items: list[dict]) -> dict:
     }
 
 
+CLICHES = (
+    "we refine", "we have spent", "the work is", "we have tuned",
+    "we are not", "this effort", "it is not", "the work builds",
+)
+
+
+def openings_report(items: list[dict],
+                    threshold: int) -> list[tuple[str, list]]:
+    """Description openings shared by `threshold` or more entries.
+
+    A gate sees one entry at a time, so it cannot know that 99 descriptions
+    open the same way; this is the batch-level view. The base game opens 0 of
+    60 descriptions with any phrase in CLICHES, which is what makes the
+    measurement actionable rather than a matter of taste (notes row 64).
+    """
+    groups: dict[str, list] = {}
+    for item in items:
+        if item.get("verdict") != "pass":
+            continue
+        text = ((item.get("candidate") or {}).get("description")
+                or "").lower()
+        for phrase in CLICHES:
+            if text.startswith(phrase):
+                groups.setdefault(phrase, []).append(item["dataName"])
+                break
+    return sorted(
+        ((phrase, names) for phrase, names in groups.items()
+         if len(names) >= threshold),
+        key=lambda pair: -len(pair[1]),
+    )
+
+
 def render_markdown(items: list[dict], stats: dict, title: str) -> str:
     lines = [f"# {title}", "", "## Batch drift", ""]
     lines.append(
@@ -127,6 +159,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="only entries with drift flags")
     parser.add_argument("--failed", action="store_true",
                         help="only entries that failed the gate")
+    parser.add_argument("--openings", type=int, default=0, metavar="N",
+                        help="list descriptions whose opening is shared by N "
+                             "or more entries")
     parser.add_argument("--recheck", action="store_true",
                         help="re-grade every draft with the current rules")
     parser.add_argument("--md", action="store_true",
@@ -144,6 +179,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     items = load_items(run)
+    if args.openings:
+        groups = openings_report(items, args.openings)
+        total = sum(len(names) for _, names in groups)
+        print(f"{total} descriptions share an opening with "
+              f">={args.openings} others")
+        for phrase, names in groups:
+            print(f"  {len(names):4}  open with {phrase!r}")
+            if args.md:
+                for name in names:
+                    print(f"        {name}")
+        return 0
     if args.recheck:
         import bundle as bundle_module
         context = bundle_module.Context()
