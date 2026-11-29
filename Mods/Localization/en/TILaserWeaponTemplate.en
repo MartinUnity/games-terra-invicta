@@ -41,10 +41,6 @@ TILaserWeaponTemplate.description.40cmUVArcLaserBattery_RapidFire=Rapid-fire ult
 TILaserWeaponTemplate.displayName.40cmUVPhaserBattery_RapidFire=40cm UV Phaser Battery Rapid Fire
 TILaserWeaponTemplate.description.40cmUVPhaserBattery_RapidFire=Hull-mounted rapid-fire ultraviolet phaser battery for sustained attack, fitting a single hull.
 
-TILaserWeaponTemplate.displayName.2048cmBaseVioletLaserCannon=2048 cm Base Violet Laser Cannon
-TILaserWeaponTemplate.description.2048cmBaseVioletLaserCannon=Violet laser cannon for base defense, firing powerful beams against incoming threats to protect critical infrastructure.
-TILaserWeaponTemplate.displayName.4096cmBaseVioletLaserCannon=4096 cm Base Violet Laser Cannon
-TILaserWeaponTemplate.description.4096cmBaseVioletLaserCannon=A heavy violet laser cannon for base defense, firing powerful beams against incoming threats.
 
 TILaserWeaponTemplate.displayName.480cmIRArcLaserCannon_RapidFire=480cm IR Arc Laser Cannon Rapid Fire
 TILaserWeaponTemplate.description.480cmIRArcLaserCannon_RapidFire=Rapid-fire infrared arc laser cannon for attack, mounted on nose vertical mounts and suited to high-energy shots against targets in the attack mode.

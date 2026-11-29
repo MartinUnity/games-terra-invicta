@@ -4273,49 +4273,6 @@
     "resourcesGranted": []
   },
   {
-    "friendlyName": "2048 cm Base Defense Violet Laser Cannon",
-    "dataName": "Project_2048cmBaseVioletLaserCannon",
-    "description": "We build the 2048 cm violet laser cannon for the defense of a planetary base, where its beam is meant to meet incoming threats before they reach the ground. It is a formidable addition to any planetary defense system, providing unparalleled firepower and range to safeguard critical infrastructure and population centers from spaceborne attacks.<br/><br/>The weapon is built around a single colossal beam rather than a magazine of projectiles, so its value lies in the scale of the threat it can answer. Mounted on base defense, it is meant to stand as the blunt edge of our shield against spaceborne attacks, holding the line where smaller systems cannot.",
-    "techCategory": "MilitaryScience",
-    "AI_techRole": "None",
-    "AI_criticalTech": false,
-    "AI_projectRole": "MilitaryEnhancement",
-    "researchCost": 9000,
-    "prereqs": [
-      "AdvancedMissileWarfareDoctrine"
-    ],
-    "effects": [],
-    "oneTimeGlobally": false,
-    "repeatable": false,
-    "factionAvailableChance": 100,
-    "initialUnlockChance": 5,
-    "deltaUnlockChance": 5,
-    "maxUnlockChance": 100,
-    "resourcesGranted": []
-  },
-  {
-    "friendlyName": "4096 cm Gigantic Base Violet Laser Cannon",
-    "dataName": "Project_4096cmBaseVioletLaserCannon",
-    "description": "We mount this 4096 cm violet laser cannon as a base defense instrument, built to answer incoming threats with sustained firepower rather than piecemeal fire. Its beam is tuned to the violet band, and its reach is meant to cover the approaches that matter most to a protected installation.<br/><br/>The weapon is intended to stand with the planetary defense system as a formidable addition: unparalleled firepower and range for safeguarding critical infrastructure and population centers from spaceborne attacks. It is not a mobile ship-mounted weapon; it is a fixed, colossal instrument for holding the line at the ground.",
-    "techCategory": "MilitaryScience",
-    "AI_techRole": "None",
-    "AI_criticalTech": false,
-    "AI_projectRole": "MilitaryEnhancement",
-    "researchCost": 32000,
-    "prereqs": [
-      "Project_2048cmBaseVioletLaserCannon",
-      "NetworkedGlobalDefense"
-    ],
-    "effects": [],
-    "oneTimeGlobally": false,
-    "repeatable": false,
-    "factionAvailableChance": 100,
-    "initialUnlockChance": 5,
-    "deltaUnlockChance": 5,
-    "maxUnlockChance": 100,
-    "resourcesGranted": []
-  },
-  {
     "friendlyName": "480 cm IR Arc Laser Cannon Rapid Fire",
     "dataName": "Project_480cmIRArcLaserCannon_RapidFire",
     "description": "We adapt the arc-laser design and rapid-fire battery into a 480 cm infrared cannon intended for defensive engagement against quick targets. The infrared wavelength and arc-laser efficiency let the weapon hold its output while the rapid-fire cycle shortens the interval between shots, so the cannon can answer agile threats without waiting for a long recharge.<br/><br/>This is not a long-range siege weapon; it is a fast-response instrument for the nose of a warship, built to keep a moving contact under repeated fire. The rapid-fire version trades range and efficiency for speed, and that trade is deliberate: it gives us a defensive battery that can keep pace with targets that do not give us time to aim.",

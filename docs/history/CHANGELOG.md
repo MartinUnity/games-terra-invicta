@@ -1,3 +1,26 @@
+## v2.51.0 — 2026-11-29
+
+The two oversized station lasers are gone, and the reason they failed is
+written down.
+
+`2048cmBaseVioletLaserCannon` and `4096cmBaseVioletLaserCannon` were an attempt
+at a weapon only a large planetary defense station could carry: 500 and 1,000
+MJ, and a mass pushed to 9.5 and 14.5 million tons to keep the AI from fitting
+them to hulls. It did not work in game. The 4096 cm one still declared the ship
+mount `FourHull`, so it was fittable to a hull at all, and mass alone does not
+dissuade the design AI. Both are deleted with their localization, and with the
+two projects whose only job was to unlock them (9,000 and 32,000 research, no
+effects): 10 entries of dead weight.
+
+What they were for is still wanted — a laser too large for a ship, mounted on
+the T4/T5 defense stations the mod never got to build — so that is backlog #37,
+with the two failed mechanisms recorded so v3 does not repeat them.
+
+The mod now ships 1,137 projects (1,126 of its own plus the 11 base overrides);
+`docs/MODULES.md` and the queue test carry the new count.
+
+Notes row 90.
+
 ## v2.50.0 — 2026-11-29
 
 The early point-defense stopgap is a real entry now, and two name collisions

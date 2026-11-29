@@ -53,7 +53,7 @@ part of backlog items #7 and #11.
 
 ### `Mods/TIProjectTemplate.json`
 
-| Role | The research tree: 1139 entries. ✓ (row 1) |
+| Role | The research tree: 1137 entries. ✓ (row 1) |
 |---|---|
 | Loads | All of it at once; nothing partial. |
 | Owns | Project identity (`dataName`), cost, prereq graph, effects granted. |
@@ -64,7 +64,7 @@ part of backlog items #7 and #11.
 #### Project field reference
 
 Folded in from the deleted `docs/adding_projects.md`. Required = present
-on all 1139 entries; *near-universal* = 1128 (see row 12); *optional* =
+on all 1137 entries; *near-universal* = 1126 (see row 12); *optional* =
 proven in use but not everywhere.
 
 | Field | Req | Meaning |
@@ -100,7 +100,7 @@ proven in use but not everywhere.
 
 Resolve every `prereqs` entry against the union of:
 
-1. mod projects — `Mods/TIProjectTemplate.json` (1139)
+1. mod projects — `Mods/TIProjectTemplate.json` (1137)
 2. mod tech gates — `Mods/TITechTemplate.json` (25)
 3. base-game projects — `Game-ModsDir/TIProjectTemplate.json` (750)
 4. base-game techs — `Game-ModsDir/TITechTemplate.json` (149)

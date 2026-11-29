@@ -976,7 +976,9 @@ def test_describe_all_queues_only_mod_authored_entries(describe, tmp_path):
     bundle_module = sys.modules["bundle"]
     context = bundle_module.Context()
     names = context.mod_names()
-    assert len(context.mod_projects) == 1139
+    # 1,137 since v2.51.0 deleted the two oversized station lasers and the
+    # projects that only unlocked them (notes row 90).
+    assert len(context.mod_projects) == 1137
     assert len(context.mod_techs) == 25
     assert len(names) == len(context.mod_projects) + len(context.mod_techs)
     base_only = set(context.projects) - set(context.mod_projects)
