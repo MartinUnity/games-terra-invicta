@@ -93,8 +93,19 @@ TASK_VERBS = (
 # the base game labels successive hardware models (48 of 70 magnetic gun
 # names), and `30mm`/`2048 cm` are calibres, so both are designations (notes
 # row 61).
+#
+# `x1`..`x6` is the third one: a hardpoint count, and it scales the machine it
+# counts. Measured on the mod's drives -- `PebbleBedTorchx1` 450 kN, `x2`
+# 900 kN, `x6` 2.7 MN, and `QuantumFluxAccelerator_Mk5x1` 88,128 N against
+# `Mk5x6` 528,768 N -- so the digit names the fit, not a spec sheet. Without
+# this allowance `T2` refused 120 hardware entries in one batch, every one of
+# them for keeping the count its shipped name already carries (notes row 67).
 DESIGNATION = re.compile(
-    r"(?:Mk|MRK|Mark)\s*\d+|\d+\s*(?:mm|cm|km|MW|GW|kW|MJ|GJ|kg|kps|tons|m)\b",
+    # Mk4, "Mk 4 x5" and the closed-up "Mk4x5" are one label: the mark and the
+    # hardpoint count always travel together.
+    r"(?:Mk|MRK|Mark)\s*\d+(?:\s*x\s*\d+)?"
+    r"|\d+\s*(?:mm|cm|km|MW|GW|kW|MJ|GJ|kg|kps|tons|m)\b"
+    r"|\bx\s*\d+\b",
     re.IGNORECASE,
 )
 

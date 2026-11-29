@@ -1328,6 +1328,31 @@ def test_t4_strips_a_two_character_designation_but_not_a_decimal():
     ]
 
 
+def test_t2_allows_a_hardpoint_count_in_the_name():
+    """`x1`..`x6` says how many units share the mount, and it scales them.
+
+    Measured on the mod's drives: `PebbleBedTorchx1` is 450 kN, `x2` 900 kN,
+    `x6` 2.7 MN; `QuantumFluxAccelerator_Mk5x1` is 88,128 N against 528,768 N
+    for `Mk5x6`. The count is therefore part of the machine's name, and a
+    draft that keeps it is not inventing a figure. Counting it as one refused
+    67 of 68 `T2` failures in the first 164 hardware attempts, every time for
+    a name the mod already ships -- and the one leftover was `Mk4x5`, the
+    closed-up spelling of the same label.
+    """
+    style = _load("style_under_test8", STYLE)
+    line = "A pebble-bed fusion torch that trades fuel for enormous thrust."
+    for name in ("Pebble Bed Torch x1", "Quantum Cascade Drive Mk1 x1",
+                 "Quantum Flux Accelerator Mk4x5"):
+        problems = style.check(name, None, line, facts="thrust 450000 EV 2500",
+                               summary_required=False, shape="line")
+        assert not [p for p in problems if p["rule"] == "T2"], (name, problems)
+    # A figure that is not a label is still an invented statistic.
+    invented = style.check("Pebble Bed Torch 4000", None, line,
+                           facts="thrust 450000 EV 2500",
+                           summary_required=False, shape="line")
+    assert "T2" in [p["rule"] for p in invented], invented
+
+
 @pytest.fixture(scope="module")
 def context():
     """One merged `Context` for the tests that need real data."""

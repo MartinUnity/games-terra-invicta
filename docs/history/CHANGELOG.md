@@ -1,3 +1,21 @@
+## v2.31.0 — 2026-11-29
+
+A hardpoint count is a name, not an invented figure.
+
+**67 of the first 164 hardware drafts failed `T2` — "displayName states
+number(s) absent from the facts" — and every one of them for keeping the count
+its shipped name already carries.** `PebbleBedTorchx1` … `x6`,
+`QuantumFluxAccelerator_Mk5x1` … `Mk6x6`: the `xN` is a hardpoint count, and it
+scales the machine it counts (450 kN, 900 kN, 2.7 MN; 88,128 N against 528,768 N
+for six). `T2` was reading a truthfully-named drive as a spec sheet.
+
+`DESIGNATION` already exempts `Mk1`/`Mk2` for exactly this reason, so `x1`..`x6`
+joins it, including the closed-up `Mk4x5` spelling that survived `Mk`-stripping
+as a bare `x5`. The allowance is narrow: a figure that is not a label
+("Pebble Bed Torch 4000") still fails, and a test pins both sides.
+
+Notes row 67.
+
 ## v2.30.0 — 2026-11-28
 
 A dead proxy must not eat the batch.
