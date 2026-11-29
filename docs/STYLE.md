@@ -40,12 +40,32 @@ Ids are stable; the gate reports them verbatim, so a reviewer can look one up.
 | `T1` | all three | No internal vocabulary: `multiplier`, `effect`, `contexts`, `alien hate`, `dataName`, `techCategory`, `researchCost`, `factionAvailableChance`, "as an AI", … |
 | `T2` | all three | No number that is absent from the facts. The bundle is the only source of truth for digits, which is how "cuts the signal by 28%" is caught even when 28 is correct arithmetic |
 | `T3` | all three | No double spaces |
+| `N9`–`N12` | displayName | Needs data the text cannot carry: not a name another entry already uses (`N9`), a ladder rung ends with the mark its `dataName` records (`N10`), no retired nickname (`N11`), **and not the label of an effect the entry grants** (`N12`) |
 
 `D0` is a scope rule rather than a check: **a description is needed when the
 entry unlocks something concrete or has effects** (`style.description_needed`).
 Pure percentage bonuses keep a summary only. On the current data that reserves
 descriptions for the projects where a paragraph carries information — the same
 choice the base game made 59 times out of 754.
+
+## A name may describe an outcome; it may not be the bonus
+
+`N12` refuses a display name that is, after folding, the label of one of the
+entry's own effects: "Ship Laser Damage" on a project that grants
+`ShipLaserDamage`, "Particle Laser Damage", "Build Army Priority". Seven
+entries shipped that way, and the failure mode is worse than dull prose — a
+name taken from an effect *follows the effect when the effect moves*. That is
+how five projects ended up called things like "Magnetic Weapons Damage" while
+granting laser damage, which took a whole pass to untangle (v2.44.0).
+
+Effect contexts abbreviate ("ShipMagDamage", `ConvMissile`), so the comparison
+spells the shorthand out on both sides before folding: `shipboard` → `ship`,
+`mag` → `magnetic`, `conv` → `conventional`.
+
+The line is *the bonus's own label*, not statistics in general. "Asteroid
+Yield", "Aristocratic Yield" and "Administrative Efficiency" name a programme
+and read perfectly well in a research list, so they are not flagged: a name may
+describe an outcome, it may not be the name of the number.
 
 ## Names are decided by data, not by the writer
 

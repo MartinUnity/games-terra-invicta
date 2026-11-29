@@ -2212,3 +2212,43 @@ def test_a_block_starts_at_its_brace_not_its_dataname(apply_module):
     assert parsed[1]["description"] == "Second prose."
     assert "description" not in parsed[0]
     assert list(parsed[1]) == ["friendlyName", "dataName", "description"]
+
+
+def test_gate_refuses_a_name_that_is_the_bonus_it_grants(context):
+    """A name says what the thing is; `N12` refuses its own effect label.
+
+    Five projects shipped named after the effect underneath them ("Ship Laser
+    Damage"), which is how a laser project came to be *called* magnetic damage
+    in v2.44.0: a name taken from an effect follows the effect when the effect
+    moves. The measure is the entry's own `affects`, and the comparison undoes
+    the shorthand effect contexts use (`ShipMagDamage` -> "ship mag damage").
+    """
+    bundle = context.bundle("Project_Celestial_Forge")
+    prose = {
+        "summary": "A forge that focuses laser light to one cutting edge.",
+        "description": None,
+    }
+    shipped = context.grade(
+        "Project_Celestial_Forge", bundle,
+        {"displayName": "Ship Laser Damage", **prose},
+    )
+    assert "N12" in [p["rule"] for p in shipped], shipped
+    assert "not the bonus" in next(
+        p["message"] for p in shipped if p["rule"] == "N12"
+    )
+
+    renamed = context.grade(
+        "Project_Celestial_Forge", bundle,
+        {"displayName": "Celestial Forge", **prose},
+    )
+    assert "N12" not in [p["rule"] for p in renamed], renamed
+
+    # Shorthand is undone on both sides, or "Shipboard" vs "Ship Mag" misses.
+    magnetic = context.bundle("Project_Advanced_Armament_Technology")
+    assert context.effect_label_clash(
+        "Shipboard Magnetic Damage", magnetic["affects"]
+    )
+    # A name may describe an outcome; it may not be the bonus's own label.
+    assert context.effect_label_clash(
+        "Asteroid Yield", context.bundle("Project_Asteroid_Yield")["affects"]
+    ) is None

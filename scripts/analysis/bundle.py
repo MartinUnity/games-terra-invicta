@@ -899,7 +899,34 @@ class Context:
                 "rule": "N9",
                 "message": f"displayName is already used by {clash}",
             })
+        # N12: a name states what the thing *is*; it may not be the label of
+        # the bonus it grants. Five project names were the effect underneath
+        # them ("Ship Laser Damage", "Particle Laser Damage"), which is also
+        # why the five mis-assigned magnetic projects were renamed (v2.44.0)
+        # -- a name taken from an effect follows the effect when it moves.
+        named_after = self.effect_label_clash(proposed, bundle.get("affects"))
+        if named_after:
+            problems.append({
+                "rule": "N12",
+                "message": (
+                    f"displayName is the label of an effect it grants "
+                    f"({named_after!r}); name the thing, not the bonus"
+                ),
+            })
         return problems
+
+    def effect_label_clash(self, proposed: str,
+                           affects: list[str] | None) -> str | None:
+        """Which granted effect label this name is, if it is one."""
+        folded = style_module.fold_name(proposed)
+        if not folded:
+            return None
+        wanted = style_module.effect_label(folded)
+        for label in affects or []:
+            candidate = style_module.fold_name(label)
+            if candidate and style_module.effect_label(candidate) == wanted:
+                return label
+        return None
 
     def recheck(self, item: dict) -> list[dict]:
         """Grade a stored draft under the rules as they are *now*.

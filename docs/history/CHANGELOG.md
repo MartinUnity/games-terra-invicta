@@ -1,3 +1,30 @@
+## v2.52.0 — 2026-11-29
+
+`N12`: a name may describe an outcome, it may not be the bonus's own label.
+
+Seven entries are named after the effect underneath them — `Project_Celestial_
+Forge` is "Ship Laser Damage", `Project_Orbital_Drill_Array` is "Particle Laser
+Damage", `Project_Advanced_Armament_Technology` is "Shipboard Magnetic Damage",
+plus `Project_Laser_Cutting_Cannons`, `Project_Galactic_Ore_Harvest`,
+`Project_Planetary_Prospector` and `Project_Spoils_Priority`.
+
+The cost of that is not dull prose, it is drift: a name taken from an effect
+follows the effect when the effect moves. That is exactly how five projects came
+to be called "Magnetic Weapons Damage" while granting laser damage, which took
+the whole v2.44.0 pass to untangle.
+
+`N12` reads the entry's own `affects`, folds both sides, and spells out the
+shorthand the effect contexts abbreviate (`shipboard` → `ship`, `mag` →
+`magnetic`, `conv` → `conventional`) — without that last part "Shipboard
+Magnetic Damage" misses "Ship Mag Damage". The rule is deliberately narrow: it
+is the *label of the bonus*, not statistics in general, so "Asteroid Yield",
+"Aristocratic Yield" and "Administrative Efficiency" stay unflagged.
+
+The seven themselves are re-drafted separately; the rule is what stops the next
+drafting pass producing more of them.
+
+Notes row 91.
+
 ## v2.51.0 — 2026-11-29
 
 The two oversized station lasers are gone, and the reason they failed is

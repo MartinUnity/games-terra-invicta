@@ -86,6 +86,23 @@ BANNED_TERMS = (
 # it back (notes row 73).
 RETIRED_NAMES = ("maelstrom",)
 
+# Effect names carry shorthand that a display name spells out: a context is
+# `ShipMagDamage`, which humanises to "Ship Mag Damage", while the entry that
+# grants it was shown as "Shipboard Magnetic Damage". Folding the two means
+# undoing the shorthand on both sides before comparing (rule `N12`).
+EFFECT_LABEL_SHORTHAND = {
+    "shipboard": "ship",
+    "mag": "magnetic",
+    "conv": "conventional",
+}
+
+
+def effect_label(folded: str) -> str:
+    """One effect label reduced to what it says, shorthand spelled out."""
+    return " ".join(EFFECT_LABEL_SHORTHAND.get(word, word)
+                    for word in folded.split())
+
+
 TASK_VERBS = (
     "Develop", "Develops", "Improve", "Improves", "Increase", "Increases",
     "Automate", "Automates", "Build", "Builds", "Research", "Researches",
