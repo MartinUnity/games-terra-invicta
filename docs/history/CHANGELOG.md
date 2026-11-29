@@ -1,3 +1,36 @@
+## v2.50.0 — 2026-11-29
+
+The early point-defense stopgap is a real entry now, and two name collisions
+are gone.
+
+`Project_PointDefenseArray_T0` exists because a 10%-speed game hands the
+factions warships long before the first real Point Defense Array can be
+researched, which left every early base and mine to be picked off by a single
+raider. The project was already cheap, already had one prerequisite
+(`OrbitalShipbuilding`) and the module it unlocks already sits at a quarter of
+the base array's strength — but it displayed the *base project's* name ("Point
+Defense Array"), it only rolled for availability (`initialUnlockChance: 0`,
+`deltaUnlockChance: 50`, so it could simply never appear), and its description
+promised an automatic upgrade the module does not have.
+
+It now reads **"Early Point Defense Array"**, is offered outright at 100%, and
+its prose says what it is: a stopgap that makes an undefended hab a bad trade
+for a lone raider, and the draft the full array is developed from.
+
+The rename map was refusing on three entries. One was that name; the other two
+were pairs whose names fold together — `AquaGenesis`/`Aqua Genesis` and
+`XenoCognition`/`Xeno-Cognition`. Neither pair is a ladder: they are two of
+thirty-one water-mining projects and two of twenty research-boost projects. The
+compressed spelling lost in both cases, to "Genesis Waterworks" and "Xeno
+Cognition Archive", because every neighbour in both families is written as
+words.
+
+`tiv rename-datanames` also learnt that an apostrophe is part of a word, not a
+separator, so "Citizen's Accord" becomes `Project_CitizensAccord` rather than
+`CitizenSAccord` — 19 entries carry one.
+
+Notes row 89.
+
 ## v2.49.0 — 2026-11-29
 
 The rename tool, and the three entries it refuses to rename.

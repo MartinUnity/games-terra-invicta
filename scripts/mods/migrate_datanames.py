@@ -76,6 +76,9 @@ def slug(display_name: str) -> str:
     text = (display_name or "").strip()
     if not text:
         return ""
+    # An apostrophe is part of the word, not a separator: "Citizen's Accord"
+    # is CitizensAccord, not CitizenSAccord. Both typographic forms appear.
+    text = text.replace("\u2019", "").replace("'", "")
     # A trailing qualifier after a dash is a variant, and keeps its separator
     # so the name stays readable at a glance.
     main, _, tail = text.partition(" - ")
