@@ -1,3 +1,23 @@
+## v2.29.0 — 2026-11-28
+
+One gate, one place, before the hardware batch could waste the afternoon.
+
+**Five correct hardware entries failed the moment the batch started.** `S1`
+("summary is empty") and `D2` ("description 118 characters outside 250-1200")
+on "140mm Tungsten Autocannon — Hull-mounted autocannon firing tungsten rounds
+at high velocity", which is almost exactly the base game's own shape for a gun.
+The cause was two copies of the shape decision: the hardware rules had been
+added to `recheck` but not to the live gate, so the run judged hardware as a
+project while the reviewer judged it as hardware.
+
+`Context.grade()` is now the only place those flags are decided — summary
+required or not, one line or 2-3 paragraphs — and the runner, `recheck` and
+`apply` all call it. A test grades one draft both ways and asserts they agree,
+because a divergence between what a run records and what the reviewer computes
+is invisible until it costs a batch.
+
+Notes row 65.
+
 ## v2.28.0 — 2026-11-28
 
 The batch finished, and it reads like one author.

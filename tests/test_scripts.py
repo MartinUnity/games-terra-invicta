@@ -1712,3 +1712,26 @@ def test_deslop_repairs_a_habit_only_at_scale(describe):
     assert "20 other entries" in problems["P0"][0]["message"]
     few = {f"P{n}": (result(n), []) for n in range(3)}
     assert describe.cliche_problems(few) == {}
+
+
+def test_live_grading_and_recheck_agree_on_shape(context):
+    """One decision, one place: the live gate and the reviewer must match.
+
+    They disagreed once: hardware was graded by project rules live (`S1`
+    "summary missing", `D2` "too short") while `recheck` used the hardware
+    shape, so five correct entries failed and then passed a re-grade
+    (notes row 65).
+    """
+    bundle = context.hardware_bundle("140mmTungstenAutocannon_ETC")
+    candidate = {
+        "displayName": "140mm Tungsten Autocannon",
+        "description": "Hull-mounted autocannon firing tungsten rounds at "
+                       "high velocity for improved armour penetration.",
+    }
+    live = context.grade("140mmTungstenAutocannon_ETC", bundle, candidate)
+    stored = context.recheck({
+        "dataName": "140mmTungstenAutocannon_ETC",
+        "bundle": bundle, "candidate": candidate,
+    })
+    assert live == stored == [], (live, stored)
+    assert not [p for p in live if p["rule"] in ("S1", "D2")], live

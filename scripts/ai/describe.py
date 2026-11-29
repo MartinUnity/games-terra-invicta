@@ -354,30 +354,16 @@ def process_one(
         run.record(name, payload)
         return payload
 
-    problems = style_module.check(
-        answer.get("displayName"),
-        answer.get("summary"),
-        answer.get("description"),
-        facts=context.facts_text(bundle),
-        description_required=(
-            bundle.get("description_needed", False)
-            or bundle.get("kind") == "tech"
-        ),
-    )
-    # N9: a name has to be the entry's own. The mod ships 1,153 projects and
-    # techs with 0 duplicate names; drafts spread across runs are not compared
-    # by the shipped data, so the registry of today's candidates is consulted
-    # too (notes row 56).
+    # `grade` covers the shipped text; the registry of names drafted so far in
+    # this run is the half only the runner can see (notes row 56).
+    problems = context.grade(name, bundle, answer)
     proposed = (answer.get("displayName") or "").strip()
-    if proposed:
-        clash = context.name_collision(name, proposed)
-        if not clash and taken:
-            other = taken.get(style_module.fold_name(proposed))
-            clash = other if other and other != name else None
-        if clash:
+    if proposed and taken:
+        other = taken.get(style_module.fold_name(proposed))
+        if other and other != name:
             problems.append({
                 "rule": "N9",
-                "message": f"displayName is already used by {clash}",
+                "message": f"displayName is already used by {other}",
             })
     flags = []
     current_name = (bundle.get("current") or {}).get("displayName") or ""

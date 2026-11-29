@@ -751,16 +751,17 @@ class Context:
                 return other
         return None
 
-    def recheck(self, item: dict) -> list[dict]:
-        """Grade a stored draft under the rules as they are *now*.
+    def grade(self, name: str, bundle: dict,
+              candidate: dict) -> list[dict]:
+        """Grade one draft. The single place the gate's flags are decided.
 
-        A run records the verdict its gate gave at the time. The rules move --
-        `N7`, `N8` and the `T4` own-name allowance all arrived after the first
-        bulk entries were graded -- so "how much residue is left" has to be
-        asked of today's gate, not of a verdict written this morning.
+        Shape follows the kind: hardware shows no summary and gets one
+        sentence, a project gets a summary and 2-3 paragraphs. Two copies of
+        this decision meant the live run judged hardware by project rules and
+        failed 5 correct entries with `S1`/`D2` while `recheck` passed them
+        (notes row 65).
         """
-        bundle = item.get("bundle") or {}
-        candidate = item.get("candidate") or {}
+        hardware = bundle.get("kind") == "hardware"
         problems = style_module.check(
             candidate.get("displayName"),
             candidate.get("summary"),
@@ -770,18 +771,30 @@ class Context:
                 bundle.get("description_needed", False)
                 or bundle.get("kind") == "tech"
             ),
-            summary_required=bundle.get("kind") != "hardware",
-            shape="line" if bundle.get("kind") == "hardware" else "prose",
+            summary_required=not hardware,
+            shape="line" if hardware else "prose",
         )
         proposed = (candidate.get("displayName") or "").strip()
-        clash = self.name_collision(item.get("dataName"), proposed) \
-            if proposed else None
+        clash = self.name_collision(name, proposed) if proposed else None
         if clash:
             problems.append({
                 "rule": "N9",
                 "message": f"displayName is already used by {clash}",
             })
         return problems
+
+    def recheck(self, item: dict) -> list[dict]:
+        """Grade a stored draft under the rules as they are *now*.
+
+        A run records the verdict its gate gave at the time. The rules move --
+        `N7`, `N8` and the `T4` own-name allowance all arrived after the first
+        bulk entries were graded -- so "how much residue is left" has to be
+        asked of today's gate, not of a verdict written this morning.
+        """
+        return self.grade(
+            item.get("dataName"), item.get("bundle") or {},
+            item.get("candidate") or {},
+        )
 
     def facts_text(self, bundle: dict) -> str:
         """Every number a truthful entry may quote, as one string."""
