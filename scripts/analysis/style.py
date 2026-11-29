@@ -103,6 +103,24 @@ def effect_label(folded: str) -> str:
                     for word in folded.split())
 
 
+def effect_label_clash(display_name: str, affects) -> str | None:
+    """Which of this entry's effect labels the name is, if it is one (N12).
+
+    Compares against the labels of the effects the entry *grants*, not against
+    every effect in the game: "Ship Laser Damage" is a defect on a project that
+    grants `ShipLaserDamage` and a fine name on one that does not.
+    """
+    folded = fold_name(display_name)
+    if not folded:
+        return None
+    wanted = effect_label(folded)
+    for label in affects or []:
+        candidate = fold_name(label)
+        if candidate and effect_label(candidate) == wanted:
+            return label
+    return None
+
+
 TASK_VERBS = (
     "Develop", "Develops", "Improve", "Improves", "Increase", "Increases",
     "Automate", "Automates", "Build", "Builds", "Research", "Researches",

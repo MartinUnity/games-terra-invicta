@@ -574,6 +574,20 @@ def rename_candidates(context) -> dict[str, dict]:
     for name in context.mod_names():
         current = context.in_game_name(name) or ""
         problems = style_module.check_name(current)
+        # `N12` needs the entry's own effects, which `check_name` does not
+        # take, so a name that is its own bonus's label is asked for here --
+        # the rule itself lives in one place (`Context.effect_label_clash`).
+        clash = style_module.effect_label_clash(
+            current, context.bundle(name).get("affects")
+        )
+        if clash:
+            problems = list(problems) + [{
+                "rule": "N12",
+                "message": (
+                    f"displayName is the label of an effect it grants "
+                    f"({clash!r}); name the thing, not the bonus"
+                ),
+            }]
         if problems:
             out[name] = {
                 "dataName": name,

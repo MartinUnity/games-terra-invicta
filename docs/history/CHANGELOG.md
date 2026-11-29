@@ -1,3 +1,18 @@
+## v2.53.0 — 2026-11-29
+
+The rename queue can see `N12`.
+
+`describe --rename` asks which shipped names break a rule, and it asked only
+`style.check_name` — which takes the name and the facts, not the entry's
+effects, so a name that is its own bonus's label was invisible to it. The queue
+now asks `style.effect_label_clash`, which is where the comparison moved —
+`Context.grade` calls it too, so the rule is decided once and a caller
+without a `Context` (the queue is one) can still ask it.
+
+That puts seven entries in the queue, and finds three more that fail `N5`
+(`280mm Flux Powered LIPC Autocannons`, `CP Maintenance Mastery`, `Galactic CP
+Capacity` — acronyms the game's own vocabulary is where `N5` looks for them).
+
 ## v2.52.0 — 2026-11-29
 
 `N12`: a name may describe an outcome, it may not be the bonus's own label.

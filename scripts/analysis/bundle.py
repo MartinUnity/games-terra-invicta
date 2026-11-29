@@ -916,17 +916,9 @@ class Context:
         return problems
 
     def effect_label_clash(self, proposed: str,
-                           affects: list[str] | None) -> str | None:
-        """Which granted effect label this name is, if it is one."""
-        folded = style_module.fold_name(proposed)
-        if not folded:
-            return None
-        wanted = style_module.effect_label(folded)
-        for label in affects or []:
-            candidate = style_module.fold_name(label)
-            if candidate and style_module.effect_label(candidate) == wanted:
-                return label
-        return None
+                           affects: list[str] | None = None) -> str | None:
+        """Which granted effect label this name is, if it is one (`N12`)."""
+        return style_module.effect_label_clash(proposed, affects)
 
     def recheck(self, item: dict) -> list[dict]:
         """Grade a stored draft under the rules as they are *now*.

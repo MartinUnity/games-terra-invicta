@@ -1506,6 +1506,11 @@ def test_rename_candidates_are_only_the_names_that_break_a_rule(describe,
         def in_game_name(self, name):
             return self.names[name]
 
+        def bundle(self, name):
+            # The queue also asks `N12`, which needs the entry's effects; a
+            # stub with none is the case where only the name rules apply.
+            return {"affects": []}
+
     stub = _Stub({
         "Project_Tiered": "Point Defense Array - Tier 0",
         "Project_Plain": "Signal Masking",
