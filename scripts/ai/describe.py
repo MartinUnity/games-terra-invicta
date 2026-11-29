@@ -413,7 +413,8 @@ def process_one(
     return payload
 
 
-def rejected_with_reasons(run: job_module.Run, context) -> dict[str, list]:
+def rejected_with_reasons(run: job_module.Run, context,
+                          taken: dict | None = None) -> dict[str, list]:
     """`{entry: problems}` for drafts that do not pass today's gate.
 
     Includes the sibling collisions the live run checks: a draft can be unique
@@ -427,6 +428,19 @@ def rejected_with_reasons(run: job_module.Run, context) -> dict[str, list]:
         result = run.result(name)
         if result:
             results[name] = (result, context.recheck(result))
+    # A name taken by an entry outside this run is the same defect as one
+    # taken inside it, and the live gate already refuses it that way; a repair
+    # that re-graded against shipped text alone left four collisions in place
+    # and reported "1 of 1 rejected" (notes row 70).
+    for name in list(results):
+        candidate = results[name][0].get("candidate") or {}
+        shown = candidate.get("displayName") or ""
+        other = (taken or {}).get(style_module.fold_name(shown))
+        if shown and other and other != name:
+            results[name][1].append({
+                "rule": "N9",
+                "message": f"displayName is already used by {other}",
+            })
     duplicates = style_module.duplicate_names([
         (name,
          (results[name][0].get("candidate") or {}).get("displayName") or "",
@@ -447,7 +461,8 @@ def rejected_with_reasons(run: job_module.Run, context) -> dict[str, list]:
     return out
 
 
-def rejected_items(run: job_module.Run, context=None) -> list[str]:
+def rejected_items(run: job_module.Run, context=None,
+                   taken: dict | None = None) -> list[str]:
     """Entries that do not pass the gate *as it is now*.
 
     Re-graded rather than trusted: the recorded verdict is from the rules of
@@ -456,7 +471,7 @@ def rejected_items(run: job_module.Run, context=None) -> list[str]:
     leave a draft in place that today's gate rejects.
     """
     if context is not None:
-        return list(rejected_with_reasons(run, context))
+        return list(rejected_with_reasons(run, context, taken))
     out = []
     for name in run.manifest["items"]:
         result = run.result(name) or {}
@@ -610,15 +625,15 @@ def cliche_problems(results: dict) -> dict[str, list]:
     return out
 
 
-def plan_repair(source, context, limit: int,
-                deslop: bool = False) -> tuple[list[str], dict]:
+def plan_repair(source, context, limit: int, deslop: bool = False,
+                taken: dict | None = None) -> tuple[list[str], dict]:
     """What a repair pass would attempt, and what to tell the model about it.
 
     The complaints are re-graded rather than read from the run: a draft that
     passed `style-v12` can fail `style-v14`, and handing the model yesterday's
     verdict wastes the call.
     """
-    reasons = rejected_with_reasons(source, context)
+    reasons = rejected_with_reasons(source, context, taken)
     if deslop:
         results = {}
         for name in source.manifest["items"]:
@@ -636,7 +651,7 @@ def plan_repair(source, context, limit: int,
     return rejected, previous_map
 
 
-def prepare(args, context, model, reviews: str, parser):
+def prepare(args, context, model, reviews: str, parser, taken=None):
     """Build the run this invocation works on.
 
     Returns `(run, previous_map, pending)`, or None when there is nothing to do
@@ -650,9 +665,9 @@ def prepare(args, context, model, reviews: str, parser):
         )
         if source is None:
             parser.error("no run to repair")
-        rejected_all = rejected_items(source, context)
+        rejected_all = rejected_items(source, context, taken)
         names, previous_map = plan_repair(source, context, args.limit,
-                                          args.deslop)
+                                          args.deslop, taken)
         if not names:
             print(f"nothing to repair in {os.path.basename(source.root)}")
             return None
@@ -878,7 +893,12 @@ def main(
         else profile.get("reasoning_effort", "xhigh")
     )
 
-    prepared = prepare(args, context, model, reviews, parser)
+    # Seeds come first: a repair decides what is rejected, and a name taken by
+    # another run is a rejection (notes row 70).
+    seeds = chain_taken(args.taken_from)
+    for name in args.avoid or ():
+        seeds[style_module.fold_name(name)] = name
+    prepared = prepare(args, context, model, reviews, parser, seeds)
     if prepared is None:
         return 0
     run, previous_map, pending = prepared
@@ -900,9 +920,7 @@ def main(
         return 0
 
     taken = taken_names([run])
-    taken.update(chain_taken(args.taken_from))
-    for name in args.avoid or ():
-        taken[style_module.fold_name(name)] = name
+    taken.update(seeds)
     stop = Stop().install()
     processed = 0
     broken = 0

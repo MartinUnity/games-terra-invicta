@@ -1,3 +1,22 @@
+## v2.34.0 — 2026-11-29
+
+The repair pass and the drafting pass must refuse the same names.
+
+**Seeding the chain (`v2.33.0`) fixed drafting but not repair: five collisions
+were refused, and the repair run announced "1 of 1 rejected".** `plan_repair`
+re-graded with `Context.recheck`, which compares a draft against *shipped*
+text — the seeded registry was checked only by the live gate. So the four
+entries whose names another run already owned looked clean to the selector and
+were left stranded between "refused at the door" and "nothing to repair".
+
+This is the v2.29.0 defect in a second place: two code paths deciding the same
+question. `rejected_with_reasons` now takes the same `taken` registry the
+drafting gate uses, so a name owned outside the run is an `N9` rejection to the
+repair selector too — and the message names the owner, which is what the model
+needs in order to move.
+
+Notes row 70.
+
 ## v2.33.0 — 2026-11-29
 
 The door can see one entry's name; only the chain can see two.

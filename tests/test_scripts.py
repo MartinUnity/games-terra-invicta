@@ -1884,3 +1884,52 @@ def test_taken_from_stops_a_redraft_reusing_another_run_s_name(describe, job,
     assert names and "Project_XenologyFieldStation" in names[0], (
         item["problems"]
     )
+
+
+def test_repair_treats_a_chain_taken_name_as_a_rejection(describe, job,
+                                                         tmp_path):
+    """A repair must see the collisions the live gate already refuses.
+
+    Measured after seeding the chain: four entries whose names another run
+    already owned were still reported "1 of 1 rejected", because the selector
+    re-graded against shipped text alone while the drafting gate also checked
+    the seeded registry (notes row 70).
+    """
+    reviews = tmp_path / "reviews"
+    name = "Project_HidingInPlainSight_Intermediate"
+    owner = job.Run.create(["Project_XenologyFieldStation"], model="test",
+                           style_version="test", prompt_sha="0",
+                           parent=str(reviews))
+    owner.record("Project_XenologyFieldStation", {
+        "dataName": "Project_XenologyFieldStation", "status": "done",
+        "verdict": "pass",
+        "candidate": {"displayName": "Xenology Field Station",
+                      "summary": "A station that studies alien biology.",
+                      "description": None},
+        "bundle": {}, "raw": "{}",
+    })
+    stale = job.Run.create([name], model="test", style_version="test",
+                           prompt_sha="0", parent=str(reviews))
+    stale.record(name, {
+        "dataName": name, "status": "done", "verdict": "pass",
+        "candidate": {"displayName": "Xenology Field Station",
+                      "summary": "A station that studies alien biology.",
+                      "description": None},
+        "bundle": {"kind": "project", "prereqs": [], "unlocks": [],
+                   "effects": [], "stats": {}},
+        "raw": "{}",
+    })
+
+    describe.main(
+        ["--repair", "--run", str(stale.root), "--limit", "1",
+         "--taken-from", str(owner.root)],
+        chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
+        reviews=str(reviews),
+    )
+    repair = job.Run.latest(str(reviews))
+    assert repair.root != stale.root, (
+        "the collision was not seen as a rejection"
+    )
+    item = repair.result(name)
+    assert item["verdict"] == "pass"
+    assert item["candidate"]["displayName"] == "Intermediate Signal Masking"
