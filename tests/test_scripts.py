@@ -2280,3 +2280,28 @@ def test_no_shipped_name_is_the_label_of_its_own_effect(context):
         f"{len(offenders)} name(s) are the label of an effect they grant: "
         f"{offenders[:5]}"
     )
+
+
+def test_rename_run_is_created_from_the_filtered_list(describe, job,
+                                                      tmp_path):
+    """`--only` must shape the manifest, not just the queue.
+
+    A run is a record of work: if `--only` only filtered the queue, the
+    manifest would keep every candidate and `--status` would report entries as
+    `pending` that can never be processed. That happened in v2.55.0, where a
+    ten-name rename run processed seven and left three pending forever
+    (notes row 95, backlog #40).
+    """
+    context = describe.bundle_module.Context()
+    candidates = describe.rename_candidates(context)
+    assert len(candidates) >= 2, "needs two shipped names breaking a rule"
+    wanted = sorted(candidates)[0]
+
+    code = describe.main(
+        ["--rename", "--only", wanted, "--limit", "5"],
+        chat=lambda prompt, **k: json.dumps(GOOD_ANSWER),
+        reviews=str(tmp_path),
+    )
+    assert code == 0
+    run = job.Run.latest(str(tmp_path))
+    assert list(run.manifest["items"]) == [wanted]

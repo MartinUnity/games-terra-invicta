@@ -723,6 +723,14 @@ def prepare(args, context, model, reviews: str, parser, taken=None):
     if args.rename:
         previous_map = rename_candidates(context)
         names = sorted(previous_map)
+        if args.only:
+            # Filter before the run is created, not after: the queue is
+            # truncated by `--limit` and filtered by `--only` at run time, so a
+            # name that made it into the manifest but is not in `--only` stays
+            # `pending` forever and `--status` reports work that will never
+            # happen (notes row 95).
+            keep = set(args.only)
+            names = [name for name in names if name in keep]
         if not names:
             print("no shipped name breaks a naming rule")
             return None

@@ -1,3 +1,26 @@
+## v2.56.0 — 2026-11-29
+
+`--only` now shapes a rename run's manifest, not just its queue.
+
+The v2.55.0 rename pass queued ten names and processed seven, exiting 0 with
+three `pending`. That was not a crash: `prepare` built the run from every
+candidate and the queue filtering happened at run time, so `--only` decided
+which entries were *worked on* while the manifest already claimed all ten.
+`--status` then reports work that can never happen, which is the same shape as
+the deslop gap in v2.55.0 — a queue that is wrong about itself is a queue you
+stop trusting.
+
+The rename branch now filters before `create_run`, so the record matches the
+work. A test holds it: a rename run created with `--only` on one of the
+candidates must contain exactly that one.
+
+The three names — `Project_280mmAutocannon_LIPC`,
+`Project_CP_Maintenance_Mastery`, `Project_Galactic_CP_Efficiency` — are still
+re-draftable at any time; they fail `N5` on abbreviations the game's vocabulary
+does not contain, which is a naming decision rather than a defect of the queue.
+
+Notes row 95; backlog #40 closed.
+
 ## v2.55.0 — 2026-11-29
 
 The cliché openings are gone: 312 descriptions down to 0.
