@@ -1808,3 +1808,41 @@ def test_retry_exhausted_gives_an_outage_victim_another_go(describe, job,
     fresh = job.Run.open(str(run.root))
     assert fresh.manifest["items"]["Project_25mmAutocannon"]["attempts"] == 0
     assert fresh.pending() == ["Project_25mmAutocannon"]
+
+
+def test_regrade_accepts_a_failure_the_fixed_gate_passes(describe, job,
+                                                         tmp_path):
+    """A stale verdict must not cost a re-draft of work that is already right.
+
+    Measured on the hardware batch: `T2` refused 67 drafts for keeping the
+    `xN` their shipped name carries, and the fix cleared 163 of the 164
+    failures in one go. A resume without this pays the model to rewrite every
+    one of them -- and a second draft is not the first, so the batch drifts
+    for no reason.
+    """
+    reviews = tmp_path / "reviews"
+    name = "Project_XenologyFieldStation"
+    run = job.Run.create([name], model="test", style_version="test",
+                         prompt_sha="0", parent=str(reviews))
+    run.record(name, {
+        "dataName": name, "status": "failed", "verdict": "fail",
+        "problems": [{"rule": "T2", "message": "states number(s) absent"}],
+        "candidate": {
+            "displayName": "Xenology Field Station",
+            "summary": "A field station that studies alien biology in safety.",
+            "description": None,
+        },
+        "bundle": {"kind": "project", "prereqs": [], "unlocks": [],
+                   "effects": [], "stats": {}},
+        "raw": "{}",
+    })
+    assert run.pending() == [name]
+
+    describe.main(["--regrade", "--dry-run", "--run", str(run.root)],
+                  reviews=str(reviews))
+    fresh = job.Run.open(str(run.root))
+    assert fresh.is_done(name), "today's gate passes it, so the work stands"
+    assert fresh.manifest["items"][name]["attempts"] == 1, "nothing was called"
+    item = fresh.result(name)
+    assert item["regrade"]["cleared"] == ["T2"], "the old verdict is evidence"
+    assert item["candidate"]["displayName"] == "Xenology Field Station"

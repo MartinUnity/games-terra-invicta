@@ -1,3 +1,23 @@
+## v2.32.0 — 2026-11-29
+
+A stale verdict must not cost a re-draft.
+
+**Fixing `T2` cleared 163 of the 164 hardware failures at once, and the resume
+command had no way to know.** It would have paid the model to rewrite 163
+entries the fixed gate already accepts — and a second draft is not the first,
+so the batch would have drifted away from names that were correct.
+
+`describe --regrade` re-grades every recorded failure with today's rules
+before a resume decides what is pending, and accepts the ones that now pass.
+The failure is kept as evidence: the item records `regrade.cleared` (the rules
+that were failing) and the timestamp, so "the gate moved" never looks like
+"the batch always passed".
+
+Measured on `reviews/20261129T070911Z`: 163 recovered, 1 genuine `T4` and 55
+never attempted.
+
+Notes row 68.
+
 ## v2.31.0 — 2026-11-29
 
 A hardpoint count is a name, not an invented figure.

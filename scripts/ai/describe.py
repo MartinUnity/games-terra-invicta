@@ -709,8 +709,54 @@ def prepare(args, context, model, reviews: str, parser):
         if retired:
             run.save()
             print(f"reset attempts on {len(retired)} retired entries")
+    if args.regrade:
+        moved = regrade_failures(run)
+        if moved:
+            print(f"regraded {moved} failure(s) that pass today's gate")
     print(render_status(run))
     return run, {}, None
+
+
+def regrade_failures(run: job_module.Run) -> int:
+    """Mark failures that today's gate passes, so a resume does not re-draft.
+
+    A run records the verdict of the gate it ran under, and the rules move:
+    v2.31.0 taught `T2` that `x6` is a hardpoint count, which cleared 163 of
+    164 hardware drafts. Without this, repairing a batch pays the model to
+    rewrite work that was already right -- and rewrites it differently, since
+    a second draft is not the first one.
+
+    The failure is kept as evidence rather than erased: `regrade` records what
+    the old verdict was and the timestamp that cleared it.
+    """
+    context = bundle_module.Context()
+    moved = 0
+    for name in list(run.manifest["items"]):
+        if run.is_done(name):
+            continue
+        item = run.result(name)
+        if not item or not item.get("candidate"):
+            continue
+        if context.recheck(item):
+            continue
+        item["regrade"] = {
+            "at": job_module.now_iso(),
+            "cleared": sorted(
+                {p.get("rule") for p in item.get("problems") or []}
+            ),
+        }
+        item["status"] = job_module.DONE
+        item["verdict"] = "pass"
+        item["problems"] = []
+        job_module.atomic_write_json(run.item_path(name), item)
+        state = run.manifest["items"][name]
+        state["status"] = job_module.DONE
+        state["verdict"] = "pass"
+        state["gates"] = []
+        moved += 1
+    if moved:
+        run.save()
+    return moved
 
 
 def create_run(names: list[str], model: str | None, reviews: str):
@@ -770,6 +816,9 @@ def main(
     parser.add_argument("--retry-exhausted", action="store_true",
                         help="reset the attempt counter on entries an outage "
                              "retired, so a resume can reach them")
+    parser.add_argument("--regrade", action="store_true",
+                        help="accept recorded failures that pass today's "
+                             "gate, so a resume does not re-draft them")
     parser.add_argument("--repair", action="store_true",
                         help="re-attempt entries that failed the gate, "
                              "showing the model what it broke")
