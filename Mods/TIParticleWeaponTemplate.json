@@ -1,6 +1,7 @@
 [
   {
     "dataName": "LightIonBattery_RapidFire",
+    "description": "Rapid-fire particle weapon mounted on a single hull, delivering sustained ionized-particle firepower at reduced cooldown to maintain pressure against unarmored targets.",
     "displayName": "Light Ion Battery - Rapid Fire",
     "mount": "OneHull",
     "crew": 1,
@@ -33,14 +34,15 @@
     "effectResource": "spaceCombat/Particle Beam Cyan",
     "modelResource": "shipweapons/60_generic_battery",
     "fireSoundFXResource": "event:/SFX/Game_SFX/Lasers/trig_SFX_Charged_Particle_Turret",
-    "friendlyName": "Light Ion Battery - Rapid Fire"
+    "friendlyName": "Light Ion Battery Rapid Fire"
   },
   {
     "dataName": "JitterStreamBattery_I",
+    "description": "Particle weapon that fires a stream of charged particles to disrupt enemy targeting and strike agile targets, suited to a defensive role.",
     "displayName": "Jitter Stream Battery I",
     "mount": "OneHull",
     "crew": 1,
-    "requiredProjectName": "Project_JitterStreamBattery_I",
+    "requiredProjectName": "Project_JitterStreamBattery_Mk1",
     "attackMode": true,
     "defenseMode": true,
     "baseWeaponMass_tons": 12,
@@ -68,14 +70,15 @@
     "effectResource": "spaceCombat/Particle Beam Dark Blue",
     "modelResource": "shipweapons/120_generic_battery",
     "fireSoundFXResource": "event:/SFX/Game_SFX/Lasers/trig_SFX_Neutral_Particle_Turret",
-    "friendlyName": "Jitter Stream Battery I"
+    "friendlyName": "Jitter Stream Battery Mk1"
   },
   {
     "dataName": "JitterStreamBattery_II",
+    "description": "Particle weapon battery for horizontal hull mounts, crewed for attack-mode engagements and useful against targets that can be engaged with concentrated particle fire.",
     "displayName": "Jitter Stream Battery II",
     "mount": "TwoHullHoriz",
     "crew": 1,
-    "requiredProjectName": "Project_JitterStreamBattery_II",
+    "requiredProjectName": "Project_JitterStreamBattery_Mk2",
     "attackMode": true,
     "defenseMode": true,
     "baseWeaponMass_tons": 14,
@@ -103,14 +106,15 @@
     "effectResource": "spaceCombat/Particle Beam Dark Blue",
     "modelResource": "shipweapons/120_generic_battery",
     "fireSoundFXResource": "event:/SFX/Game_SFX/Lasers/trig_SFX_Neutral_Particle_Turret",
-    "friendlyName": "Jitter Stream Battery II"
+    "friendlyName": "Jitter Stream Battery Mk2"
   },
   {
     "dataName": "JitterStreamBattery_III",
+    "description": "Particle weapon battery that fires charged particle streams at targets, suited to defensive and attack roles on four-hull mounts.",
     "displayName": "Jitter Stream Battery III",
     "mount": "FourHull",
     "crew": 1,
-    "requiredProjectName": "Project_JitterStreamBattery_III",
+    "requiredProjectName": "Project_JitterStreamBattery_Mk3",
     "attackMode": true,
     "defenseMode": true,
     "baseWeaponMass_tons": 16,
@@ -138,6 +142,6 @@
     "effectResource": "spaceCombat/Particle Beam Cyan",
     "modelResource": "shipweapons/point_defense_particle_beam_battery",
     "fireSoundFXResource": "event:/SFX/Game_SFX/Lasers/trig_SFX_Charged_Particle_Turret",
-    "friendlyName": "Jitter Stream Battery III"
+    "friendlyName": "Jitter Stream Battery Mk3"
   }
 ]

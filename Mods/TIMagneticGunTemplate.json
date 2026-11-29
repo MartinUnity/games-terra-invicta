@@ -1,6 +1,7 @@
 [
   {
     "dataName": "FluxRailBatteryMk1",
+    "description": "Rail battery that uses pulsed magnetic flux to accelerate ferromagnetic slugs to high velocity, mounted on a single hull for heavy kinetic attacks.",
     "friendlyName": "Flux Rail Battery Mk1",
     "mount": "OneHull",
     "crew": 2,
@@ -39,6 +40,7 @@
   },
   {
     "dataName": "FluxRailBatteryMk2",
+    "description": "A two-hull horizontal rail battery for heavy attack duty, crewed by a small team and built for sustained high-velocity fire against armored and distant targets.",
     "friendlyName": "Flux Rail Battery Mk2",
     "mount": "TwoHullHoriz",
     "crew": 3,
@@ -78,6 +80,7 @@
   },
   {
     "dataName": "FluxRailBatteryMk3",
+    "description": "High-velocity railgun battery for hull mounts, crewed and built for sustained attack with a large magazine and long cooldown.",
     "friendlyName": "Flux Rail Battery Mk3",
     "mount": "FourHull",
     "crew": 5,
@@ -116,11 +119,12 @@
   },
   {
     "dataName": "FluxAcceleratorBatteryMk1",
+    "description": "Hull-mounted magnetic accelerator battery that fires high-velocity projectiles in an attack mode, with a large magazine and a small crew.",
     "friendlyName": "Flux Accelerator Battery Mk1",
     "mount": "OneHull",
     "crew": 2,
     "sort": 12,
-    "requiredProjectName": "Project_FluxAcceleratorMk1",
+    "requiredProjectName": "Project_FluxAccelerator_Mk1",
     "attackMode": true,
     "defenseMode": true,
     "baseWeaponMass_tons": 45,
@@ -155,11 +159,12 @@
   },
   {
     "dataName": "FluxAcceleratorCannonMk1",
+    "description": "Heavy flux accelerator cannon that concentrates coil output into a single high-velocity shot, useful against armored targets and mounted on hull sides.",
     "friendlyName": "Flux Accelerator Cannon Mk1",
     "mount": "TwoHullHoriz",
     "crew": 4,
     "sort": 25,
-    "requiredProjectName": "Project_FluxAcceleratorMk1",
+    "requiredProjectName": "Project_FluxAccelerator_Mk1",
     "attackMode": true,
     "defenseMode": true,
     "baseWeaponMass_tons": 180,
@@ -196,11 +201,12 @@
   },
   {
     "dataName": "SpinalFluxAcceleratorMk1",
+    "description": "A multi-hull kinetic accelerator that uses the vessel as a launch rail to deliver high-velocity shots at distant targets.",
     "friendlyName": "Spinal Flux Accelerator Mk1",
     "mount": "FourHull",
     "crew": 6,
     "sort": 40,
-    "requiredProjectName": "Project_FluxAcceleratorMk1",
+    "requiredProjectName": "Project_FluxAccelerator_Mk1",
     "attackMode": true,
     "defenseMode": false,
     "baseWeaponMass_tons": 850,

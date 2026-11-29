@@ -1,2 +1,2 @@
 TIHeatSinkTemplate.displayName.MiniatureWaterHeatSink=Miniature Water Heat Sink
-TIHeatSinkTemplate.description.MiniatureWaterHeatSink=A small tank of water is heated while conditions prevent the ship from radiating heat into space.
+TIHeatSinkTemplate.description.MiniatureWaterHeatSink=Compact heat sink that stores heat in water when the ship cannot radiate it into space, useful for smaller vessels with limited radiator capacity.

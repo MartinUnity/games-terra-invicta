@@ -1,6 +1,7 @@
 [
   {
     "dataName": "ScrappedAluminiumFinRadiator",
+    "description": "Fin radiator salvaged from scrapyards that dissipates heat at a modest rate, useful for a hull or hab that needs basic cooling without a high-performance unit.",
     "friendlyName": "Scrapped Aluminum Fin Radiator",
     "specificMass_2s_kgm2": 1.5,
     "specificPower_2s_KWkg": 9.5,
@@ -8,7 +9,7 @@
     "emissivity": 0.8,
     "vulnerability": 30,
     "collector": false,
-    "requiredProjectName": "Project_ScrappedAluminiumFinRadiator",
+    "requiredProjectName": "Project_ScrappedAluminumFinRadiator",
     "crew": 0,
     "weightedBuildMaterials": {
       "volatiles": 0,

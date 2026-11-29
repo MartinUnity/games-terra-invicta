@@ -1,17 +1,23 @@
-TIShipHullTemplate.displayName.Digger=Digger
+TIShipHullTemplate.displayName.Digger=Digger Hull
 TIShipHullTemplate.abbr.Digger=DG
 
 TIShipHullTemplate.displayName.Junkraker=Junkraker
 TIShipHullTemplate.abbr.Junkraker=JR
 
-TIShipHullTemplate.displayName.Twinspire_Mk_I=Twinspire Mk I
+TIShipHullTemplate.displayName.Twinspire_Mk_I=Twinspire Mk1
 TIShipHullTemplate.abbr.Twinspire_Mk_I=TS1
-TIShipHullTemplate.displayName.Twinspire_Mk_II=Twinspire Mk II
+TIShipHullTemplate.displayName.Twinspire_Mk_II=Twinspire Mk2
 TIShipHullTemplate.abbr.Twinspire_Mk_II=TS2
-TIShipHullTemplate.displayName.Twinspire_Mk_III=Twinspire Mk III
+TIShipHullTemplate.displayName.Twinspire_Mk_III=Twinspire Mk3
 TIShipHullTemplate.abbr.Twinspire_Mk_III=TS3
-TIShipHullTemplate.displayName.Twinspire_Mk_IV=Twinspire Mk IV
+TIShipHullTemplate.displayName.Twinspire_Mk_IV=Twinspire Mk4
 TIShipHullTemplate.abbr.Twinspire_Mk_IV=TS4
 
 
 
+TIShipHullTemplate.description.Digger=Compact light hull for a small crew, with a hull hardpoint and internal module space for short-range work.
+TIShipHullTemplate.description.Junkraker=Compact light hull for a single crew, carrying one internal module and hull hardpoints for light-duty patrol and quick engagements.
+TIShipHullTemplate.description.Twinspire_Mk_I=Compact light hull for small ships, with limited hardpoints and internal modules, a small crew and modest structural integrity.
+TIShipHullTemplate.description.Twinspire_Mk_II=Light hull built for small crews, carrying nose hardpoints and internal modules for patrol and light combat roles.
+TIShipHullTemplate.description.Twinspire_Mk_III=Hull that provides the structural frame for a small ship, carrying crew and a limited number of hardpoints for mounted systems.
+TIShipHullTemplate.description.Twinspire_Mk_IV=Light hull for a small ship, with nose hardpoints for weapons and a single internal module, built for light crews and fast patrol work.

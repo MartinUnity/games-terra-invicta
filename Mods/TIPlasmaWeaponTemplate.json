@@ -1,6 +1,7 @@
 [
     {
         "dataName": "PlasmoidStreakerBattery_Mk1",
+        "description": "Plasma weapon battery mounted on a hull, firing plasmoid projectiles in an attack mode with a magazine and recharge cycle for sustained plasma fire.",
         "displayName": "Plasmoid Streaker Battery Mk1",
         "mount": "OneHull",
         "requiredProjectName": "Project_PlasmoidStreakerBattery_Mk1",
@@ -37,6 +38,7 @@
     },
     {
         "dataName": "PlasmoidStreakerBattery_Mk2",
+        "description": "Plasma weapon battery mounted on a single hull, used in attack mode, with a magazine and cooldown that support sustained plasma fire against targets.",
         "displayName": "Plasmoid Streaker Battery Mk2",
         "mount": "OneHull",
         "requiredProjectName": "Project_PlasmoidStreakerBattery_Mk2",
@@ -73,6 +75,7 @@
     },
     {
         "dataName": "PlasmoidStreakerBattery_Mk3",
+        "description": "Plasma-based weapon battery that fires high-velocity plasmoid projectiles for heavy damage, mounted on a single hull and crewed by a small team.",
         "displayName": "Plasmoid Streaker Battery Mk3",
         "mount": "OneHull",
         "requiredProjectName": "Project_PlasmoidStreakerBattery_Mk3",
@@ -109,6 +112,7 @@
     },
     {
         "dataName": "PlasmoidStreakerBattery_Mk4",
+        "description": "Plasma weapon battery that fires high-velocity plasmoid projectiles for heavy damage, mounted on hulls and built for sustained attack against targets.",
         "displayName": "Plasmoid Streaker Battery Mk4",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_PlasmoidStreakerBattery_Mk4",
@@ -145,6 +149,7 @@
     },
     {
         "dataName": "PlasmoidStreakerBattery_Mk5",
+        "description": "Plasma weapon battery for sustained attack duty, mounted across two hulls and crewed to support heavy firepower.",
         "displayName": "Plasmoid Streaker Battery Mk5",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_PlasmoidStreakerBattery_Mk5",
@@ -181,6 +186,7 @@
     },
     {
         "dataName": "PlasmoidStreakerBattery_Mk6",
+        "description": "Plasma-based weapon battery for two horizontal hull mounts, firing plasmoid projectiles in an attack role; the advanced Mk6 successor to the earlier Streaker Battery line.",
         "displayName": "Plasmoid Streaker Battery Mk6",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_PlasmoidStreakerBattery_Mk6",
@@ -217,6 +223,7 @@
     },
     {
         "dataName": "PhasedPlasmaCannon_Mk1",
+        "description": "High-precision plasma cannon that fires coherent beams for heavy damage, mounted on the nose angle for attack duty.",
         "displayName": "Phased Plasma Cannon Mk 1",
         "mount": "ThreeNoseAngle",
         "requiredProjectName": "Project_PhasedPlasmaCannon_Mk1",
@@ -249,10 +256,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 428.75,
-        "friendlyName": "Phased Plasma Cannon Mk 1"
+        "friendlyName": "Phased Plasma Cannon Mk1"
     },
     {
         "dataName": "PhasedPlasmaCannon_Mk2",
+        "description": "A plasma weapon that fires coherent beams against hostile targets, fitted to the nose angle and crewed by a small team.",
         "displayName": "Phased Plasma Cannon Mk 2",
         "mount": "ThreeNoseAngle",
         "requiredProjectName": "Project_PhasedPlasmaCannon_Mk2",
@@ -285,10 +293,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 428.75,
-        "friendlyName": "Phased Plasma Cannon Mk 2"
+        "friendlyName": "Phased Plasma Cannon Mk2"
     },
     {
         "dataName": "PhasedPlasmaCannon_Mk3",
+        "description": "Nose-mounted plasma weapon that fires coherent phased beams in an attack mode, suited to sustained plasma fire against targets.",
         "displayName": "Phased Plasma Cannon Mk 3",
         "mount": "ThreeNoseAngle",
         "requiredProjectName": "Project_PhasedPlasmaCannon_Mk3",
@@ -321,10 +330,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 428.75,
-        "friendlyName": "Phased Plasma Cannon Mk 3"
+        "friendlyName": "Phased Plasma Cannon Mk3"
     },
     {
         "dataName": "ProtoPlasmaArray_Mk1",
+        "description": "Hull-mounted plasma weapon that fires plasma projectiles in a sustained attack mode, useful for area denial against clustered targets.",
         "displayName": "Prototype Plasma Array Mk1",
         "mount": "OneHull",
         "requiredProjectName": "Project_ProtoPlasmaArray_Mk1",
@@ -357,10 +367,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Turret",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow003MonoRR",
         "expectedDamage_MJ": 88.0,
-        "friendlyName": "Prototype Plasma Array Mk1"
+        "friendlyName": "Proto Plasma Array Mk1"
     },
     {
         "dataName": "ProtoPlasmaArray_Mk2",
+        "description": "Hull-mounted plasma weapon for attacking hostile targets, fitted to a hull and used in combat.",
         "displayName": "Prototype Plasma Array Mk2",
         "mount": "OneHull",
         "requiredProjectName": "Project_ProtoPlasmaArray_Mk2",
@@ -393,10 +404,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Turret",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow003MonoRR",
         "expectedDamage_MJ": 88.0,
-        "friendlyName": "Prototype Plasma Array Mk2"
+        "friendlyName": "Proto Plasma Array Mk2"
     },
     {
         "dataName": "ProtoPlasmaArray_Mk3",
+        "description": "Plasma array mounted on a single hull, firing projectiles in rapid succession to pressure unarmored targets and hold ground against larger threats.",
         "displayName": "Prototype Plasma Array Mk3",
         "mount": "OneHull",
         "requiredProjectName": "Project_ProtoPlasmaArray_Mk3",
@@ -429,10 +441,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Turret",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow003MonoRR",
         "expectedDamage_MJ": 88.0,
-        "friendlyName": "Prototype Plasma Array Mk3"
+        "friendlyName": "Proto Plasma Array Mk3"
     },
     {
         "dataName": "ProtoPlasmaArray_Mk4",
+        "description": "Hull-mounted plasma weapon that fires projectiles in rapid succession, useful in an attack role against unarmored targets.",
         "displayName": "Prototype Plasma Array Mk4",
         "mount": "OneHull",
         "requiredProjectName": "Project_ProtoPlasmaArray_Mk4",
@@ -465,10 +478,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Turret",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow003MonoRR",
         "expectedDamage_MJ": 88.0,
-        "friendlyName": "Prototype Plasma Array Mk4"
+        "friendlyName": "Proto Plasma Array Mk4"
     },
     {
         "dataName": "ProtoPlasmaArray_Mk5",
+        "description": "Hull-mounted plasma weapon that fires rapid plasma projectiles for area denial, useful in an offensive role against unarmored and light targets.",
         "displayName": "Prototype Plasma Array Mk5",
         "mount": "OneHull",
         "requiredProjectName": "Project_ProtoPlasmaArray_Mk5",
@@ -501,10 +515,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Turret",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow003MonoRR",
         "expectedDamage_MJ": 88.0,
-        "friendlyName": "Prototype Plasma Array Mk5"
+        "friendlyName": "Proto Plasma Array Mk5"
     },
     {
         "dataName": "ProtoPlasmaArray_Mk6",
+        "description": "Hull-mounted plasma weapon for attack mode, built to sustain plasma fire against targets with a large magazine and short cooldown.",
         "displayName": "Prototype Plasma Array Mk6",
         "mount": "OneHull",
         "requiredProjectName": "Project_ProtoPlasmaArray_Mk6",
@@ -537,10 +552,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Turret",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow003MonoRR",
         "expectedDamage_MJ": 88.0,
-        "friendlyName": "Prototype Plasma Array Mk6"
+        "friendlyName": "Proto Plasma Array Mk6"
     },
     {
         "dataName": "ProtoPlasmaCannon_Mk1",
+        "description": "Hull-mounted plasma cannon for attack mode, using a magazine and cooldown to deliver high-precision plasma fire against targets.",
         "displayName": "Prototype Plasma Cannon Mk1",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_ProtoPlasmaCannon_Mk1",
@@ -573,10 +589,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 175.0,
-        "friendlyName": "Prototype Plasma Cannon Mk1"
+        "friendlyName": "Proto Plasma Cannon Mk1"
     },
     {
         "dataName": "ProtoPlasmaCannon_Mk2",
+        "description": "Phased plasma cannon for two-hull mounting, crewed and used in attack mode, built to deliver sustained plasma fire against enemy targets.",
         "displayName": "Prototype Plasma Cannon Mk2",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_ProtoPlasmaCannon_Mk2",
@@ -609,10 +626,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 175.0,
-        "friendlyName": "Prototype Plasma Cannon Mk2"
+        "friendlyName": "Proto Plasma Cannon Mk2"
     },
     {
         "dataName": "ProtoPlasmaCannon_Mk3",
+        "description": "Phased plasma cannon firing coherent plasma beams, mounted on two hulls and crewed by a small team, suited to offensive and defensive roles against unarmored targets.",
         "displayName": "Prototype Plasma Cannon Mk3",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_ProtoPlasmaCannon_Mk3",
@@ -645,10 +663,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 175.0,
-        "friendlyName": "Prototype Plasma Cannon Mk3"
+        "friendlyName": "Proto Plasma Cannon Mk3"
     },
     {
         "dataName": "ProtoPlasmaCannon_Mk4",
+        "description": "Phased plasma cannon that fires coherent plasma beams in attack mode, mounted on two hulls horizontally for sustained heavy fire.",
         "displayName": "Prototype Plasma Cannon Mk4",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_ProtoPlasmaCannon_Mk4",
@@ -681,10 +700,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 175.0,
-        "friendlyName": "Prototype Plasma Cannon Mk4"
+        "friendlyName": "Proto Plasma Cannon Mk4"
     },
     {
         "dataName": "ProtoPlasmaCannon_Mk5",
+        "description": "Crewed plasma cannon mounted on two horizontal hulls, used in attack mode against hostile targets with a large magazine and long cooldown.",
         "displayName": "Prototype Plasma Cannon Mk5",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_ProtoPlasmaCannon_Mk5",
@@ -717,10 +737,11 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 175.0,
-        "friendlyName": "Prototype Plasma Cannon Mk5"
+        "friendlyName": "Proto Plasma Cannon Mk5"
     },
     {
         "dataName": "ProtoPlasmaCannon_Mk6",
+        "description": "Phased plasma weapon for two-hull horizontal mounts, built for sustained attack against advancing targets; it favors deliberate high-impact fire over rapid bursts.",
         "displayName": "Prototype Plasma Cannon Mk6",
         "mount": "TwoHullHoriz",
         "requiredProjectName": "Project_ProtoPlasmaCannon_Mk6",
@@ -753,6 +774,6 @@
         "fireSoundFXResource": "event:/SFX/Game_SFX/Guns/trig_SFX_Plasma_Cannon",
         "impactSoundFXResource": "event:/SFX/Game_SFX/Ship_Fire_Impacts/trig_SFX_BlasterLongMuffledLow008MonoRR",
         "expectedDamage_MJ": 175.0,
-        "friendlyName": "Prototype Plasma Cannon Mk6"
+        "friendlyName": "Proto Plasma Cannon Mk6"
     }
 ]

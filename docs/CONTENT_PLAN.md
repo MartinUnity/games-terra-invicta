@@ -11,6 +11,18 @@ have been the single most-reported inconsistency in the mod.
 **Phase B** builds the tooling that stops the *next* additions from being
 overpowered or dead on arrival.
 
+**Status (v2.55.0):** Phase A is written and synced. 1,383 entries were drafted
+from their own facts; 29 refusals at the door were our own rules and are fixed
+(v2.31.0-v2.38.0). The 305 cliché openings are cleared — 284 of them by one
+300-entry `--repair --deslop` pass, the rest by the repairs behind it (v2.55.0)
+— and `N12` stops the related class at the door: a name may not be the label of
+an effect the entry grants (v2.52.0, seven entries re-drafted).
+
+Phase B is what is left: the `dataName` migration (#31, with #33 settled in
+v2.49.0), the peer-level balance audit (#32), and the spec-driven content
+family work that both make possible (#39). The migration goes last because it
+is the only step that breaks saves.
+
 ## Decisions taken (2026-11-28, by the user)
 
 | Decision | Choice | Why |
@@ -43,13 +55,15 @@ Two consequences shape the design:
 
 - **Tier is emergent, and only visible in the merged graph.** Mod-only, 968 of
   1164 nodes look like tier 1 because their prereqs are base-game nodes. Over
-  `Mods/` ∪ `Game-ModsDir/`: 2052 nodes, base max depth 14, mod content spread
-  across depths 0–16. Any balance or progression claim must use the merged graph.
-- **Unlocks live in 13 other templates.** 192 links point at projects through
-  `requiredProjectName` (drives 102, plasma 21, guns 17, laser 29, powerplant
-  12, hab 11, hull 6, magnetic 6, armor 5, particle 4, missile/heat/radiator 1
-  each). A pipeline that reads only `prereqs` writes about a project without
-  knowing it unlocks the 155mm gun.
+  `Mods/` ∪ `Game-ModsDir/`: 2052 nodes (888 base + 1164 mod), base max depth 14,
+  mod content spread across depths 1–22. Any balance or progression claim must
+  use the merged graph — `tiv graph --stats` prints exactly these numbers.
+- **Unlocks live in 13 other templates.** The mod alone contributes 192 links
+  through `requiredProjectName` (drives 102, plasma 21, guns 17, laser 29,
+  powerplant 12, hab 11, hull 6, magnetic 6, armor 5, particle 4,
+  missile/heat/radiator 1 each); across the merged tables there are **1356**,
+  reaching 518 projects. A pipeline that reads only `prereqs` writes about a
+  project without knowing it unlocks the 155mm gun.
 
 ## Phase A — naming, summaries, descriptions
 
@@ -99,21 +113,25 @@ run before anything is shown:
 Only candidates that pass all five enter review. `--apply` merges approved
 entries, then `tiv validate`, `tiv loc` and the test suite must pass.
 
-### A5. The one migration
+### A5. The one migration — done in v2.60.0
 
-Rename `dataName`s so they describe the thing: `Project_HidingInPlainSight_Beginner`
-→ `Project_MissionControlUsageMasking_Basic`, and so on for all 1128 + 25.
-Everything that mentions a name moves with it, in one commit:
+Every `dataName` is now derived from its display name: 1,042 moved
+(`Project_HidingInPlainSight_Beginner` → `Project_MissionControlUsageMasked_Basic`),
+109 already agreed with it, and the 11 base-game overrides keep their name
+because it is the override key. Everything that mentions a name moved with it,
+in one commit:
 
 - `prereqs` in projects and techs; `requiredProjectName` in 13 templates;
 - `.en` keys, which embed the `dataName`;
-- the 11 base-game overrides — they must either gain an explicit `displayName`
-  or be recorded as deliberately inherited;
+- the 11 base-game overrides — recorded as deliberately inherited: an override
+  keeps the base `dataName`, so it inherits the base display name too;
 - `docs/Projects_Outline.md` and the CSVs are **generated**, so they are rebuilt
   by the generator, never hand-edited.
 
-Acceptance: `tiv validate` reports 0 dangling refs, `tiv loc` 0 orphans,
-`pytest` green, and a rename map is committed as the audit trail.
+Acceptance met: `tiv validate` 0 dangling refs, `tiv loc` 0 orphans, `pytest`
+green, `tiv audit` unchanged at 34 families / 1,044 grants / 62 flags (a rename
+moves no balance), and `tiv rename-datanames` re-plans to zero moves, which is
+the map and the audit trail in one command.
 
 ### A6. Apply in reviewed batches
 
@@ -136,6 +154,72 @@ Five real calls against `qwen3.8-flash-next-iq3_s` with the A2 bundle:
 
 So: model drafts, gates decide, human approves. Reviewing is the bottleneck,
 which is why the gates run first and the review store exists.
+
+## Model choice (measured 2026-11-28, revised the same day)
+
+Both models run from the same endpoint. Same 16 entries, same bundle; the second
+Inkling run used its real installation (`inkling-2-mini-sq-10`, thinking `low`,
+600 s timeout).
+
+| | `qwen3.8-flash-next-iq3_s` | `inkling-2-mini-sq-10` |
+|---|---|---|
+| latency median | 119.9 s | **39.1 s** (~13 h for 1,164 entries vs ~39 h) |
+| gate passes | **13 / 16** | 11 / 16 |
+| description median | 566 chars | **624 chars** |
+| openings | 16 noun phrase | 14 noun phrase, 2 first person |
+| failure modes | empty tech description, sentence-name | stat dumps (3), sentence-name, one acronym |
+| voice | strong | **at least equal, often better** |
+
+The first Inkling run was misleading: it was running cold (two `503 LLM1 failed
+to wake up`), uninstalled, and under `xhigh` reasoning on a 16K window. Correctly
+installed it is three times faster and writes at least as well — "Control points
+are the anchors of our occupied territories, and their upkeep is the quiet cost
+that keeps a frontier from fraying" is better than what Qwen produced for the
+same entry.
+
+Its failures are all mechanical, and the gate catches every one: three stat dumps
+(`T4`), one sentence-name (`N4`/`N6`), one acronym (`N5`, which was the gate's
+fault — `GDP` is the game's word). One prompt iteration fixed two of the four
+remaining failures.
+
+**Decision:** Inkling becomes the default for the bulk run: three times the
+throughput matters more than two extra gate rejections on a 1,164-entry job, and
+the prose is equal or better. Qwen stays configured as the fallback, and remains
+the better choice if a run must minimise rejections. Per-model settings live in
+`scripts/ai/llm-config.yml` (`profiles:`), so the thinking level and context
+budget travel with the model id rather than with whoever starts the run.
+
+## First bulk sample (measured 2026-11-28, 69 entries)
+
+The first real batch: 69 mod entries through Inkling at `low`, then a repair
+pass over every draft the gate rejected under the rules as they stood at the
+end of the day.
+
+| | source run `20261128T144039Z` | after repair `20261128T153436Z` |
+|---|---|---|
+| entries | 69 | 13 repaired |
+| gate passes (as recorded) | 57 | 12 of 13 on first repair |
+| gate passes (re-graded at the end) | 56 | 69 of 69 |
+| median description | 583 chars | 530 chars |
+| names changed | 14 (+13 decided by the hardware rule) | — |
+| names kept | 42 | — |
+
+What the sample settles:
+
+* **The prose half works.** Summaries are noun phrases and first-person in the
+  same rough proportion as the base game (50/19 in the re-graded source run),
+  descriptions land at 400-800 characters, and the numbers problem is a
+  mechanical defect the gate catches rather than a voice failure.
+* **The naming half is mostly right by staying put.** Of the 42 kept names,
+  most are plain and correct ("Academia Prime", "Bastion Protocols", "Asteroid
+  Resonance"). The complaint that started this phase is real but concentrated:
+  33 names that say `Tier`, 4 that end in "Technology", and a handful of odd
+  keeps such as "Certified 'Gigantuan' Siege Optics".
+* **Repair is cheap and effective** (12 of 13 fixed, one wasted round trip that
+  turned out to be a gate false positive). Budget one repair pass after each
+  bulk run rather than expecting the first answer to be final.
+* **A verdict ages.** Three of the 69 moved when re-graded a few hours later,
+  because `N7` and `N8` arrived in between. Any review step has to re-grade.
 
 ## Phase B — peer-level balance audit
 

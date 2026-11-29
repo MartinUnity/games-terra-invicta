@@ -19,6 +19,7 @@ file is left behind.
 |---|---|
 | `refs-<YYYYMMDD>.bundle` | `git bundle` of every ref (`--all`): the recovery copy taken before branches or history are pruned. |
 | `data-<YYYYMMDD>.tar.gz` | Snapshot of `Mods/` taken before a bulk rewrite. |
+| `reviews-<YYYYMMDD>.tar.gz` | The `describe` draft chain (`reviews/`): the AI drafts every name, summary and description came from. Gitignored, so this is the only copy — taken before the `dataName` migration renames the entries it refers to. |
 | `README.md` | This file. |
 
 Anything else — a stray `.json`, an old `*.bak`, a downloaded archive — is
@@ -30,6 +31,12 @@ housekeeping debt and should be deleted, not explained.
   immediately before the 34 stale local branches and 30 stale remote branches
   were deleted. Verified with `git bundle verify` ("records a complete
   history").
+
+- `reviews-20261129.tar.gz` (2.6 MB, 2,287 entries) — the draft chain as it
+  stood at v2.48.0, 116 runs. The `describe` run still in flight
+  (`20261129T151135Z`) is excluded because a live directory does not tar
+  cleanly; re-take this file after that run's drafts are applied and before
+  the `#31` rename, and this note should then say 117 runs.
 
 ## How to use one
 

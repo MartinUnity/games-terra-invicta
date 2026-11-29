@@ -1,11 +1,12 @@
 [
   {
     "dataName": "QuantumCoreFissionReactorI",
-    "friendlyName": "Quantum Core Fission Reactor I",
+    "description": "Solid-core fission power plant for compact spacecraft, providing sustained power in smaller hulls where a larger reactor would not fit.",
+    "friendlyName": "Quantum Core Fission Reactor Mk1",
     "maxOutput_GW": 640,
     "specificPower_tGW": 1.6,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorI",
+    "requiredProjectName": "Project_QuantumCoreFissionReactor_Mk1",
     "efficiency": 0.93,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -19,11 +20,12 @@
   },
   {
     "dataName": "QuantumCoreFissionReactorII",
-    "friendlyName": "Quantum Core Fission Reactor II",
+    "description": "High-output solid-core fission reactor built around an enhanced quantum core, efficient enough to power medium and large spacecraft.",
+    "friendlyName": "Quantum Core Fission Reactor Mk2",
     "maxOutput_GW": 780,
     "specificPower_tGW": 1.5,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorII",
+    "requiredProjectName": "Project_QuantumCoreFissionReactor_Mk2",
     "efficiency": 0.935,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -37,11 +39,12 @@
   },
   {
     "dataName": "QuantumCoreFissionReactorIII",
-    "friendlyName": "Quantum Core Fission Reactor III",
+    "description": "Solid-core fission reactor for large spacecraft, delivering high power output with high efficiency.",
+    "friendlyName": "Quantum Core Fission Reactor Mk3",
     "maxOutput_GW": 980,
     "specificPower_tGW": 1.45,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorIII",
+    "requiredProjectName": "Project_QuantumCoreFissionReactor_Mk3",
     "efficiency": 0.9475,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -55,11 +58,12 @@
   },
   {
     "dataName": "QuantumCoreFissionReactorI_Compact",
-    "friendlyName": "Compact Quantum Core Fission Reactor I",
+    "description": "Compact solid-core fission reactor that supplies power to smaller spacecraft with limited space while still providing substantial output.",
+    "friendlyName": "Quantum Core Fission Reactor I Compact",
     "maxOutput_GW": 460,
     "specificPower_tGW": 1.2,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorI_Compact",
+    "requiredProjectName": "Project_QuantumCoreFissionReactorICompact",
     "efficiency": 0.94,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -73,11 +77,12 @@
   },
   {
     "dataName": "QuantumCoreFissionReactorII_Compact",
-    "friendlyName": "Compact Quantum Core Fission Reactor II",
+    "description": "Compact fission reactor for medium-sized spacecraft, delivering high power output in a tight footprint.",
+    "friendlyName": "Quantum Core Fission Reactor Mk2 Compact",
     "maxOutput_GW": 560,
     "specificPower_tGW": 1.15,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorII_Compact",
+    "requiredProjectName": "Project_QuantumCoreFissionReactorIICompact",
     "efficiency": 0.945,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -91,11 +96,12 @@
   },
   {
     "dataName": "QuantumCoreFissionReactorIII_Compact",
-    "friendlyName": "Compact Quantum Core Fission Reactor III",
+    "description": "Compact solid-core fission power plant for spacecraft with limited space, providing high power output while keeping crew requirements low.",
+    "friendlyName": "Quantum Core Fission Reactor III Compact",
     "maxOutput_GW": 660,
     "specificPower_tGW": 1.1,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumCoreFissionReactorIII_Compact",
+    "requiredProjectName": "Project_QuantumCoreFissionReactorIIICompact",
     "efficiency": 0.955,
     "crew": 6,
     "weightedBuildMaterials": {
@@ -109,11 +115,12 @@
   },
   {
     "dataName": "AdvancedQuantumCoreFissionReactorI",
-    "friendlyName": "Advanced Quantum Core Fission Reactor I",
+    "description": "Solid-core fission power plant that supplies power to small to medium-sized spacecraft, with high output and efficiency.",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk1",
     "maxOutput_GW": 2660,
     "specificPower_tGW": 1.1,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactorI",
+    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactor_Mk1",
     "efficiency": 0.95,
     "crew": 8,
     "weightedBuildMaterials": {
@@ -127,12 +134,13 @@
   },
   {
     "dataName": "AdvancedQuantumCoreFissionReactorII_Compact",
+    "description": "Compact solid-core fission reactor that delivers high power output with strong efficiency for small to medium-sized spacecraft.",
     "_meta_fixup_dataName": "AdvancedQuantumCoreFissionReactorII",
-    "friendlyName": "Advanced Quantum Core Fission Reactor II",
+    "friendlyName": "Advanced Quantum Core Fission Reactor II Compact",
     "maxOutput_GW": 4160,
     "specificPower_tGW": 0.95,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactorII",
+    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactor_Mk2",
     "efficiency": 0.955,
     "crew": 10,
     "weightedBuildMaterials": {
@@ -146,11 +154,12 @@
   },
   {
     "dataName": "AdvancedQuantumCoreFissionReactorIII",
-    "friendlyName": "Advanced Quantum Core Fission Reactor III",
+    "description": "Solid-core fission reactor that supplies steady high-output power for spacecraft, suited to larger hulls and stations that need a reliable energy supply.",
+    "friendlyName": "Advanced Quantum Core Fission Reactor Mk3",
     "maxOutput_GW": 8960,
     "specificPower_tGW": 0.8,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactorIII",
+    "requiredProjectName": "Project_AdvancedQuantumCoreFissionReactor_Mk3",
     "efficiency": 0.96,
     "crew": 12,
     "weightedBuildMaterials": {
@@ -164,11 +173,12 @@
   },
   {
     "dataName": "QuantumSingularityFusionReactorI",
-    "friendlyName": "Quantum Singularity Fusion Reactor I",
+    "description": "Solid-core fission power plant that feeds a hab module steady power, suited to large-scale energy demand.",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk1",
     "maxOutput_GW": 38960,
     "specificPower_tGW": 0.75,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumSingularityFusionReactorI",
+    "requiredProjectName": "Project_QuantumSingularityFusionReactor_Mk1",
     "efficiency": 0.96,
     "crew": 12,
     "weightedBuildMaterials": {
@@ -182,11 +192,12 @@
   },
   {
     "dataName": "QuantumSingularityFusionReactorII",
-    "friendlyName": "Quantum Singularity Fusion Reactor II",
+    "description": "High-output solid-core fission reactor that supplies power to a hab or ship, efficient enough to support heavy industrial and military use.",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk2",
     "maxOutput_GW": 74960,
     "specificPower_tGW": 0.65,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumSingularityFusionReactorII",
+    "requiredProjectName": "Project_QuantumSingularityFusionReactor_Mk2",
     "efficiency": 0.965,
     "crew": 14,
     "weightedBuildMaterials": {
@@ -200,11 +211,12 @@
   },
   {
     "dataName": "QuantumSingularityFusionReactorIII",
-    "friendlyName": "Quantum Singularity Fusion Reactor III",
+    "description": "Solid-core fission power plant that supplies high-output power for large spacecraft and installations, fitting hulls and modules that need sustained energy.",
+    "friendlyName": "Quantum Singularity Fusion Reactor Mk3",
     "maxOutput_GW": 108960,
     "specificPower_tGW": 0.5,
     "powerPlantClass": "Solid_Core_Fission",
-    "requiredProjectName": "Project_QuantumSingularityFusionReactorIII",
+    "requiredProjectName": "Project_QuantumSingularityFusionReactor_Mk3",
     "efficiency": 0.97,
     "crew": 16,
     "weightedBuildMaterials": {

@@ -125,6 +125,35 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/find_project.py"),
         "find a project by dataName, friendlyName or in-game display name",
     ),
+    "bundle": Command(
+        _py(f"{ANALYSIS}/bundle.py"),
+        "context package for one entry: facts, effects, family, current text",
+    ),
+    "compare": Command(
+        _py(f"{ANALYSIS}/compare.py"),
+        "compare two describe runs: names, lengths, openings, latency",
+    ),
+    "review": Command(
+        _py(f"{ANALYSIS}/review.py"),
+        "render a describe batch for review (drift stats, flags, --md)",
+    ),
+    "reference": Command(
+        _py(f"{ANALYSIS}/reference.py"),
+        "every name and description in one table (--out/--grep), or where a "
+        "string still lives (--where)",
+    ),
+    "style": Command(
+        _py(f"{ANALYSIS}/style.py"),
+        "house-style rules and the measurements they come from (--measure)",
+    ),
+    "describe": Command(
+        _py("scripts/ai/describe.py"),
+        "draft names/summaries/descriptions into reviews/ (resumable)",
+    ),
+    "graph": Command(
+        _py(f"{ANALYSIS}/graph.py"),
+        "merged tech/project graph: depth, unlocks, cost-to-reach, peers",
+    ),
     "game-log": Command(
         _py(f"{ANALYSIS}/game_log.py"),
         "read the game's live Player.log: mod load, merged templates, "
@@ -150,7 +179,30 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/analyze_heatsink_balance.py"),
         "heatsink capacity/mass ratio vs base game",
     ),
+    # Reads by default and warns `dry run: nothing written`; the only write
+    # is behind its own --write, which the test suite proves a bare run
+    # cannot take (tests/test_weapon_depth.py).
+    "analyze-weapon-depth": Command(
+        _py(f"{ANALYSIS}/weapon_depth.py"),
+        "weapon-damage rungs by cost-to-reach: is depth paying more? "
+        "(--write reassigns)",
+    ),
+    "audit": Command(
+        _py(f"{ANALYSIS}/audit.py"),
+        "peer-level balance: is a grant worth what its neighbours cost?",
+    ),
+    "rename-datanames": Command(
+        _py(f"{MODS}/migrate_datanames.py"),
+        "the #31 dataName migration: map, collisions, no writes yet",
+    ),
     # --- writes Mods/ -------------------------------------------------
+    "apply": Command(
+        _py(f"{MODS}/apply_drafts.py"),
+        "write accepted describe drafts into Mods/ localization "
+        "(dry run; --write)",
+        writes=WRITES_MODS,
+        requires_flag="--write",
+    ),
     "descriptions": Command(
         _py(f"{MODS}/update_descriptions.py"),
         "rewrite project summaries with the LLM (ARCHIVE FIRST)",
@@ -225,14 +277,21 @@ COMMANDS: dict[str, Command] = {
 GROUPS = [
     ("Validation and reporting (read-only)", [
         "validate", "loc", "cost", "effects", "exotic", "outline",
-        "find", "game-log", "backup", "weapons", "armor", "drives",
+        "find", "graph", "bundle", "style", "review", "compare", "reference",
+        "game-log",
+        "backup",
+        "weapons", "armor",
+        "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
+        "analyze-weapon-depth", "audit", "rename-datanames",
     ]),
     ("Writes Mods/ -- archive first, dry-run first", [
-        "descriptions", "fix-unlocks", "loc-prune", "balance-effects",
+        "apply", "descriptions", "fix-unlocks", "loc-prune",
+        "balance-effects",
         "balance-prereqs", "generate", "ai",
     ]),
+    ("Writes reviews/ only -- drafts, never Mods/", ["describe"]),
     ("Writes the save directory", ["cleanup-saves"]),
     ("Writes the game install", ["sync"]),
     ("Repo hygiene", ["test", "lint", "release"]),
@@ -284,7 +343,7 @@ def _run(name: str, cmd: Command, rest: list[str]) -> int:
     if cmd.requires_flag and cmd.requires_flag not in rest:
         print(
             f"tiv: {name} refuses to run without {cmd.requires_flag}\n"
-            f"     it deletes data; preview first with "
+            f"     it changes files; preview first with "
             f"`tiv {name}` --help",
             file=sys.stderr,
         )

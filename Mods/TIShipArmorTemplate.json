@@ -1,6 +1,7 @@
 [
   {
     "dataName": "ScrappedAluminiumFoamPlating",
+    "description": "Lightweight scavenged aluminium foam plating for ship hulls, giving modest x-ray and baryonic resistance at low density.",
     "friendlyName": "Scrapped Aluminium Foam Plating",
     "weightedBuildMaterials": {
       "volatiles": 0,
@@ -31,6 +32,7 @@
   },
   {
     "dataName": "NeutroniumPlating",
+    "description": "Dense plating for ship hulls that resists x-ray and baryonic radiation, with some kinetic protection.",
     "friendlyName": "Neutronium Plating",
     "weightedBuildMaterials": {
       "volatiles": 0.25,
@@ -61,6 +63,7 @@
   },
   {
     "dataName": "XentroniumPlating",
+    "description": "Hull plating that resists x-ray and baryonic radiation while offering only light laser resistance, suited to mixed-threat ship hulls.",
     "friendlyName": "Xentronium Plating",
     "weightedBuildMaterials": {
       "volatiles": 0.45,
@@ -91,6 +94,7 @@
   },
   {
     "dataName": "CeramicCompositeArmor",
+    "description": "Ceramic composite plating for ship hulls that resists X-ray and baryonic radiation and helps reduce chipping damage.",
     "friendlyName": "Ceramic Composite Armor",
     "weightedBuildMaterials": {
       "volatiles": 0.4,
@@ -121,6 +125,7 @@
   },
   {
     "dataName": "MetamaterialArmor",
+    "description": "Lightweight ship armor that resists x-ray and baryonic radiation with modest chipping resistance, suited to hull protection.",
     "friendlyName": "Metamaterial Armor",
     "weightedBuildMaterials": {
       "volatiles": 0.05,

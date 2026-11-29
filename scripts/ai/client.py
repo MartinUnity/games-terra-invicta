@@ -31,7 +31,11 @@ from typing import Any, Callable, Optional
 import requests
 
 DEFAULT_BASE_URL = "https://ai.skytech.dk"
-DEFAULT_MODEL = "qwen3.8-flash-next-iq3_s"
+# The model the backend actually serves (notes rows 47, 55). The old
+# `qwen3.8-flash-next-iq3_s` is a proxy alias: while Inkling is loaded it
+# answers HTTP 500 in 0.0 s, so anything falling through to this constant
+# fails instantly rather than slowly.
+DEFAULT_MODEL = "inkling-2-mini-sq-10"
 DEFAULT_TIMEOUT = 300
 
 ENV_BASE_URL = "TI_AI_BASE_URL"
@@ -103,6 +107,29 @@ def resolve_model(model: Optional[str] = None, config: Optional[dict] = None) ->
     )
 
 
+def profile_for(model: str | None = None,
+                config: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """Per-model defaults from `llm-config.yml` (`profiles:`), or `{}`.
+
+    Reasons this exists rather than three flags per run: the two models differ
+    in thinking level and context window (xhigh / 256K against low / 16K),
+    and a run that forgets one produces either truncated output or a
+    40-minute silence. Resolving it from the model id means the right setting
+    travels with the model (notes row 50).
+    """
+    config = config if config is not None else load_config()
+    name = model or resolve_model(None, config)
+    profiles = config.get("profiles") or {}
+    if name in profiles:
+        return dict(profiles[name] or {})
+    for key, value in profiles.items():
+        # Tolerate a re-tagged model: `inkling-2-mini-sq-10` vs
+        # `inkling-2-mini-gsq-rco-iq3_s` differ in the middle, not the stem.
+        if key.split("-")[:3] == name.split("-")[:3]:
+            return dict(value or {})
+    return {}
+
+
 def _endpoint(base_url: str, tail: str) -> str:
     """Accept a host, a `/v1` root, or a full URL; return the full URL.
 
@@ -159,6 +186,8 @@ def chat(
     temperature: float = 0.5,
     timeout: int = DEFAULT_TIMEOUT,
     max_tokens: Optional[int] = None,
+    reasoning_effort: Optional[str] = None,
+    usage_out: Optional[dict] = None,
     api_key: Optional[str] = None,
     config: Optional[dict] = None,
     post: Optional[Callable[..., Any]] = None,
@@ -182,6 +211,12 @@ def chat(
     }
     if max_tokens is not None:
         payload["max_tokens"] = max_tokens
+    if reasoning_effort is not None:
+        # Measured: the endpoint accepts this and returns the same output as
+        # sending nothing, i.e. the model is already at its configured effort
+        # (notes row 43). Sending it explicitly keeps that from silently
+        # depending on a server default we cannot see.
+        payload["reasoning_effort"] = reasoning_effort
 
     key = api_key or os.environ.get(ENV_API_KEY)
     headers = {"Content-Type": "application/json"}
@@ -202,6 +237,11 @@ def chat(
         payload_out = response.json()
     except Exception as exc:
         raise ModelError(f"POST {url} returned non-JSON: {exc}") from exc
+    if usage_out is not None:
+        # Recording usage is how a run explains its own latency: a 12k-token
+        # reasoning pass is a different thing from a slow network, and only
+        # the token counts tell them apart (notes row 45).
+        usage_out.update(payload_out.get("usage") or {})
     return extract_content(payload_out)
 
 

@@ -53,7 +53,7 @@ part of backlog items #7 and #11.
 
 ### `Mods/TIProjectTemplate.json`
 
-| Role | The research tree: 1139 entries. ✓ (row 1) |
+| Role | The research tree: 1137 entries. ✓ (row 1) |
 |---|---|
 | Loads | All of it at once; nothing partial. |
 | Owns | Project identity (`dataName`), cost, prereq graph, effects granted. |
@@ -64,7 +64,7 @@ part of backlog items #7 and #11.
 #### Project field reference
 
 Folded in from the deleted `docs/adding_projects.md`. Required = present
-on all 1139 entries; *near-universal* = 1128 (see row 12); *optional* =
+on all 1137 entries; *near-universal* = 1126 (see row 12); *optional* =
 proven in use but not everywhere.
 
 | Field | Req | Meaning |
@@ -100,7 +100,7 @@ proven in use but not everywhere.
 
 Resolve every `prereqs` entry against the union of:
 
-1. mod projects — `Mods/TIProjectTemplate.json` (1139)
+1. mod projects — `Mods/TIProjectTemplate.json` (1137)
 2. mod tech gates — `Mods/TITechTemplate.json` (25)
 3. base-game projects — `Game-ModsDir/TIProjectTemplate.json` (750)
 4. base-game techs — `Game-ModsDir/TITechTemplate.json` (149)
@@ -155,8 +155,9 @@ Safe to run any time: nothing here imports a writer, and every script exits
 | `analyze_powerplant_balance.py` | `analyze-powerplants` | Mod vs base output, efficiency, crew, output/cost per class. |
 | `analyze_radiator_balance.py` | `analyze-radiators` | Specific power, temperature, vulnerability, power/cost. |
 | `analyze_heatsink_balance.py` | `analyze-heatsinks` | Capacity, mass, capacity/cost per sink. |
-| `find_project.py` | `find` | Search projects by dataName, `friendlyName` or **in-game display name**, flagging where the last two disagree — the trap that made `Project_HidingInPlainSight_Beginner` unfindable as "Mission Control Usage Masked - Basic" (notes row 38). |
+| `find_project.py` | `find` | Search projects by dataName, `friendlyName` or **in-game display name**, flagging where the last two disagree — the trap that existed before dataNames were derived from display names in v2.60.0 (notes rows 38, 99). |
 | `game_log.py` | `game-log` | The live `Player.log`: mod files loaded, per-template merge confirmations, error lines with context, and the engine's own `bad mod templates` verdict. Read-only; warns when the log predates a change to `Mods/` (notes row 34). |
+| `graph.py` | `graph` | The merged (base + mod) tech/project graph, and the only place "tier" exists: `depth`, `unlocks` (prereq successors **plus** `requiredProjectName` hardware links), `cost_to_reach`, `peers`. Phase A1/B1 of `docs/CONTENT_PLAN.md`; also parses the six base-game templates that are not strict JSON (notes row 40). |
 | `common.py` | — | Shared loading: the merged base⊕mod project-cost table these three comparisons price against. |
 
 Two rules learned the hard way (notes row 32): base-game data lives behind

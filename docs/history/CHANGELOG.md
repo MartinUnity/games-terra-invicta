@@ -1,3 +1,1317 @@
+## v2.60.0 — 2026-11-29
+
+Every project and tech now carries the name the player reads.
+
+`Project_HidingInPlainSight_Beginner` was "Mission Control Usage Masked - Basic"
+in the research list, so a maintainer holding a name from the screen could not
+find the file, the bug report and the row were different objects, and the mod's
+own tooling had to guess. This is the one-shot migration of Phase A5, and the
+last step of the v2 line.
+
+What moved, measured rather than estimated:
+
+- **1,042 of 1,151** derived names: 1,126 project `dataName`s and 25 tech
+  `dataName`s (109 already agreed with their display name and are untouched);
+- **192 `prereqs`** entries and **207 `requiredProjectName`** fields across 13
+  templates, including the 102 drive references — hardware points at projects by
+  name, so a half-done migration would have left drives unbuildable;
+- **3,478 `.en` keys**, whose third dot-segment *is* the `dataName`;
+- 4,368 replacements over 13 files in total.
+
+The 11 base-game overrides keep their names deliberately: the `dataName` is how
+the mod replaces a core entry, so renaming one would turn a deliberate override
+into a new entry and drop the override. They therefore inherit the base display
+name, which is what #33 already concluded.
+
+The writer replaces a decoded JSON string only when the **whole value** is one
+of the old names, and rewrites a localization key only in its name segment — no
+substring matching, so a description that mentions a project is out of reach by
+construction. Two of the renames trade places (`Project_AquaGenesis` becomes
+"Genesis Waterworks" while `Project_Aqua_Genesis` becomes
+`Project_AquaGenesis`), which is why the tool verifies itself the only way that
+survives that: it re-plans afterwards and refuses to claim success unless
+**zero** names would still move.
+
+Checks, all run: `tiv validate` 0 issues, all prereqs and effects valid;
+`tiv loc` 0 orphans, 0 missing; `pytest` 159 green; `tiv audit` **identical**
+at 34 families / 1,044 grants / 62 flags, which is the evidence that a rename
+moves no balance; `docs/Projects_Outline.md` regenerated.
+
+**Saved games do not survive this.** Every save references the old names. That
+is the accepted one-time cost of the close-out, and the reason this ships as the
+last version of the line rather than mid-stream — `docs/PLAYTEST.md` now says to
+pass this build on a new game.
+
+Notes row 99. Backlog #31 closed; the 62 audit flags become #41 (v3).
+
+## v2.59.0 — 2026-11-29
+
+A draft only lands on the text it was written against.
+
+Every describe item already records `current`: the text the model was shown.
+`apply` compared a draft to the file only to decide *whether it is a change*,
+never whether its premise still holds, so an old run silently overwrote newer
+hand work — which is exactly how v2.58.0's five lines disappeared. Now each
+field is checked against the text its draft saw, and a field that has moved is
+reported as `stale` with both texts and left alone:
+
+```
+stale Project_AquaGenesis displayName: the line is not the one the draft
+  was written against
+    draft saw: AquaGenesis
+    file says: Genesis Waterworks
+```
+
+The decision is made once, in the `.en` writer, and the template-JSON writer
+follows that answer rather than deciding again — including for `friendlyName`,
+whose baseline is the localization `displayName`. Stale reports print even
+under `--quiet`, for the same reason refusals are named: a skip nobody sees is
+how the queue problems of v2.54.0 and v2.56.0 went unnoticed.
+
+The guard is per field, so a run whose summary still matches writes the summary
+and leaves a renamed title alone. A run recorded before this version has no
+`current` and keeps the old behaviour, so nothing is blocked retroactively:
+2,194 of the 2,274 recorded items carry the baseline (96%).
+
+Replayed against the v2.55.0 deslop run that caused the damage, the guard names
+19 stale titles and 489 stale lines — most of them because that run was already
+applied — and the three names it refuses are exactly the ones v2.58.0 restored.
+Two tests hold it: one draft with a moved title and a matching summary, and one
+fresh draft that must still land.
+
+Notes row 98.
+
+## v2.58.0 — 2026-11-29
+
+The three names and two descriptions chosen in v2.50.0 are back.
+
+They had been quietly reverted. `tiv rename-datanames` refused to run because
+three names would collide, and every one of the three was a v2.50.0 decision
+that no longer existed in the files: `Project_PointDefenseArray_T0` was back to
+the base project's name, `Project_XenoCognition` to "XenoCognition", and
+`Project_AquaGenesis` to "AquaGenesis".
+
+With them came the prose. The stopgap's description was back to a generic
+"basic battery", and the archive's first sentence was back to its own
+compressed `dataName` (`XenoCognition is not a weapon …`), which is the exact
+defect `N12` was written to catch.
+
+The cause is ordering, not the model. The v2.55.0 deslop run's drafts were
+written **before** v2.50.0 changed those five lines, and `apply` compares a
+draft to the file only to decide whether it is a change — never whether the
+text it drafted against is still there. Its manifest entry records the text it
+saw (`current`), so the information was there to check.
+
+Nothing else moved: every other non-text field in the two templates is
+identical to v2.50.0, and the 30-odd other names that differ between the two
+revisions are deliberate pipeline renames, not reversions.
+
+Notes row 97. The guard that would have refused the write is next.
+
+## v2.57.0 — 2026-11-29
+
+`tiv audit`: is a bonus worth what its neighbours cost?
+
+The author's question, in their words: *"a tier 3 project should not give
+bonuses like either a tier 1 or a tier 7"*. Tier is emergent, not a field, so
+the report judges on what the game charges:
+
+- **peer family** — an effect's context and operation (`ShipLaserDamage`,
+  `Multiplicative`). +20% ship laser damage and +20% mining water are different
+  purchases and are never compared.
+- **peer set** — the grants whose `cost_to_reach` is within ±50%, i.e. projects
+  a player can actually choose between. Comparing across the whole family would
+  flag every deep grant for being deep.
+- **delta** — multiplicative as a percentage, additive as points.
+  `SetToFixedValue` and the `Increase/DecreaseToValue` operations are counted
+  but not judged: nothing is comparable to them.
+
+On the shipped data: **34 families, 1,044 grants judged, 62 flagged.** The four
+weapon families come out with zero flags, which is the check that the report
+agrees with the work of v2.45.0/v2.46.0. Families under four peers are reported
+as thin rather than judged.
+
+**Report only**, as you asked: nothing is written, and the exit code does not
+judge — a steep grant is a question, because the mod deliberately lets a player
+skip a family. `--baseline data/audit-baseline.json` marks flags that were not
+there last time as `NEW`, which is the signal that something moved without
+anyone deciding it.
+
+Six tests hold the arithmetic: a high flag, a low flag, cost bands that do not
+judge each other (depth is not a defect), thin families, operations with no
+delta, and that the report writes nothing.
+
+Notes row 96; backlog #32 closed for the effect half.
+
+## v2.56.0 — 2026-11-29
+
+`--only` now shapes a rename run's manifest, not just its queue.
+
+The v2.55.0 rename pass queued ten names and processed seven, exiting 0 with
+three `pending`. That was not a crash: `prepare` built the run from every
+candidate and the queue filtering happened at run time, so `--only` decided
+which entries were *worked on* while the manifest already claimed all ten.
+`--status` then reports work that can never happen, which is the same shape as
+the deslop gap in v2.55.0 — a queue that is wrong about itself is a queue you
+stop trusting.
+
+The rename branch now filters before `create_run`, so the record matches the
+work. A test holds it: a rename run created with `--only` on one of the
+candidates must contain exactly that one.
+
+The three names — `Project_280mmAutocannon_LIPC`,
+`Project_CP_Maintenance_Mastery`, `Project_Galactic_CP_Efficiency` — are still
+re-draftable at any time; they fail `N5` on abbreviations the game's vocabulary
+does not contain, which is a naming decision rather than a defect of the queue.
+
+Notes row 95; backlog #40 closed.
+
+## v2.55.0 — 2026-11-29
+
+The cliché openings are gone: 312 descriptions down to 0.
+
+A 300-entry `describe --repair --deslop` pass ran for one hour and cleared 284
+of them; the rest needed three follow-ups, because a refused draft is a
+description that never moves:
+
+| group | count | why the first pass missed it |
+|---|---|---|
+| its own refused drafts | 16 | the gate refused the *name* (9 `T1` internal vocabulary, 8 `N9` duplicate), so the description was never written |
+| the three techs | 3 | the queue was built from `TIProjectTemplate` only |
+| the stragglers | 7 | `S6` counted its group inside one run, so a 16-entry run could never fire it (v2.48.0) |
+
+Two more things were fixed along the way. `Project_Infrastructure_Optimization`
+kept a cliché because its family is crowded with control-point names and the
+model proposed a colliding one twice; its description was taken from the draft
+and its name left alone. And the seven `N12` names — a project named after the
+bonus it grants — were re-drafted: `Project_Celestial_Forge` is no longer "Ship
+Laser Damage".
+
+Two invariants now hold the result, so this pass cannot silently come back:
+no description in `Mods/` opens with any of the eight measured phrases, and no
+shipped name is the label of an effect its entry grants.
+
+Also refreshed `docs/CONTENT_PLAN.md`, whose status still described the 305
+outstanding openings at v2.39.0.
+
+Notes row 94.
+
+## v2.54.0 — 2026-11-29
+
+`docs/PLAYTEST.md`: what to look for when you start the game.
+
+The checks that matter after a build are the ones a test cannot make — a name
+that reads as a number, a rung without its mark, an entry nobody can be offered
+— and they were being re-derived from memory every time. The page orders them
+the way the game exposes them: before launching (sync, validate, log), whether
+it loads at all (`tiv game-log`, with the note that a log predating the sync
+means you have not relaunched), the research list (a table of symptoms mapped
+to the rule that owns each), the tooltips (weapon rungs should grow with depth;
+`+0%` means a specifier mismatch), and what the AI does with the tree.
+
+It ends with a "what changed in this build" table, because that is the part that
+goes stale and stops being read.
+
+Backlog #39 records the design for spec-driven content families (the v3
+answer): a budget query over peers, a spec, a set-level gate, and only then the
+existing `describe`/`apply` path.
+
+Notes row 93.
+
+## v2.53.0 — 2026-11-29
+
+The rename queue can see `N12`.
+
+`describe --rename` asks which shipped names break a rule, and it asked only
+`style.check_name` — which takes the name and the facts, not the entry's
+effects, so a name that is its own bonus's label was invisible to it. The queue
+now asks `style.effect_label_clash`, which is where the comparison moved —
+`Context.grade` calls it too, so the rule is decided once and a caller
+without a `Context` (the queue is one) can still ask it.
+
+That puts seven entries in the queue, and finds three more that fail `N5`
+(`280mm Flux Powered LIPC Autocannons`, `CP Maintenance Mastery`, `Galactic CP
+Capacity` — acronyms the game's own vocabulary is where `N5` looks for them).
+
+## v2.52.0 — 2026-11-29
+
+`N12`: a name may describe an outcome, it may not be the bonus's own label.
+
+Seven entries are named after the effect underneath them — `Project_Celestial_
+Forge` is "Ship Laser Damage", `Project_Orbital_Drill_Array` is "Particle Laser
+Damage", `Project_Advanced_Armament_Technology` is "Shipboard Magnetic Damage",
+plus `Project_Laser_Cutting_Cannons`, `Project_Galactic_Ore_Harvest`,
+`Project_Planetary_Prospector` and `Project_Spoils_Priority`.
+
+The cost of that is not dull prose, it is drift: a name taken from an effect
+follows the effect when the effect moves. That is exactly how five projects came
+to be called "Magnetic Weapons Damage" while granting laser damage, which took
+the whole v2.44.0 pass to untangle.
+
+`N12` reads the entry's own `affects`, folds both sides, and spells out the
+shorthand the effect contexts abbreviate (`shipboard` → `ship`, `mag` →
+`magnetic`, `conv` → `conventional`) — without that last part "Shipboard
+Magnetic Damage" misses "Ship Mag Damage". The rule is deliberately narrow: it
+is the *label of the bonus*, not statistics in general, so "Asteroid Yield",
+"Aristocratic Yield" and "Administrative Efficiency" stay unflagged.
+
+The seven themselves are re-drafted separately; the rule is what stops the next
+drafting pass producing more of them.
+
+Notes row 91.
+
+## v2.51.0 — 2026-11-29
+
+The two oversized station lasers are gone, and the reason they failed is
+written down.
+
+`2048cmBaseVioletLaserCannon` and `4096cmBaseVioletLaserCannon` were an attempt
+at a weapon only a large planetary defense station could carry: 500 and 1,000
+MJ, and a mass pushed to 9.5 and 14.5 million tons to keep the AI from fitting
+them to hulls. It did not work in game. The 4096 cm one still declared the ship
+mount `FourHull`, so it was fittable to a hull at all, and mass alone does not
+dissuade the design AI. Both are deleted with their localization, and with the
+two projects whose only job was to unlock them (9,000 and 32,000 research, no
+effects): 10 entries of dead weight.
+
+What they were for is still wanted — a laser too large for a ship, mounted on
+the T4/T5 defense stations the mod never got to build — so that is backlog #37,
+with the two failed mechanisms recorded so v3 does not repeat them.
+
+The mod now ships 1,137 projects (1,126 of its own plus the 11 base overrides);
+`docs/MODULES.md` and the queue test carry the new count.
+
+Notes row 90.
+
+## v2.50.0 — 2026-11-29
+
+The early point-defense stopgap is a real entry now, and two name collisions
+are gone.
+
+`Project_PointDefenseArray_T0` exists because a 10%-speed game hands the
+factions warships long before the first real Point Defense Array can be
+researched, which left every early base and mine to be picked off by a single
+raider. The project was already cheap, already had one prerequisite
+(`OrbitalShipbuilding`) and the module it unlocks already sits at a quarter of
+the base array's strength — but it displayed the *base project's* name ("Point
+Defense Array"), it only rolled for availability (`initialUnlockChance: 0`,
+`deltaUnlockChance: 50`, so it could simply never appear), and its description
+promised an automatic upgrade the module does not have.
+
+It now reads **"Early Point Defense Array"**, is offered outright at 100%, and
+its prose says what it is: a stopgap that makes an undefended hab a bad trade
+for a lone raider, and the draft the full array is developed from.
+
+The rename map was refusing on three entries. One was that name; the other two
+were pairs whose names fold together — `AquaGenesis`/`Aqua Genesis` and
+`XenoCognition`/`Xeno-Cognition`. Neither pair is a ladder: they are two of
+thirty-one water-mining projects and two of twenty research-boost projects. The
+compressed spelling lost in both cases, to "Genesis Waterworks" and "Xeno
+Cognition Archive", because every neighbour in both families is written as
+words.
+
+`tiv rename-datanames` also learnt that an apostrophe is part of a word, not a
+separator, so "Citizen's Accord" becomes `Project_CitizensAccord` rather than
+`CitizenSAccord` — 19 entries carry one.
+
+Notes row 89.
+
+## v2.49.0 — 2026-11-29
+
+The rename tool, and the three entries it refuses to rename.
+
+`tiv rename-datanames` builds the #31 migration map: every mod project and tech
+renamed from its display name — the name the player, the wiki and the bug
+report use — plus every `prereqs` and `requiredProjectName` that points at one.
+It writes nothing yet, on purpose.
+
+Measured on the real data: **1,153 entries** (1,128 projects, 25 techs), 250
+`prereqs` sites, 207 `requiredProjectName` sites, 3,400-odd `.en` keys. The 11
+base-game overrides are left alone with a printed reason: their `dataName` *is*
+the override key, so renaming one would stop overriding and silently add a
+duplicate entry. That also settles #33 — an override keeps its base name and
+therefore inherits the base display name, which is correct, so no explicit
+`displayName` is needed.
+
+It refuses to rename three entries, and they are not migration problems but
+pre-existing defects the map surfaced:
+
+| entry | display name | what it is |
+|---|---|---|
+| `Project_AquaGenesis` / `Project_Aqua_Genesis` | "AquaGenesis" / "Aqua Genesis" | one name after folding case and spacing: a duplicate row in the research list, and a water-mining ladder pair (`_lvl4` vs `_lvl1`) |
+| `Project_XenoCognition` / `Project_Xeno_Cognition` | "XenoCognition" / "Xeno-Cognition" | the same duplicate, a research-boost pair |
+| `Project_PointDefenseArray_T0` | "Point Defense Array" | 100 research cost, **zero effects**, and a display name the base game uses for a hab module |
+
+`backup/reviews-20261129.tar.gz` (2.6 MB, 2,287 entries) is the draft chain
+snapshot, taken before any rename can invalidate the names it refers to;
+`backup/README.md` and `tiv backup` now know the `reviews-<date>.tar.gz`
+pattern.
+
+Notes row 88.
+
+## v2.48.0 — 2026-11-29
+
+Deslop can see a cliché that stands alone.
+
+`cliche_problems` grouped drafts by opening and flagged a group only when it
+held twenty entries, counted **within one run**. A run holds sixteen, so a
+small repair pass could never fire: two runs reported "nothing to repair" while
+seven of their descriptions opened "We have spent …", "The work is …" or "We
+refine …".
+
+The phrase list is the measurement — the eight phrases account for 312 of the
+1,139 shipped descriptions and 0 of the base game's 60 — so the entry no longer
+needs company to be a defect. The 300-entry pass already in flight is
+unaffected; these seven are queued behind it.
+
+Notes row 87.
+
+### v2 close-out scope (decided this session)
+
+The 2.x series closes with the save-breaking work, so that v3 starts clean:
+#31 (`dataName` migration), #33 (`displayName` for the 11 inherited overrides)
+and #32 (peer-level balance audit) are in, plus the finishing text work (#34,
+#28(b)). Deferred to v3: #20-#22 (missile variants, MRK 1-3 ETC guns,
+tech-tree moves) and #35(c), the overall weapon-damage power level — the mod is
+deliberately a research-triage game, so the ceiling is a v3 balance subject
+with #32's tooling behind it.
+
+## v2.47.0 — 2026-11-29
+
+`friendlyName` and the display name were one entry apart for 217 entries.
+
+`apply` edits template JSON by line: it finds an entry's block and rewrites the
+field inside it. A block was defined as starting at its `dataName` line, and
+some blocks put `friendlyName` *above* `dataName` — so that entry's name fell
+outside its own span and inside the span of the entry above it. Every write for
+those entries landed one entry up. `Project_JitterStreamBattery_I` shipped with
+`"friendlyName": "Light Ion Battery - Rapid Fire"`, its neighbour's name.
+
+Nothing was broken for players — the game shows `displayName`, which was always
+correct — but the field is what a maintainer greps, so searching the data for a
+name the game displays found nothing (backlog #28).
+
+The span now opens at the entry's brace, and an inserted property goes after
+`dataName` with the comma rule applied in both directions (a property that ends
+a block takes no comma and gives one to the line above). 217 entries were
+re-applied through the fixed path; the `.en` files are byte-identical, so no
+player-visible text moved.
+
+Two tests hold it: a two-block fixture whose first block opens with
+`friendlyName` (the shape that was broken), and an integrity check that every
+`friendlyName` in `Mods/` equals its `TI<Template>.displayName.<dataName>` key —
+1,369 entries, 0 mismatches. `tiv find` no longer reports the mismatch for the
+`HidingInPlainSight` family, which is why its test now asserts the flag's
+absence there.
+
+Notes row 86; backlog #28(a) is closed.
+
+## v2.46.0 — 2026-11-29
+
+The weapon-damage curve has a slope now.
+
+v2.45.0 put each family's rungs in reach order but could not change the shape:
+the rung sets were top-heavy (19 of 22 laser grants were +20%), so lasers hit
+their ceiling at 14.7k of reach and still gave +20% at 408k.
+
+`cost_to_reach` is now cut into bands at **10k / 50k / 150k / 300k**, and a
+band's bonus is **twice** the band below it. The multiplier is fitted per
+family so the family's stack is what it was — banding alone, without the fit,
+cost the three shallow families 60-85% of their power (backlog #35(f)). Every
+family lands within 1.3% of its shipped total:
+
+| family | ladder (band 1 → 5) | was | now |
+|---|---|---|---|
+| Conv Missiles | +4/+8/+15/+30 | ×40.28 | ×40.79 |
+| Ship Lasers | +6/+11/+23/+46/+91 | ×44.08 | ×44.05 |
+| Particle Lasers | +4/+8/+16/+33/+66 | ×45.48 | ×45.25 |
+| Magnetic Weapons | +3/+6/+12/+23/+46 | ×47.77 | ×48.25 |
+
+A shallow grant now pays less than it did and the endgame pays far more:
+`Project_Quantum_Forge` (3,829 of reach) drops to +3%, while
+`Project_Focused_Beams` (408,861) and the four deepest magnetic projects carry
++91% and +46%.
+
+18 rungs were created (`Effect_ShipLaserDamage91`, `Effect_ShipMagDamage46`, …)
+with localization lines, and the 15 that nothing uses were retired with theirs
+— including magnetic's hand-made `Effect_ShipMagDamage_lvl4` (+50%), which the
+fitted ladder replaces with +46%. The mod now ships no unused weapon-damage
+rung at all, which closes backlog #35(e).
+
+The command is a fixed point: a second `--write` finds nothing to do and does
+not rewrite a file. Tests hold the band→rung rule, the doubling ratio, the four
+totals, and the bare-run write guard.
+
+Notes row 85.
+
+## v2.45.0 — 2026-11-29
+
+The rung a weapon-damage bonus sits on is now decided by when it is earned.
+
+`Project_Advanced_Convoy_Missiles` granted +20% at 6,819 of prerequisite cost
+while `Project_Kinetic_Cascade` granted +10% at depth 11: a player who had
+spent 300k on a chain and one who had spent 7k got the same weapon bonus, and
+sometimes the deeper one got less. That was true of missiles, particle and
+laser damage alike — magnetic was the only family that had been banded
+(v2.43.0, by hand).
+
+`tiv analyze-weapon-depth` states the rule and enforces it: a family's grants
+are ordered by `cost_to_reach`, and the family's own rungs are handed out in
+that order. The *set* of rungs is unchanged, so every family total is
+unchanged (missiles ×40.28, lasers ×44.08, particle ×45.48, magnetic ×47.77)
+and no project gains power it did not already have — only which project
+carries which rung moves. 33 projects were reassigned.
+
+Magnetic comes out of the pass untouched, which is the test that the rule
+reproduces the assignment it was written from: the hand banding of v2.43.0/
+v2.44.0 and this rule agree exactly.
+
+`tests/test_weapon_depth.py` holds the invariant (no grant may pay less than a
+shallower one), holds the bare run to writing nothing, holds `--write` to
+being idempotent on the shipped data, and pins the four family totals.
+
+What this does *not* do is make the curve steep: the families' rung sets are
+top-heavy (nineteen of the twenty-two laser grants are +20%, so lasers reach
+their ceiling at 14.7k of reach and stay there to 408k). Turning that plateau
+into a slope means changing a family total, which is a balance decision and is
+recorded in backlog #35(f) with the measured options.
+
+Notes row 84.
+
+## v2.44.0 — 2026-11-29
+
+Five projects stop pretending to be magnetic weapons.
+
+**`Project_Laser_Cutting_Cannons` was called "Magnetic Weapons Damage"** — the
+drafting pass had named it after its effect, and the effect was wrong. Four more
+were the same: `Plasma_Pulse_Turrets`, `Ion_Pulse_Weaponry`, `Focused_Lance` and
+`Galactic_Triage_Beacon` all granted `ShipMagDamage`, which is why a laser
+project read as a magnetic one.
+
+Three of those are literally weapon types, so they moved to the family that
+matches their name and their position (`cost_to_reach`), using the ladders the
+mod already ships: the three particle weapons to `ParticleLaserDamage5` (+5%),
+the laser one to `ShipLaserDamage` (+10%). The beacon is not a weapon at all, so
+it now grants `Effect_SurvivabilityUpgrades` (ships take 5% less damage).
+
+Magnetic re-bands over its remaining 25 grants — under 25k +5%, under 150k +10%,
+under 350k +20%, beyond +50% — and the four deepest projects in the mod
+(361k–736k of reach) carry that +50%. All four families now sit in one band:
+**magnetic ×47.77, particle ×45.48, lasers ×44.08, missiles ×40.28.**
+
+Six magnetic effects were orphaned by the change and removed with their
+localization lines (`ShipMagDamage3`, `_lvl1`, `_lvl2`, `_lvl3`, `_lvl5`,
+`_lvl6`). The 3%/5%/15% variants of the other families were left in place: they
+are what the same banding pass will need. The five projects were re-drafted so
+their names and prose match what they actually do.
+
+Notes row 83.
+
+## v2.43.0 — 2026-11-29
+
+A bonus should arrive when the player has earned it, not just cost a lot.
+
+**The v2.42.0 split sorted grants by their own `researchCost`, which is not when
+they arrive.** Measured by `cost_to_reach` — the cumulative cost of the
+prerequisites, i.e. what the player must actually spend before the project is
+offered — the result was inverted: `Project_Voidstrike_Protocol` handed out
++20% after 34,563 of reach while `Project_Orbital_Annihilator` gave +10% after
+207,196, and the deepest project in the mod (+735,775) gave the same +20% as one
+at 34,563.
+
+Magnetic is now banded on reach, so the percentage climbs with the tree:
+
+| cost-to-reach | bonus | grants |
+|---|---|---|
+| under 25,000 | +5% | 10 |
+| 25,000-150,000 | +10% | 10 |
+| 150,000-350,000 | +20% | 6 |
+| 350,000 and beyond | +35% | 4 (the four PhasedCoilshell endgame projects) |
+
+**×41.90** against missiles ×40.28, particle ×39.29, lasers ×40.08 — the same
+family band as before, but now every step up is earned rather than assigned.
+
+The same inversion exists in the other three families (`Advanced_Convoy_Missiles`
+gives +20% at 6,819 of reach; `Kinetic_Cascade` gives +10% at depth 11) and is
+recorded in #35 rather than changed, since the user asked for magnetic first.
+
+Notes row 82.
+
+## v2.42.0 — 2026-11-29
+
+Magnetic damage now pays for itself, and lands on its family's band.
+
+**Magnetic damage stacked to ×220.77 across 30 projects while missiles, particle
+and lasers sat at ×40** — and the excess was not the damage ladder. Splitting the
+context: the nine ladder grants (the five `Project_ShipMagDamage_lvl` steps and
+four PhasedCoilshell projects) reach **×34.97 by themselves**, i.e. already at
+the sibling families' level; the 21 flat grants were **×6.31 of pure excess**,
+each project handing out the same +10% whether it cost 416 or 26,313.
+
+The user's decision: fit magnetic to the band the other space weapons already
+occupy rather than keep a ladder nobody else has. The 30 grants are now
+cost-sorted — **19 cheapest at +10%, 11 dearest at +20%**, with
+`Effect_ShipMagDamage20` added because the shipped ladder had no 1.2 step.
+Result: **×45.44** against missiles ×40.28, particle ×39.29, lasers ×40.08, and
+no project added or removed.
+
+Left open in #35: five grants are thematically wrong (`Laser Cutting Cannons`
+and `Plasma Pulse Turrets` among them), eight mod effects are now unused, and no
+family has been pulled toward the base game's own single +10% ceiling.
+
+Notes row 81.
+
+## v2.41.0 — 2026-11-29
+
+Two ledger items, one measured with the mod's own effect tool.
+
+**#34 parks the 305 cliché description openings.** The fix exists
+(`describe --repair --deslop`, ~5-6 h of endpoint); the user parked it rather
+than dropping it, so the measurement and the reason it is deliberately not a
+gate rule are recorded where the next session will find them.
+
+**#35 is the magnetic-damage finding, measured with
+`scripts/analysis/analyze_all_effects.py` plus a cost join.** The three
+identical projects that prompted it are three of **30 grants stacking to
+×220.77** in one context (missiles ×40, lasers ×40, particle ×39 for scale), and
+the mod already ships a nine-step effect ladder that five dedicated projects
+walk in cost order. The defect is the 18 projects granting a flat +10% whether
+they cost 660 or 26,313. Banding proposed, not applied: it changes how the mod
+plays and the ladder itself dominates the stack.
+
+Notes row 80.
+
+## v2.40.0 — 2026-11-29
+
+Nine rungs the rule could not see, and four it could.
+
+**The rung rule only recognised a separator, so `QuantumCoreFissionReactorI` —
+roman numeral closed up against the name — was not a rung at all**, and nine
+shipped entries kept `I`/`II`/`III` styling. `VII`/`VIII`/`IX`/`X` were
+missing from the numeral table for the same reason. Both are in `LADDER` now:
+154 rungs, every one carrying its Arabic `Mk` mark, and the four hardware
+entries that the wider rule then flagged were re-drafted.
+
+Verified on the written data: **0 'Maelstrom', 0 'Tier', 0 quoted nicknames,
+0 roman suffixes, 0 duplicate names within a project or tech**, 1,383 entries
+applied, all 17 templates parse, `tiv validate` and `tiv loc` clean.
+
+Notes row 79.
+
+## v2.39.0 — 2026-11-29
+
+Phase A lands: 1,383 entries rewritten from their own facts.
+
+Every player-visible name, summary and description the mod authors is now
+written from the entry's own graph position, hardware stats and effect lines
+rather than by the 2B-parameter model that produced the originals in 2023.
+`apply` wrote **39 new localization lines, replaced 2,934 and left 957 alone**,
+plus 1,346 inline template descriptions and 1,365 `friendlyName`s.
+
+Three things had to be right first, and each was found by the door refusing to
+write: a project may carry its own hardware item's name, a rung's mark comes
+from its dataName, and `apply` parses every template before it writes (v2.37.0,
+v2.38.0). The first attempt wrote 30 unloadable files and reported success; the
+snapshot and git both held the originals.
+
+**Not in this release, deliberately:** the 305 descriptions that open with a
+cliché ("We refine the …") — that is an opt-in repair pass, ~5-6h of endpoint
+time, and the user has not called it. The `dataName` migration (#31) and the
+balance audit (#32) are Phase B.
+
+Numbers, and what was refused, in notes rows 77-78.
+
+## v2.38.0 — 2026-11-29
+
+The apply wrote thirty templates the game could not load.
+
+**The first real write produced invalid JSON in 30 of 30 template files and
+reported success.** Every edited field got a trailing comma, so an entry's last
+property ended `...,` before `}` — and nothing checked the output. `tiv
+validate` found it immediately afterwards; the snapshot and git both held the
+originals, so nothing was lost.
+
+Three cases were wrong, all about commas:
+
+* **replacing** the last property appended a comma the line did not have;
+* **adding** an absent `description` inserted it *before* the block's opening
+  brace instead of after `dataName`;
+* **removing** a property left its predecessor's comma dangling before `}`.
+
+`set_json_field` keeps whatever separator the line already carried, inserts a
+new field after `dataName`, and heals the dangling comma on removal. `apply
+--write` now parses every template it is about to write and refuses to write
+anything if one does not load — the failure of this release was not the bug, it
+was reporting success.
+
+Notes row 76.
+
+## v2.37.0 — 2026-11-29
+
+Three false refusals at the door, each one our own rule.
+
+**A project was refused for carrying its own gun's name.** `Hypervelocity Kinetic
+Cannon Mk2` collided with the *hardware item* of the same name — the pairing the
+base game uses in 214 of 246 single-hardware projects. The runner's taken-name
+registry is now per kind, like `name_collision` and the reviewer.
+
+**22 rungs were refused for what the mod already shipped**: `Twinspire Mk I`,
+`Cascade Extraction Metals IV`, `Proto Plasma Array Mk5 - Advanced Targeting`.
+The mark is data, so `apply --derive-rungs` strips a trailing clause or ordinal
+and appends the `Mk<N>` the dataName asks for, printing every change. Hardware
+is excluded: it puts its type after the mark (`Twinspire Mk1 Hull`), so where
+the mark goes is not derivable from a suffix.
+
+**Five drafts kept "Maelstrom" because the prompt told them to keep a name that
+matched the mechanics.** `style-v20` states that the nickname is retired and
+that this is the one case where the shipped name must change.
+
+Notes row 75.
+
+## v2.36.0 — 2026-11-29
+
+A retired nickname, and a repair that hits only what it was aimed at.
+
+**"Maelstrom" is retired.** It was the one nickname the author could not place,
+and it had spread to 18 places — a name (`Resonant Maelstrom Turret`), a quoted
+marketing nickname (`Hypervelocity Kinetic Cannon "Maelstrom"`) and prose. `N11`
+now refuses it in any field, so a later run cannot quietly reintroduce it.
+
+**`--only` did nothing useful until it filtered before `--limit`.** Repairing 52
+stranded rungs reported "nothing pending" for most of them: the limit sliced the
+alphabetical rejected list first, and the wanted names fell outside it. The
+filter now runs first, which is what makes a rule change affordable — a stranded
+entry is one call, not a re-draft of the run it sits in.
+
+Notes row 72, row 73.
+
+## v2.35.0 — 2026-11-29
+
+A rung's number lives in the data, so the writer does not choose it.
+
+**161 ladder steps had drafted themselves into four marker styles at once**:
+98 Arabic (`Cascade Extraction: Metals Mk3`), 32 roman (`… Metals IV`), 29
+with no mark at all (`Cascade Metal Processing`), and two
+`Resonant Maelstrom Turret. Version Three`. That mixture is the inconsistency
+players report about this mod, and it is not a writing problem — the rung
+number is recorded in the dataName (`_T3`, `_lvl2`, `_Mk_II`, `_Three`).
+
+The rung is therefore a data rule, like the hardware name: `name_rule` now
+returns `{"kind": "ladder", "mark": "Mk3"}` for project, tech and hardware
+rungs (rung 0 stays unmarked — the base game's first tier carries no
+designation), the prompts state the required mark, and `N10` refuses a name
+that does not end with it. 80 entries draft against that rule today.
+
+Notes row 71.
+
+## v2.34.0 — 2026-11-29
+
+The repair pass and the drafting pass must refuse the same names.
+
+**Seeding the chain (`v2.33.0`) fixed drafting but not repair: five collisions
+were refused, and the repair run announced "1 of 1 rejected".** `plan_repair`
+re-graded with `Context.recheck`, which compares a draft against *shipped*
+text — the seeded registry was checked only by the live gate. So the four
+entries whose names another run already owned looked clean to the selector and
+were left stranded between "refused at the door" and "nothing to repair".
+
+This is the v2.29.0 defect in a second place: two code paths deciding the same
+question. `rejected_with_reasons` now takes the same `taken` registry the
+drafting gate uses, so a name owned outside the run is an `N9` rejection to the
+repair selector too — and the message names the owner, which is what the model
+needs in order to move.
+
+Notes row 70.
+
+## v2.33.0 — 2026-11-29
+
+The door can see one entry's name; only the chain can see two.
+
+**Eleven drafts were refused at the door for names that collide with another
+draft, not with shipped text** — `Project_Resource_Focus` and
+`Project_Material_Focus` both came back "Economy Investment Focus" from
+separate runs, `Project_Hull_Reinforcement` (effect: shipboard magnetic weapons
++10% damage) came back "Shipboard Magnetic Damage" which
+`Project_Advanced_Armament_Technology` already owns, and two rungs of the
+Cascade ladder answered with the same name.
+
+A run can only see the names *it* drafted, so nothing in the drafting path knew
+these were taken — the refusal appeared much later, at `apply`. `describe
+--taken-from RUN` seeds that registry from other runs (repeatable, so a chain
+can be passed whole) and `--avoid NAME` forces a single name out of bounds. A
+collision is then an `N9` failure at drafting time, with the entry that owns
+the name in the message, which is what `--repair` needs to fix it.
+
+Notes row 69.
+
+## v2.32.0 — 2026-11-29
+
+A stale verdict must not cost a re-draft.
+
+**Fixing `T2` cleared 163 of the 164 hardware failures at once, and the resume
+command had no way to know.** It would have paid the model to rewrite 163
+entries the fixed gate already accepts — and a second draft is not the first,
+so the batch would have drifted away from names that were correct.
+
+`describe --regrade` re-grades every recorded failure with today's rules
+before a resume decides what is pending, and accepts the ones that now pass.
+The failure is kept as evidence: the item records `regrade.cleared` (the rules
+that were failing) and the timestamp, so "the gate moved" never looks like
+"the batch always passed".
+
+Measured on `reviews/20261129T070911Z`: 163 recovered, 1 genuine `T4` and 55
+never attempted.
+
+Notes row 68.
+
+## v2.31.0 — 2026-11-29
+
+A hardpoint count is a name, not an invented figure.
+
+**67 of the first 164 hardware drafts failed `T2` — "displayName states
+number(s) absent from the facts" — and every one of them for keeping the count
+its shipped name already carries.** `PebbleBedTorchx1` … `x6`,
+`QuantumFluxAccelerator_Mk5x1` … `Mk6x6`: the `xN` is a hardpoint count, and it
+scales the machine it counts (450 kN, 900 kN, 2.7 MN; 88,128 N against 528,768 N
+for six). `T2` was reading a truthfully-named drive as a spec sheet.
+
+`DESIGNATION` already exempts `Mk1`/`Mk2` for exactly this reason, so `x1`..`x6`
+joins it, including the closed-up `Mk4x5` spelling that survived `Mk`-stripping
+as a bare `x5`. The allowance is narrow: a figure that is not a label
+("Pebble Bed Torch 4000") still fails, and a test pins both sides.
+
+Notes row 67.
+
+## v2.30.0 — 2026-11-28
+
+A dead proxy must not eat the batch.
+
+**The backend moved from nginx to envoy mid-run, and every call came back
+`HTTP 504: upstream request timeout` at exactly 15.0 s** — envoy's default HTTP
+route timeout is 15 s, and these generations take 40-60 s. A trivial probe
+answered normally, which is what made it look like a model problem for a few
+minutes. 186 hardware entries were burned before the pattern was obvious.
+
+The waste was not only time. Each failed call counts toward `MAX_ATTEMPTS=3`, so
+the outage left one entry retired and nineteen one failure away from it — work
+that would have succeeded an hour later was being permanently disqualified.
+
+Two defences, both learned from that:
+
+* `--max-errors N` (default 5) stops the run after N consecutive transport
+  errors, prints the last error, and exits non-zero. A healthy run never sees
+  three in a row.
+* `--retry-exhausted` resets the attempt counter for entries an outage retired,
+  because an entry killed by a 504 did not fail the gate. Without it, the
+  correct response to an outage ("try again later") is impossible.
+
+Notes row 66.
+
+## v2.29.0 — 2026-11-28
+
+One gate, one place, before the hardware batch could waste the afternoon.
+
+**Five correct hardware entries failed the moment the batch started.** `S1`
+("summary is empty") and `D2` ("description 118 characters outside 250-1200")
+on "140mm Tungsten Autocannon — Hull-mounted autocannon firing tungsten rounds
+at high velocity", which is almost exactly the base game's own shape for a gun.
+The cause was two copies of the shape decision: the hardware rules had been
+added to `recheck` but not to the live gate, so the run judged hardware as a
+project while the reviewer judged it as hardware.
+
+`Context.grade()` is now the only place those flags are decided — summary
+required or not, one line or 2-3 paragraphs — and the runner, `recheck` and
+`apply` all call it. A test grades one draft both ways and asserts they agree,
+because a divergence between what a run records and what the reviewer computes
+is invisible until it costs a batch.
+
+Notes row 65.
+
+## v2.28.0 — 2026-11-28
+
+The batch finished, and it reads like one author.
+
+**305 of 1,011 descriptions open with one of six phrases**: "We refine the …"
+(99), "We have spent …" (75), "The work is …" (56), "We have tuned …" (30),
+"We are not …" (24), "The work builds …" (21). The base game opens **0 of 60**
+descriptions with any of them, so this is not house style, it is a habit of one
+model over one night — exactly the "one author on one afternoon" complaint this
+phase exists to answer, and invisible to a gate that judges one entry at a time.
+
+Three pieces, deliberately separated by cost:
+
+* `review --openings N` measures it — which phrases, how many, and with `--md`
+  the entries themselves.
+* `describe --repair --deslop` fixes it through the machinery that already
+  exists: the cliché becomes a synthesised `S6` reason naming the phrase and how
+  many peers share it. It fires only at 20+ entries, because one sentence
+  opening "We refine the …" is a sentence.
+* The prompt now carries the measured list with its counts, so a new run starts
+  varied instead of inheriting the habit.
+
+It is *not* a gate rule: that would refuse a quarter of the batch at the door
+over a judgement call, and re-drafting 305 entries costs 5-6 hours of the
+endpoint. That decision belongs to the reviewer, with the number in hand.
+
+Notes row 64.
+
+## v2.27.0 — 2026-11-28
+
+The ladders needed a number, and the tier rule had taken it away.
+
+**Twelve of twenty-two failures in the first 424 entries were `N9`, and they
+were one shape**: `Project_FissilesHarvesterOptimization_L2` through `L6` all
+came back as "Heuristic Fissile Optimization". The bundle lists those siblings,
+so the model could see the conflict — but the only thing telling the six steps
+apart was the `L` number, which an earlier rule forbids translating into a name
+("a T3 suffix is a tier marker: never put it in the display name"). The rule was
+right about `Tier 3` and wrong about the need to distinguish steps at all.
+
+**Measured**: 106 projects sit in 21 ladders of six steps. The base game's own
+way of numbering successive models is `Mk1`/`Mk2` (48 of 70 magnetic gun names),
+which the gate already treats as a designation rather than a statistic. So the
+prompt now says: keep the core name and add `Mk2`, `Mk3`, …; never "Tier 3",
+never a bare "L3"; and if the family block shows a sibling already carrying the
+name you were about to write, that difference is the one to show. Re-running the
+failures: **4 of 4 pass**, as "Heuristic Fissile Optimization Mk3" and "Mk4".
+
+Notes row 63.
+
+## v2.26.0 — 2026-11-28
+
+One word boundary, and the gate stops failing correct prose.
+
+**`T1` banned the substring "the model", so it failed "the heuristic models
+weigh the character of a vein".** The rule exists to stop a model talking about
+itself, not to police the English plural; it now matches whole words. That was
+one of four `T1` failures in the first 209 bulk entries, alongside three
+genuine "this project" slips — a 2% residual, and the opposite of the failure
+mode that made the first twelve entries all fail.
+
+**The run state is worth recording**: 204 of 209 passing, 0 transport errors,
+descriptions at median 603 characters (373-962), openings 141 noun-phrase / 68
+first-person against the base game's 77/23, and names 164 kept / 5 decided by
+the data / 40 changed. The prose half of this phase is behaving; the naming
+half is conservative, which is the argument for the targeted `--rename` pass
+rather than a stronger standing instruction.
+
+Notes row 62.
+
+## v2.25.0 — 2026-11-28
+
+Item #30 says where the work actually stands.
+
+The phase now has a shape that survives a session boundary: what is in scope
+(1,139 projects, 25 techs, 219 hardware; effects validated rather than
+rewritten), which run is moving (`20261128T170334Z`, resumable with
+`--status`), what comes after it (repair, hardware batch, its repair, the
+reference table, one `apply` of the whole chain), and which residue a reviewer
+should look at in that table. Nothing here is new tooling — it is the handover
+the next session needs to resume without re-deriving the plan.
+
+## v2.24.0 — 2026-11-28
+
+Hardware joins the pass, and a contradiction in the prompt is what was failing
+the run.
+
+**Eleven of twelve entries in the first bulk minutes failed `T4`, and the
+prompt was the cause.** One line said "its stats are the only numbers you may
+repeat, and only exactly as given"; another said never write a number. The model
+resolved it the wrong way and copied stat lines — "The salvo is 16 shots, with a
+magazine of 12000 rounds, ammo mass 2.6 kg". Removing the permission and saying
+what the stats are *for* turned the same three entries from 3 failures into 3
+passes. The batch was stopped, fixed and resumed rather than allowed to spend
+three hours producing the same defect.
+
+**Hardware is now in scope**, and it is not shaped like a project: 219 entries
+(guns, drives, hab modules, lasers, plasma, power plants, hulls, armour,
+radiators, heat sinks, missiles) get their own prompt, their own bundle — the
+item's stats, the project that unlocks it, its sibling models — and their own
+gate shape. Measured from the base game: a hardware description is **one
+sentence, median 81 characters**, 0 of 233 gun descriptions use paragraph
+breaks, and successive models are `Mk1`/`Mk2`, never "Version Two". So `D2`/`D3`
+switch to a 40-240 character single-line shape, `S1` is skipped (hardware shows
+no summary), and `Mk`+digit counts as a designation, not a statistic — which
+also stops `Heavy Railgun Battery Mk2` failing `T2`.
+
+Effects are deliberately **not** rewritten: 112 of 115 mod effect lines are
+tooltip text built from `{N}` specifiers and sprite markup ("-Mines use
+heuristic processes and will mine {3} more <sprite name=\"water\">"), where an
+LLM can only break the numbers the game fills in. Three lines carry stray prose
+and will be fixed by hand.
+
+Notes row 61.
+
+## v2.23.0 — 2026-11-28
+
+A table to grep, and the text the drafts were missing.
+
+**`tiv reference` is the reference point.** One row per entry the mod defines —
+1,139 projects, 25 techs, 115 effects, 219 pieces of hardware — with kind,
+dataName, display name, summary, description, what the name *was*, its length
+and its flags: `--out reviews/reference.tsv` to keep, `--grep` to search it,
+`--md` for a name-only view. Reading 1,498 rows is how a phase ends: the
+problems worth fixing are the ones visible across entries, and prose that reads
+fine one draft at a time can repeat itself across a family.
+
+**`--where TEXT` answers "did we catch all of it".** A rename is not done when
+the display name changes; it is done when nothing still says the old one.
+`tiv reference --where Maelstrom` finds 73 places, and that immediately found a
+hole: every template JSON carries its own `friendlyName` (1,139 project
+entries) and 23 carry an inline `description`, so a `.en`-only write would have
+left "an ancient weapon of unbridled rage" in the file a reader opens first.
+`apply` now edits both, by line, deleting a key rather than writing an empty
+string.
+
+**Uniqueness is within a kind.** The mod gives a technology and the project
+that unlocks it the same name on purpose — three `Quantum Cascade Drive
+Mk I/II/III` pairs ship that way — so a cross-kind rule refused renames the mod
+has always done. Within a kind it has no duplicates at all. `N9`,
+`Context.name_collision`, `style.duplicate_names` and the door check now all
+compare inside one kind.
+
+Notes rows 59 and 60.
+
+## v2.22.0 — 2026-11-28
+
+`apply` learns to read a chain, and to check the set it is about to write.
+
+**A finished batch is not one run.** The sample, its repair, the rename pass and
+its two repairs are five runs, and the final text for one entry can live in any
+of them. `apply --run A --run B` now merges them: the newest accepted draft
+wins, and a newer *failure* never erases an older pass (the model's second
+attempt is not always its better one).
+
+**Grading by the recorded verdict was wrong in both directions.** The first dry
+run refused `ProtoPlasmaCannon_Model01` for a `T4` that today's gate no longer
+raises, and refused four `QuantumCascadeDrive` renames for "colliding" with
+siblings that are being renamed in the same write. `apply` now grades with
+today's rules, ignores `N9` — which it replaces — and checks uniqueness over the
+whole write with `duplicate_drafts`: exactly one row may take a name, the later
+collision is refused by name, and the rest still lands.
+
+With that, the day's work is 112 entries: 12 new lines, 277 replaced, 47
+unchanged, no collisions. Notes row 58.
+
+## v2.21.0 — 2026-11-28
+
+The repair queue could not see the collisions the gate was making.
+
+**A repair run of 20 fixed 15 and left five the queue could never have
+found.** `rejected_items` graded each draft with the shipped-name check only,
+while the live gate also compares against the names drafted so far in the same
+run. `tiv review --recheck` computed both and reported 20 failures; the runner
+saw four. The rule is now one pure function — `style.duplicate_names` — used by
+both, and it blames only the later entry of a pair, so a repair asks one of two
+duplicates to move rather than telling both (which would make them swap names
+until the attempts ran out).
+
+**A tier in the dataName is not a name.** Three Cascade Extraction entries came
+back as "… Water Tier V": the dataName ends in `T5`, and the model translated
+bookkeeping into prose. The prompt now says that a `T3`/`T6` suffix is the tree's
+position, not part of the name (`style-v15`), while hardware keeps its own
+designation.
+
+**`(errors on last attempt: N)` was counting gate failures.** A status line
+that conflates "the endpoint refused" with "the gate said no" sends the reader
+looking for a server problem that does not exist; it now says `failed`.
+
+Notes row 57.
+
+## v2.20.0 — 2026-11-28
+
+Three entries, one name.
+
+**The rename pass renamed "CP Efficiency Enhancer", "CP Maintenance
+Specialist" and "Advanced CP Maintenance" to the same thing: "Control Point
+Capacity".** Every draft is checked against the names that are *shipped*, and
+none of those three were shipped as "Control Point Capacity" — so each draft
+was unique in isolation and a duplicate in the set. The mod ships 1,153 names
+with 0 duplicates; the base game tolerates them (7 projects are called "Talent
+Development"), which is why nothing had ever enforced this.
+
+`N9` now refuses a name another entry already uses: against the shipped text
+via `Context.name_collision`, and against every name drafted so far in the same
+run via a registry the loop maintains. `review --recheck` reports the same
+collisions for runs that finished before the rule existed, which is how these
+three were found. `fold_name()` moved into `style.py` so the writer and the
+reviewer compare names the same way (case, punctuation and spacing out).
+
+Notes row 56.
+
+## v2.19.0 — 2026-11-28
+
+The default model was a name that answers nothing.
+
+**58 calls, HTTP 500, 0.0 s each — the same bug class as v2.16.0, one layer
+down.** `llm-config.yml` still named `qwen3.8-flash-next-iq3_s`, the proxy alias
+that resolves to nothing while Inkling is the loaded model, and
+`resolve_model()` returned `None` when no flag or run id supplied one. So a run
+that did not name a model explicitly — a rename pass, a fresh `--new` — asked
+for a model that is not installed, instantly, for every entry. The config now
+names `inkling-2-mini-sq-10`, `DEFAULT_MODEL` agrees with it, and
+`resolve_model()` returns the config default rather than `None` so the profile
+lookup always has an id to look up.
+
+**A default without a profile is a silent truncation.** The two models differ
+by 16x in context and by the whole thinking level (Inkling: 16K, `low`; Qwen:
+256K, `xhigh`). An id with no `profiles:` entry falls through to 24K/xhigh,
+which on a 16K window truncates the answer instead of raising anything. There
+is now a test: the configured default must carry its own measured settings.
+
+Notes row 55.
+
+## v2.18.0 — 2026-11-28
+
+A rename pass that only touches names that need it, and chunked bulk runs.
+
+**`describe --rename` re-drafts the names that break a rule today.** A rename
+pass over all 1,153 entries would churn names that are fine — the model keeps
+a name unless it is clearly wrong, which is why 42 of 69 sample names came back
+unchanged. So the queue is built by auditing `Mods/` with `style.check_name()`
+(the naming rules only, no prose noise): **58 shipped names fail one**, mostly
+`N8` (`Tier 0`) and `N7` ("…Technology"), plus over-long `N4` and a few `N5`
+acronyms. Each candidate is handed to the model as a rejected draft, with the
+rule that rejected it quoted — the same machinery as `--repair`, aimed at names
+that are already shipped instead of drafts from this morning.
+
+**`--exclude RUN` keeps chunked runs honest.** The agreed shape for the bulk is
+chunks of ~200, and rebuilding the queue from `--all` each time would re-draft
+everything already finished. `exclude_recorded()` drops any entry that already
+has a recorded result in a named run, so chunk two costs exactly what chunk two
+should.
+
+The prompt block also stopped quoting empty fields back at the model ("summary:
+null") when a rename carries no summary: only what the entry actually answered.
+
+## v2.17.0 — 2026-11-28
+
+The 69-entry sample, written down where the next session will look.
+
+`docs/CONTENT_PLAN.md` gains "First bulk sample": the two runs, what moved
+between them, and the four things the sample settles — prose works, names are
+mostly right by staying put, repair is cheap (12 of 13), and a verdict ages.
+The concentrated naming problems are named and counted (33 `Tier` names, 4
+ending in "Technology") so the fix is a targeted pass rather than a rewrite.
+
+Item #30's handover now says where the work actually stands: the loop is
+complete and proven, the remaining step is the full 1,128-entry bulk at ~47 s
+per entry, resumable, followed by one repair pass and `tiv apply`.
+
+## v2.16.0 — 2026-11-28
+
+The repair pass, and the bug that made its first attempt look like a server
+outage.
+
+**Thirteen calls returned HTTP 500 in 0.0 s, and the cause was our own
+default.** `--repair` resolved its model from `--model` or the fallback alias
+(`qwen3.8-flash-next-iq3_s`, a proxy name the backend does not serve), not from
+the run being repaired. So a repair of an Inkling run asked for a model that is
+not installed, thirteen times, and the recorded error was "model call failed".
+`resolve_model()` now prefers the source run's model; the flag still wins, and
+the profile (thinking level, timeout, context budget) follows the resolved id.
+
+**Repaired: 13 of 13, twelve on the first attempt.** The one holdout failed
+`T4` for its own name — "Model 01" in the prose — which the `T4` allowance
+missed because it used a length guard. It now uses a boundary guard: a
+name token containing digits is stripped wherever it stands alone, so "Model
+01" passes while "0.6 GW" in the same paragraph still fails. That is the whole
+difference between a rule that protects prose and a rule that rubber-stamps it.
+
+**The sweep result on 69 entries: 69 pass.** 14 names changed, 13 were decided
+by the hardware rule, 42 kept their existing name — and reading those 42, most
+are fine ("Academia Prime", "Bastion Protocols", "Asteroid Resonance"). The
+naming complaint is real but it is concentrated: 33 `Tier` names, 4 names ending
+in "Technology", a handful of odd keeps like "Certified 'Gigantuan' Siege
+Optics". That is a targeted fix, not a reason to rename everything.
+
+Notes row 54.
+
+## v2.15.0 — 2026-11-28
+
+The gate moved, so the queue is re-graded instead of remembered.
+
+**A recorded verdict ages.** Two of the first forty-nine bulk entries passed
+this morning and fail now: `N7` and `N8` did not exist when they were graded.
+`tiv review --recheck` re-grades every stored draft with the current rules and
+reports how many moved, and `describe --repair` now selects its queue the same
+way — the model is handed *today's* complaints, not the ones its run recorded,
+so a draft that passed `style-v12` and fails `style-v14` still gets repaired.
+
+Without the context argument `rejected_items` falls back to the recorded
+verdict, which is what the tests pin: one assertion for each behaviour, so the
+fallback cannot silently become the default.
+
+Residue on 49 finished entries, re-graded: **9 failures, 7 of them `T4` stat
+dumps** — the model pasting hardware stats ("50m long and 64 tons", "magazine
+of 400, cooldown of 45 seconds") into prose. One was a false positive that is
+now gone (the own-name allowance), one is `N8`, one `N7`.
+
+## v2.14.0 — 2026-11-28
+
+The sweep of the first 39 bulk entries, turned into rules.
+
+**`Tier` is our bookkeeping, not a thing in the world.** No base template names
+anything by tier — 0 of 947 tech and project names, across all 72 `.en` files —
+while this mod does it 33 times. `N8` rejects it. `Mk`/`MRK`+digit stays
+allowed: it is ordinary in hardware names (48 of 70 base magnetic guns, 12 of 16
+plasma weapons), so the problem was never the designation, it was the tier.
+
+**`T4` was firing on the entry's own name.** "Micro Missile Bay MRK1" failed
+because the prose echoed "MRK1" — a designation, like the "25mm" the rule
+already allowed. A name token of three or more characters containing a digit is
+now stripped before the digit scan; a real statistic in the same paragraph still
+fails, which the test pins in both directions. This was one of two false
+positives among 39 passes.
+
+**The hardware name rule needed an escape hatch.** `name_rule` says to use the
+suggested item name character for character, and the base game's item names
+sometimes carry a template clause — "Automated Point Defense Array - only for
+small autonomous bases or platforms." is 77 characters and ends in a full stop,
+so the prompt insisted on a name the length rule rejects, forever. The prompt
+now says to keep the core designation and drop the clause.
+
+Residue after 39 entries: 8 failures, of which 7 were `T4` stat dumps in one
+shape (hardware stats pasted into prose). That is what `--repair` is for, and it
+is a single rule rather than a scatter.
+
+Notes row 53.
+
+## v2.13.0 — 2026-11-28
+
+The first bulk entries show what the model will not fix on its own.
+
+**A name ending in "Technology" is a tell, and now a rule.** Four entries into
+the Inkling batch the model had kept every existing name, including "Advanced
+Quantum Core Fission Reactor Technology". Measuring the base game settles
+whether that is taste or evidence: it ends a *tech* name with "Technology" 0
+times in 193, and a *project* name 1 time in 754 — against 2 of 25 and 2 of
+1128 in the mod. So `N7` rejects it, the prompt says so in one line, and
+"Advanced " as a prefix is left alone (15/193 base techs use it, 20/754 base
+projects). `STYLE_VERSION` is `style-v13`; the run in flight keeps `style-v12`
+in its manifest, which is why the version is recorded there at all.
+
+**`tiv review` counts the residue by rule.** A batch-level tally of
+`problems_by_rule` plus transport errors, in both the compact table and `--md`.
+The question the sweep has to answer is "which rule is eating the retries",
+and that is a count, not sixty-five paragraphs to read.
+
+Notes row 52. One test pins `N7` in both directions: the trailing word fails,
+usage in the middle of a name does not.
+
+## v2.12.0 — 2026-11-28
+
+The step where drafted text becomes the mod's text.
+
+**`tiv apply` closes the loop.** `describe` writes to `reviews/` and nothing
+else; this is the one command that changes what players read. It reads a run's
+accepted entries, plans an exact line edit per field, and prints the plan — old
+line, new line — before anything exists on disk. `--write` is required (the
+command table refuses to run it without the flag), and the first write of the
+day takes `backup/data-<date>.tar.gz` first, which is the name
+`backup/README.md` allows and `tiv backup` audits. A per-run archive directory
+would look tidier and would fail that check on the next sync.
+
+**A missing description is a decision, not an omission.** The base game
+describes 59 of 754 projects; the mod describes all 1128 with one boilerplate
+paragraph each. So when a draft returns no description (`D0`), apply *removes*
+the line instead of leaving the old text in place — otherwise the rewrite
+would silently keep exactly the prose it is meant to replace.
+
+**A gate failure is refused by name.** Applying a run that is still running is
+normal, so entries with no recorded attempt are skipped quietly; entries that
+recorded a failure are printed with their rules and left alone. Writing one
+needs `--force`, which exists for a human override and not for a loop.
+
+Four tests hold the guarantees: a dry run changes no byte and takes no
+snapshot; a write replaces name and summary and deletes an emptied
+description; the snapshot contains the file that was rewritten; a failed draft
+leaves `Mods/` untouched. Item #30's handover is refreshed with the state of
+the bulk runs.
+
+## v2.11.0 — 2026-11-28
+
+A redo that knows what it got wrong.
+
+**The retry kept repeating the mistake, because it never saw the verdict.** An
+entry that fails the gate is retried by `--new`/resume, but the model receives
+the same prompt it already answered: on the Inkling batch, three of sixteen
+failures were the same `T4` stat dump, and a blind re-roll reproduces it. The
+gate knows exactly what broke, in words the model can act on, so `--repair` now
+hands that back — the rule ids, the messages, and the previous answer quoted
+field by field, with "fix exactly these problems and change nothing else".
+
+**Repair reads the previous run, not the current one.** It takes the rejected
+entries out of the latest run (`--run` to pick one), creates its own run for
+them, and each item keeps a `history` of what it answered and what it broke,
+plus an `attempt` counter. A passing entry is left alone: re-asking it spends a
+call and hands the reviewer a second opinion nobody requested. Entries that
+already burned all three attempts are skipped rather than looped.
+
+Two tests pin the behaviour: the repair prompt must name the rule and quote the
+offending sentence, and a clean run must queue nothing.
+
+Notes row 51.
+
+## v2.10.0 — 2026-11-28
+
+Per-model settings, and a measurement that reverses yesterday's conclusion.
+
+**Correctly installed, the smaller model is the better one.** Inkling's first run
+was cold and unconfigured: two `503 LLM1 failed to wake up`, `xhigh` reasoning on
+a 16K window, and 275 s per entry. Installed properly (`inkling-2-mini-sq-10`,
+thinking `low`): all 16 entries completed with no errors, **39.1 s** median
+against Qwen's 119.9 s, description median 624 against 566, and prose that is at
+least as good — "the quiet cost that keeps a frontier from fraying" against
+Qwen's "the problem shifts from finding it to holding it" for the same entry.
+
+What it loses is cleanliness: 11/16 gate passes against 13/16, and every one of
+its failures is mechanical — three stat dumps, one sentence-name, one acronym.
+The acronym was our fault: `N5` rejected "GDP", the game's own word, so an
+acronym appearing in an entry's facts now counts as vocabulary.
+
+**Per-model profiles.** `scripts/ai/llm-config.yml` gains a `profiles:` map, and
+the thinking level, timeout and context budget now resolve from the model id
+(flags still win). The two models genuinely differ — 256K/xhigh against 16K/low —
+and a run that forgets one produces truncated output or a forty-minute silence.
+Inkling's 16K window also caps the bundle budget to 8k characters, which lands
+per-entry prompts near 2k tokens and leaves room for reasoning.
+
+**A stronger no-numbers rule**, because the stat dumping was the one defect that
+kept recurring: the prompt now names the offending patterns ("salvo of 8",
+"different tier") and says what to write instead. On a four-entry retest that
+converted two of the four remaining failures to passes.
+
+Notes row 50. Decision recorded in `docs/CONTENT_PLAN.md`.
+
+## v2.9.0 — 2026-11-28
+
+The model comparison, recorded while it is still warm.
+
+Two models on one endpoint, same 16 entries, same prompt. Inkling stopped at 8
+viable candidates (four failures: one 900 s timeout, one `502 Proxy error`, two
+`503 LLM1 failed to wake up`). Re-graded under the current rules:
+
+- **Qwen 6/8 pass, Inkling 4/8.**
+- Inkling's two extra failures are both `T4` — it writes spec sheets, quoting
+  salvo sizes and magazine depths that the stat line already shows.
+- The other two failures are shared: an empty technology description and a name
+  written as a sentence. Both were prompt bugs, fixed in v2.7.0, which means
+  neither model is to blame for them.
+- On voice they are a draw. Qwen's Bastion Protocols opens "Once a system is
+  identified as viable, the problem shifts from finding it to holding it";
+  Inkling's opens "As we push outward, the territory we hold grows faster than
+  our ability to keep it in order." Both are fine.
+- Latency: 120 s versus 275 s. The premise for the smaller model — that it would
+  be much faster — did not hold on this hardware.
+
+Decision recorded in `docs/CONTENT_PLAN.md`: Qwen stays the default for the bulk
+run; Inkling is viable but owes a fair test under the current prompt, and its
+`503 failed to wake up` errors point at on-demand loading rather than anything
+in the code.
+
+Notes row 49.
+
 # CHANGELOG
 
 One entry per version, NEWEST FIRST. Written for future maintainers: why
@@ -5,6 +1319,319 @@ the change exists, the user's actual ask (verbatim when it proves why),
 what the change does, what alternatives were rejected and why, what
 verification shipped with it. Not a diff summary — git already knows the
 diff.
+
+## v2.8.0 — 2026-11-28
+
+A statistic is not a name: rule `T4`.
+
+The first Inkling samples are accurate and unreadable, and the gate approved
+them: "It fires a salvo of 8 shots with a 4 s cooldown, drawing from a magazine
+of 8000 at a muzzle velocity of 3.4 kps, with ammo mass of 6.5 kg. The weapon
+itself comes in at 2 tons and needs a crew of one."
+
+Every one of those numbers is real. Every one is already on the weapon's own
+stat line, which is where a player reads it. `T2` allowed them because it only
+asked whether a number appeared in the bundle — a rule written for percentages,
+which the model was inventing, and now doing duty against spec dumps it is not
+suited to.
+
+`T4` narrows it: in `summary` and `description`, a number may appear only as
+part of a designation (`25mm`, `155mm`, `4GW`). Anything else numeric is a
+statistic and fails. Re-gating the finished Inkling entries flips the 25mm
+autocannon from pass to `T4`, and the point-defence entry now carries `T4` on
+top of `N4`/`N6`.
+
+Worth recording: under the same prompt, Qwen did not write spec sheets. That is
+a real capability difference between the two models, and exactly the kind of
+thing the three-way comparison exists to find.
+
+Notes row 48.
+
+## v2.7.0 — 2026-11-28
+
+Three regressions the second batch introduced, fixed at the prompt rather than
+the gate.
+
+Comparing the same 16 entries under `style-v6` and `style-v9` (new `tiv
+compare`) showed the task-verb rule working and overshooting: openings went from
+6 noun-phrase / 3 task-verb / 7 first-person to **16 noun-phrase**, against a
+base-game mix of roughly a quarter first-person. Uniform noun phrases are as
+homogeneous as uniform "We …" — the rule now asks for a *mix*, not a
+replacement.
+
+Two failures came from a contradiction between prompt and gate: the prompt said
+"return an empty description when `description_needed` is false" while the gate
+requires one for `kind: tech`, so both technologies failed `D1` with a blank
+panel as the player-facing result. The prompt now says a technology always gets
+a description, which is what the gate already enforced.
+
+The third was a name written as a sentence — "Automated Point Defense Array -
+only for small autonomous bases or platforms." (77 characters, trailing full
+stop). Nothing had said a name is a label rather than a clause; now something
+does.
+
+`tiv review` also stops conflating two different things: "the model kept the
+name" and "the data decided the name" are reported separately, because 11 of 16
+unchanged names in that batch was mostly the `name_rule` working correctly.
+
+Notes rows 46-47.
+
+## v2.6.0 — 2026-11-28
+
+Operational hardening, learned by running 16 entries for real.
+
+**A slow endpoint must not end the batch.** At entry 7 a 300-second read
+timeout raised out of the loop and killed the run. Nothing was lost — the state
+is the filesystem, so six finished entries survived and the resume continued
+from the gap — but a multi-day job against an endpoint shared with the user's
+other work will see timeouts again. Calls now default to 900 s, and a failing
+call is recorded as an error (`X3`) with the loop carrying on to the next entry;
+the failed entry stays retryable.
+
+**`--model` recorded a model it never used.** The flag went into the run
+manifest and was never passed to the request, so a run labelled
+`qwen3.8-flash-next-iq3_s` was produced by whatever `TI_AI_MODEL` or
+`llm-config.yml` pointed at. That would have silently invalidated the planned
+comparison against a smaller model — the one thing a model comparison cannot
+tolerate. Fixed, with a test that asserts the flag reaches the call.
+
+**Progress numbers have to add up.** `counts()` printed `exhausted -2` because a
+failure was counted once as a failure and once as still pending. It is now a
+partition — `done + pending + exhausted == total` — with `errored` reported
+separately as the overlapping diagnostic it is.
+
+**`tiv compare`** answers "did the model change?" for two runs: per-entry name
+and length deltas plus batch measures — names changed, opening mix, description
+median and range, median latency. Built for the upcoming three-way comparison
+(two models, one judge) and usable between any two runs, including two runs of
+the same model under different prompts.
+
+Also recorded per entry: token usage, so a slow entry can be attributed to
+thinking rather than network.
+
+Notes row 45.
+
+## v2.5.0 — 2026-11-28
+
+Names stop being a writing task, and batches become reviewable.
+
+Three findings from the 16-entry batch, each turned into a rule rather than a
+note to remember:
+
+**Hardware names are data.** Of the base game's 246 projects that unlock exactly
+one item, **214 use that item's name verbatim**; the mod does it 50 times and
+differs 46 times, which is exactly why `Project_25mmAutocannon` ("…ETC
+Autocannon") unlocks a gun called "25mm Light Rapid Autocannon". A model asked
+to invent that name kept the wrong "ETC" twice, with the correct name in front
+of it. So `tiv bundle` now emits a `name_rule`: one unlocked item decides the
+name (collision-guarded), everything else stays model-named. Live re-runs
+returned "25mm Light Rapid Autocannon" and "Small Automated Mining & Refining
+Module" — both correct.
+
+**Task verbs are not voice.** 19% of the batch opened with "Develop…" or
+"Improve…", the same imperious register the old model used 1128 times. Rule `S5`
+now rejects it; the next run returned 5/5 noun-phrase openings.
+
+**The current text is what we are replacing.** After the rename, prose still
+repeated the old summary's "ETC", so the prompt now says so explicitly. That one
+is prompt-only and not yet re-tested — the next batch is its test.
+
+`tiv review` renders a finished run as one table with drift statistics no single
+line reveals: how many names changed, the mix of summary openings (the base game
+is 23% first-person; a batch that is 90% "We …" is homogenising even when every
+line passes), and description-length distribution. `--flagged`, `--failed` and
+`--md` for pasting into a review session.
+
+Notes row 44.
+
+## v2.4.0 — 2026-11-28
+
+Context in layers, and the reasoning effort made explicit.
+
+The user's ruling on the previous release was unambiguous: "since prefill is
+cheap on the model and we will do this only once; I think we should add as much
+information as possible". So the per-entry package now carries, cheapest first:
+
+1. the base facts (as in v2.3.0);
+2. **same-category base-game entries quoted in full** — the voice of *this*
+   domain, not just the game's voice — topped up with base entries whose effects
+   touch the same systems, because written prose is scarce (57 base
+   descriptions across 7 categories) while summaries exist for 754;
+3. **peers** at the same depth and cost band;
+4. **the chain up and down, two hops each way**, so a tier reads as a step;
+5. **one more hop through the hardware**, so the prose can say what the module
+   or weapon actually enables.
+
+Prompts grew to ~6.8k characters (~1.7k tokens) per entry, and the layering is
+deliberate rather than "dump everything": two probes showed the endpoint caches
+prompt prefixes (`cached_tokens: 54 of 59` on a repeat call), so the constant
+preamble — style, examples, glossary — is nearly free and only the entry block
+is re-read. Anything appended below the entry would have paid full price on
+every call.
+
+`reasoning_effort` is now sent explicitly as `xhigh`. Measurement: with and
+without the parameter the endpoint returns identical output and the same 28
+reasoning tokens, so the model is already at its configured effort — but the
+request no longer depends on an invisible server default.
+
+Notes rows 42-43.
+
+## v2.3.0 — 2026-11-28
+
+The bundle now carries what the thing *is*, not just its name.
+
+A 16-entry review sample made the flaw obvious: `Project_AutomatedRefinery`
+produced prose about "feedstock handling, separation and output routing" for a
+module whose actual purpose was already written in another file —
+`TIHabModuleTemplate.description.AutomatedRefinery` says it "enhance[s] mining
+and refining operations at outposts, improving resource extraction and
+processing efficiency by 30%", with `specialRules: ["Efficiency"]` at 0.3,
+5 power draw, no crew. The bundle had told the model one thing: that it unlocks
+`AutomatedRefinery (TIHabModuleTemplate)`, and nothing about it.
+
+So the context package grew, deliberately and measurably:
+
+- **Every `.en` in both localization trees** is loaded, not just projects,
+  techs and effects. The hardware descriptions were the missing half.
+- **Unlocked hardware carries its own payload**: in-game name, its description
+  and summary, and a curated `stats` set per template — hab modules (tier,
+  power, crew, specialRules, mining modifier, build time), guns, laser /
+  particle / plasma / magnetic / missile weapons, drives, power plants, armour,
+  hulls, radiators, heat sinks.
+- **Prereqs and short unlock lists carry a one-line summary**, so the work is
+  situated in what led to it.
+- **Effect contexts became a separate `affects` field**, humanised
+  (`MiningNoblesBonus` → "mining nobles bonus") instead of trailing inside the
+  effect sentence.
+- **Two base-game entries are quoted as few-shot exemplars** of the voice, read
+  from the game's own files at run time.
+
+Re-running the same project produced "Automated Mining & Refining Module" and
+prose about mining at outposts. A second run produced, for Bastion Protocols,
+"This is not a machine but a discipline" — much closer to how the base game
+writes.
+
+Two failure modes surfaced during the same work and are closed in the same
+release, both from watching what the model did with new context rather than
+from theory: it **recited** a long successor list as prose ("diamond
+exploitation, ecosystem adaptation, volatile extraction, …"), so successors get
+summaries only when there are three or fewer; and an unmapped specifier `{13}`
+reached the prompt verbatim, so unknown specifiers now render as `<value>`
+instead of leaking.
+
+Cost: 762 → ~1,240 prompt tokens per entry and 165–291 s per entry. That is the
+right trade for the user's stated preference — "I'd rather it takes longer and
+we do it properly" — especially since the run state is resumable.
+
+Notes row 42.
+
+## v2.2.1 — 2026-11-28
+
+`tiv describe --all` would have rewritten the base game.
+
+The bundle merges base and mod tables on purpose — prereqs do not resolve
+otherwise (golden rule 1) — but the queue was built from that merged table, so
+`--all` would have queued 739 base-game projects alongside the mod's own 1128 +
+25. Nothing had been run that way yet; it surfaced while drawing a stratified
+review sample, when the first pick was `Project_TheirSignatures`, a base-game
+project.
+
+`Context` now records which names the mod file actually defines
+(`mod_projects`, `mod_techs`), `--all` queues only those, and `family` is
+restricted to entries we own so a mod tier does not present a base-game sibling
+as its progression. One test asserts the split (1139 projects + 25 techs queued,
+739 base-only names excluded).
+
+Also fixed in passing: techs looked their current strings up under
+`TIProjectTemplate.*` instead of `TITechTemplate.*`, so every tech bundle
+reported an empty "current" and would have failed `N1` for a reason that was
+not the model's fault.
+
+## v2.2.0 — 2026-11-28
+
+The naming machinery: a context package, an executable house style, and a batch
+runner that survives being interrupted — which it must, because the endpoint
+serves one caller at a time and the job is measured in days.
+
+**`tiv bundle`** builds the facts one entry may be described from: prereqs and
+unlocks resolved to in-game names (through the graph, so `requiredProjectName`
+hardware links are included), effects rendered into sentences with `{3}`/`{8}`/
+`{18}` evaluated, the entry's depth and cost-to-reach, and its family — the
+sibling tiers, capped at 25 entries because a fifty-item "family" is noise to a
+model and a lie to a reviewer.
+
+**`tiv style`** is the gate, and its bands are the base game's own. `--measure`
+prints the evidence: base summaries median 54 characters against the mod's 106;
+base descriptions exist for **59 of 754** projects (median 533 characters, 1–3
+paragraphs) while the mod ships one for all 1128 at median 106 characters and
+always exactly one paragraph; only 23% of base summaries start with "We", so the
+mod's uniform "We <verb> …" voice is itself the tell. That is why rule `D0`
+makes a description optional unless the entry unlocks hardware or carries
+effects — 1128 paragraphs was never the base game's standard.
+
+Rule `T2` is the counter to the model's one persistent bad habit: it restates
+percentages that the effect line already prints. Numbers are allowed only when
+they appear in the bundle, so "cuts the signal by 28%" fails even though 28 is
+arithmetically right.
+
+**`tiv describe`** drafts into `reviews/<run>/` and never writes `Mods/`. It is
+resumable by construction: every finished entry is its own atomically written
+file, `running` is never persisted (an item file means done, its absence means
+try again), a pid lock refuses a second writer because the endpoint takes one
+caller, a stale lock is taken over rather than honoured, `--limit`/`--interval`
+run a chunk, and SIGINT finishes the entry in flight and saves. Re-running the
+same command continues from the first unfinished entry.
+
+Verified: 82 passed / 1 skipped (10 new tests, including resume, the crash
+window where the item file disagrees with the manifest, the attempt limit, both
+lock directions, "describe must never write `Mods/`", and that `--dry-run`
+creates nothing). A live single-entry run passed the gate at 180.5 s with a
+902-character, two-paragraph description and a grammatical name fix
+("Masked" → "Masking"). Notes row 41.
+
+## v2.1.0 — 2026-11-28
+
+The graph layer: the first tool that can answer "where does this sit in the
+tree, and what does it cost to get here?"
+
+Step A1 of `docs/CONTENT_PLAN.md`, and the piece both phases stand on. Two
+measurements made it necessary, both taken while building it:
+
+- **Depth over `Mods/` alone is meaningless.** 968 of 1164 mod nodes collapse to
+  depth 1, because their prereqs are base-game nodes. Over the merged tables
+  (2052 nodes = 888 base + 1164 mod) the base game reaches depth 14 and the
+  mod's own content spreads across 1–22. "Tier 3 vs tier 7" is only answerable
+  here.
+- **Unlocks are not only `prereqs`.** The mod contributes 192 `requiredProjectName`
+  links from 13 non-project templates; merged there are **1356**, reaching 518
+  projects. A consumer reading only `prereqs` describes `Project_25mmAutocannon`
+  without knowing it unlocks the 25mm gun — which is exactly what the graph now
+  reports: depth 3, cost to reach 6500, unlocks
+  `TIGunTemplate.25mmAutocannon_LightRapid`.
+
+`scripts/analysis/graph.py` (`tiv graph`) exposes `depth`, `ancestors`,
+`cost_to_reach`, `unlocks` and `peers` — the last being the cohort Phase B
+compares against: same category, depth ±1, cost within ±50%.
+
+**Six shipped base-game templates are not strict JSON.** `TISpaceShipTemplate`,
+`TIPlayerTemplate`, `TISpaceFleetTemplate`, `TITimeEventTemplate`,
+`TIMapGroupVisualizerTemplate` and `TIMetaTemplate` contain trailing commas that
+the game accepts and Python rejects, so a strict loader silently contributes zero
+nodes for them — indistinguishable from a template with no content. The loader
+retries once with the commas removed and records the filenames in
+`LENIENT_FILES` so the report names them rather than hiding them.
+
+Verification: 8 new tests (72 passed, 1 skipped), all derived from the facts
+above rather than from the implementation — one asserts that depth *changes*
+when the base game is merged (a check that would pass both before and after a
+regression otherwise), one that the hardware link is in `unlocks`, one that
+`cost_to_reach` equals the sum over the real ancestor set, one that the cohort
+stays inside its category/depth/cost band, and one that the lenient parse
+records the file it had to repair. `unresolved prereqs: 0` across the merged
+tree is golden rule 1 holding over all four namespaces at once.
+
+Notes row 40. Backlog #29 closed; #20/#21 retargeted v2.2 (a feature release
+took the v2.1 number first).
 
 ## v2.0.1 — 2026-11-28
 

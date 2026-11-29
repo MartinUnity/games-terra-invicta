@@ -1,0 +1,287 @@
+{
+  "AlienHateFromMCUsage|Multiplicative": {
+    "context": "AlienHateFromMCUsage",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "ArmyDamageBonustoMegafauna|Multiplicative": {
+    "context": "ArmyDamageBonustoMegafauna",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "BuildArmyPriority|Additive": {
+    "context": "BuildArmyPriority",
+    "flagged": 4,
+    "operation": "Additive",
+    "projects": [
+      "Project_Expeditionary_Mobilization",
+      "Project_Fleet_Logistics",
+      "Project_Marauder_s_Call",
+      "Project_Mobilization_Nexus"
+    ]
+  },
+  "Combat_ShipRepairSpeed|Multiplicative": {
+    "context": "Combat_ShipRepairSpeed",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "ControlPointMaintenance|Additive": {
+    "context": "ControlPointMaintenance",
+    "flagged": 11,
+    "operation": "Additive",
+    "projects": [
+      "Project_Bastion_Accord",
+      "Project_Bastion_Relay",
+      "Project_Bastion_Resonance",
+      "Project_CP_Efficiency_Enhancer",
+      "Project_Custodian_Protocols",
+      "Project_Guardian_Networks",
+      "Project_Nexus_Stability_Protocols",
+      "Project_Nexus_Sustain",
+      "Project_Outpost_Efficiency",
+      "Project_Sentinel_Protocol",
+      "Project_Solar_Point_Stability"
+    ]
+  },
+  "DamageReductionAgainstAllShips|Multiplicative": {
+    "context": "DamageReductionAgainstAllShips",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "EconomyPriority|Additive": {
+    "context": "EconomyPriority",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "EnvironmentPriority|Additive": {
+    "context": "EnvironmentPriority",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "GenericModuleTransferTime|Multiplicative": {
+    "context": "GenericModuleTransferTime",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "GenericTransferEV_kps|IncreaseToValue": {
+    "context": "GenericTransferEV_kps",
+    "flagged": 0,
+    "operation": "IncreaseToValue",
+    "projects": []
+  },
+  "GovernmentPriority|Additive": {
+    "context": "GovernmentPriority",
+    "flagged": 2,
+    "operation": "Additive",
+    "projects": [
+      "Project_Civic_Acceleration",
+      "Project_Societal_Accord"
+    ]
+  },
+  "HabResearchProduction|Multiplicative": {
+    "context": "HabResearchProduction",
+    "flagged": 1,
+    "operation": "Multiplicative",
+    "projects": [
+      "Project_Cognitive_Resonance"
+    ]
+  },
+  "HumanLifespan|Additive": {
+    "context": "HumanLifespan",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "InterrogationBonus|Multiplicative": {
+    "context": "InterrogationBonus",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "KnowledgePriority|Additive": {
+    "context": "KnowledgePriority",
+    "flagged": 2,
+    "operation": "Additive",
+    "projects": [
+      "Project_CharteredMunicipalInvestment",
+      "Project_UniversalBasicSupport"
+    ]
+  },
+  "MCFreeSpaceMineNetwork|Additive": {
+    "context": "MCFreeSpaceMineNetwork",
+    "flagged": 4,
+    "operation": "Additive",
+    "projects": [
+      "Project_Claim_Bounty",
+      "Project_Harvesting_Beacon",
+      "Project_HeatOptimizedMiningTechniques",
+      "Project_SilverRush"
+    ]
+  },
+  "MilitaryPriority|Additive": {
+    "context": "MilitaryPriority",
+    "flagged": 1,
+    "operation": "Additive",
+    "projects": [
+      "Project_Command_Focus"
+    ]
+  },
+  "MiningFissilesBonus|Additive": {
+    "context": "MiningFissilesBonus",
+    "flagged": 6,
+    "operation": "Additive",
+    "projects": [
+      "Project_ExtractionCascade_Fissiles_T2",
+      "Project_ExtractionCascade_Fissiles_T5",
+      "Project_Fissile_Harvesting",
+      "Project_Fissile_Prospector",
+      "Project_Fissile_Vein",
+      "Project_FissilesHarvesterOptimization_L6"
+    ]
+  },
+  "MiningMetalsBonus|Additive": {
+    "context": "MiningMetalsBonus",
+    "flagged": 8,
+    "operation": "Additive",
+    "projects": [
+      "Project_ExtractionCascade_Metals_T2",
+      "Project_ExtractionCascade_Metals_T4",
+      "Project_Galactic_Ore_Extractor",
+      "Project_Metalflow",
+      "Project_Ore_Extraction_Enhancer",
+      "Project_Ore_Nexus",
+      "Project_Orebloom",
+      "Project_Oreflux_Harvest"
+    ]
+  },
+  "MiningNoblesBonus|Additive": {
+    "context": "MiningNoblesBonus",
+    "flagged": 3,
+    "operation": "Additive",
+    "projects": [
+      "Project_ExtractionCascade_NobleMetals_T2",
+      "Project_ExtractionCascade_NobleMetals_T3",
+      "Project_Orbital_Prospector_Upgrade"
+    ]
+  },
+  "MiningVolatilesBonus|Additive": {
+    "context": "MiningVolatilesBonus",
+    "flagged": 10,
+    "operation": "Additive",
+    "projects": [
+      "Project_ExtractionCascade_Volatiles_T4",
+      "Project_ExtractionCascade_Volatiles_T6",
+      "Project_Nebula_Harvester",
+      "Project_Nebula_Harvesters",
+      "Project_Subsurface_Extraction",
+      "Project_Subsurface_Vein",
+      "Project_Subterrane_Fields",
+      "Project_Vapor_Void_Harvester",
+      "Project_Vein_Resonance",
+      "Project_Volatile_Vein_Tap"
+    ]
+  },
+  "MiningWaterBonus|Additive": {
+    "context": "MiningWaterBonus",
+    "flagged": 9,
+    "operation": "Additive",
+    "projects": [
+      "Project_AquaVeil_Harvest",
+      "Project_Aqua_Harvesters",
+      "Project_Aquatic_Wealth_IV",
+      "Project_Aquifer_Prospector",
+      "Project_CryoExtractionLattice",
+      "Project_CryoExtractionOptimization",
+      "Project_ExtractionCascade_Water_T2",
+      "Project_ExtractionCascade_Water_T6",
+      "Project_Hydra_s_Vein"
+    ]
+  },
+  "Mission_StealProject_Att|Additive": {
+    "context": "Mission_StealProject_Att",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "OppressionPriority|Additive": {
+    "context": "OppressionPriority",
+    "flagged": 1,
+    "operation": "Additive",
+    "projects": [
+      "Project_Interstellar_Oppression_Initiative"
+    ]
+  },
+  "ParticleLaserDamage|Multiplicative": {
+    "context": "ParticleLaserDamage",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "PherocyteResistance|Additive": {
+    "context": "PherocyteResistance",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "ResourceMarketSales|Additive": {
+    "context": "ResourceMarketSales",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "ShipConvMissileDamage|Multiplicative": {
+    "context": "ShipConvMissileDamage",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "ShipLaserDamage|Multiplicative": {
+    "context": "ShipLaserDamage",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "ShipMagDamage|Multiplicative": {
+    "context": "ShipMagDamage",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "SpaceMiningBonus|Additive": {
+    "context": "SpaceMiningBonus",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "SpoilsOutput|Multiplicative": {
+    "context": "SpoilsOutput",
+    "flagged": 0,
+    "operation": "Multiplicative",
+    "projects": []
+  },
+  "SpoilsPriority|Additive": {
+    "context": "SpoilsPriority",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "UnityPriority|Additive": {
+    "context": "UnityPriority",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  },
+  "WelfarePriority|Additive": {
+    "context": "WelfarePriority",
+    "flagged": 0,
+    "operation": "Additive",
+    "projects": []
+  }
+}

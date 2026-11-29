@@ -1,10 +1,11 @@
 [
   {
     "dataName": "MicroMissileBayMRK1",
+    "description": "Compact missile bay mounted on one hull, launching explosive micro missiles in a salvo for attacking targets.",
     "friendlyName": "Micro Missile Bay MRK1",
     "mount": "OneHull",
     "crew": 3,
-    "requiredProjectName": "Project_MicroMissileBayMRK1",
+    "requiredProjectName": "Project_MicroMissileBay",
     "attackMode": true,
     "defenseMode": false,
     "warheadClass": "Explosive",
