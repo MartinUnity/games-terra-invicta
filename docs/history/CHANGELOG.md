@@ -1,3 +1,35 @@
+## v2.61.0 — 2026-11-29
+
+Three dead backups gone, and the one cache that still mattered carried across
+the rename.
+
+`Mods/Localization/en/` held `TIEffectTemplate.en.bak`, `TIProjectTemplate.en.bak`
+and `TIProjectTemplate.en.bak2` — 1 MB of July snapshots that predate the whole
+v2 text pass, in the folder the game reads. Nothing referenced them, `git`
+holds every version anyway, and `sync_mods.sh` already excluded them so they
+never shipped. Deleted; the exclusion stays, so a stray backup still cannot
+become a mod file.
+
+`scripts/content/.balance_cache.json` needed the opposite treatment. It is the
+resumable half of `balance_prereqs.py` — hours of AI scoring, keyed by project
+name — and the v2.60.0 rename left every key pointing at a name that no longer
+exists, which is a cache that only looks warm. Deleting it would have been
+cheap and wrong (it is tracked on purpose, `docs/SCRIPTS.md`), so its keys were
+carried across instead:
+
+- **1,032 of 1,395** value scores and **404 of 552** prereq choices renamed;
+- **269 and 103** keys dropped because their entry no longer exists at all
+  (the two violet lasers deleted in v2.51.0 among them);
+- every surviving key now resolves against the mod or the base game, and every
+  value is bit-identical to what it was.
+
+`_algo_version: 2` is untouched, so a future run resumes rather than re-scores.
+`scripts/content/.generate_cache.json` was left alone: its cached *drafts* carry
+old names inside nested content and their text was superseded by the v2 pass,
+so re-keying it would preserve nothing worth preserving (backlog #42).
+
+Notes row 100.
+
 ## v2.60.0 — 2026-11-29
 
 Every project and tech now carries the name the player reads.
