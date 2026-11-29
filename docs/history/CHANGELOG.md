@@ -1,3 +1,22 @@
+## v2.35.0 — 2026-11-29
+
+A rung's number lives in the data, so the writer does not choose it.
+
+**161 ladder steps had drafted themselves into four marker styles at once**:
+98 Arabic (`Cascade Extraction: Metals Mk3`), 32 roman (`… Metals IV`), 29
+with no mark at all (`Cascade Metal Processing`), and two
+`Resonant Maelstrom Turret. Version Three`. That mixture is the inconsistency
+players report about this mod, and it is not a writing problem — the rung
+number is recorded in the dataName (`_T3`, `_lvl2`, `_Mk_II`, `_Three`).
+
+The rung is therefore a data rule, like the hardware name: `name_rule` now
+returns `{"kind": "ladder", "mark": "Mk3"}` for project, tech and hardware
+rungs (rung 0 stays unmarked — the base game's first tier carries no
+designation), the prompts state the required mark, and `N10` refuses a name
+that does not end with it. 80 entries draft against that rule today.
+
+Notes row 71.
+
 ## v2.34.0 — 2026-11-29
 
 The repair pass and the drafting pass must refuse the same names.

@@ -392,6 +392,7 @@ class Context:
                 stats[field] = value
         bundle = {
             "kind": "hardware",
+            "name_rule": self._ladder_rule(name),
             "template": template,
             "dataName": name,
             "known": True,
@@ -697,17 +698,23 @@ class Context:
         a writing choice -- and asking a model to invent one is how the mod
         ended up with "25mm Light Rapid ETC Autocannon" unlocking a gun called
         "25mm Light Rapid Autocannon" (notes row 44).
+
+        A ladder rung is the second such rule: 161 rungs drafted themselves
+        into four marker styles at once (98 `Mk3`, 32 `IV`, 29 with no mark,
+        2 `Turret. Version Three`), which is the inconsistency players report.
+        The rung number is in the dataName, so the mark is data, not prose
+        (notes row 71).
         """
         hardware = [
             u for u in self.graph.unlocks(name) if "." in u
         ]
         if len(hardware) != 1:
-            return {"kind": "free"}
+            return self._ladder_rule(name)
         template, data_name = hardware[0].split(".", 1)
         detail = self.hardware_detail(template, data_name)
         suggested = detail.get("name")
         if not suggested or suggested == data_name:
-            return {"kind": "free"}
+            return self._ladder_rule(name)
         clash = self.name_collision(name, suggested)
         if clash:
             return {
@@ -721,6 +728,53 @@ class Context:
             "reason": (
                 f"it unlocks {suggested}, and in the base game 214 of 246 "
                 "single-hardware projects use the item's own name"
+            ),
+        }
+
+    LADDER = re.compile(
+        r"[_-](?:T|lvl|L|Mk\s*_?)(?P<digit>\d+)\s*$"
+        r"|[_-](?P<roman>I{1,3}|IV|V|VI)\s*$"
+        r"|[_-](?P<word>One|Two|Three|Four|Five|Six)\s*$",
+        re.IGNORECASE,
+    )
+    ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6,
+             "ONE": 1, "TWO": 2, "THREE": 3, "FOUR": 4, "FIVE": 5,
+             "SIX": 6}
+
+    @classmethod
+    def ladder_rung(cls, data_name: str) -> int | None:
+        """Which rung of a numbered family this dataName is, if any.
+
+        Read from the dataName because that is where the author recorded
+        it: _T3, _lvl2, _Mk_II and _Two are rungs 3, 2, 2 and 2.
+        """
+        match = cls.LADDER.search(data_name or "")
+        if not match:
+            return None
+        if match.group("digit"):
+            return int(match.group("digit"))
+        if match.group("roman"):
+            return cls.ROMAN[match.group("roman").upper()]
+        return cls.ROMAN[match.group("word").upper()]
+
+    def _ladder_rule(self, name: str) -> dict:
+        """The mark a rung must carry, or free when it is not a rung.
+
+        Rung 0 is deliberately unmarked: the base game's first tier carries
+        no designation, so requiring Mk0 would invent a label the game
+        never uses.
+        """
+        rung = self.ladder_rung(name)
+        if not rung:
+            return {"kind": "free"}
+        return {
+            "kind": "ladder",
+            "mark": f"Mk{rung}",
+            "reason": (
+                f"it is rung {rung} of a numbered family, and the rung "
+                "number lives in its dataName; 161 rungs drafted "
+                "themselves into four marker styles before this became a "
+                "rule"
             ),
         }
 
@@ -775,6 +829,22 @@ class Context:
             shape="line" if hardware else "prose",
         )
         proposed = (candidate.get("displayName") or "").strip()
+        rule = bundle.get("name_rule") or {}
+        mark = rule.get("mark") if rule.get("kind") == "ladder" else None
+        if mark and proposed and not re.search(
+            rf"\b{re.escape(mark)}$", proposed, re.IGNORECASE
+        ):
+            # The rung number is recorded in the dataName, so this is a data
+            # rule like the hardware name, not a matter of taste: 80 rungs had
+            # drifted into "IV", "Version Three" or no mark at all (notes row
+            # 71).
+            problems.append({
+                "rule": "N10",
+                "message": (
+                    f"a ladder rung ends with {mark}; the rung number comes "
+                    "from the dataName, not from the writer"
+                ),
+            })
         clash = self.name_collision(name, proposed) if proposed else None
         if clash:
             problems.append({

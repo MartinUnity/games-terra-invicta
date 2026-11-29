@@ -1360,6 +1360,57 @@ def context():
     return _load("bundle_under_test", BUNDLE).Context()
 
 
+def test_ladder_rung_is_read_from_the_data_name(context):
+    """The rung number is data, so four spellings must agree on it.
+
+    Measured across the mod: 161 rungs were written as "Mk3" (98), "IV" (32),
+    with no mark at all (29) and "Turret. Version Three" (2) -- one family,
+    four styles, which is what players read as inconsistency (notes row 71).
+    """
+    assert context.ladder_rung("Project_ExtractionCascade_Metals_T3") == 3
+    assert context.ladder_rung("Project_MiningRefiningModule_lvl2") == 2
+    assert context.ladder_rung("Project_Twinspire_Mk_II") == 2
+    assert context.ladder_rung("Project_ResonantMaelstrom_Three") == 3
+    assert context.ladder_rung("ResonantMaelstrom_Three") == 3
+    assert context.ladder_rung(
+        "Project_HidingInPlainSight_Intermediate"
+    ) is None
+    assert context.ladder_rung("QuantumFluxAccelerator_Mk5x1") is None
+
+
+def test_gate_requires_the_rung_mark(context):
+    """A rung without its mark is refused, whether a project or hardware."""
+    bundle = context.rich_bundle("Project_ExtractionCascade_Metals_T3")
+    prose = {
+        "summary": "A cascade that lifts metal yield from every mine we run.",
+        "description": None,
+    }
+    ok = context.grade("Project_ExtractionCascade_Metals_T3", bundle,
+                       {"displayName": "Cascade Extraction: Metals Mk3",
+                        **prose})
+    assert not [p for p in ok if p["rule"] == "N10"], ok
+    for bad in ("Cascade Extraction Metals IV", "Cascade Metal Processing"):
+        problems = context.grade("Project_ExtractionCascade_Metals_T3", bundle,
+                                 {"displayName": bad, **prose})
+        assert "N10" in [p["rule"] for p in problems], (bad, problems)
+
+    hardware = context.hardware_bundle("ResonantMaelstrom_Three")
+    line = {
+        "summary": None,
+        "description": (
+            "A turret that fires resonant kinetic slugs at close range."
+        ),
+    }
+    current = {"displayName": "Resonant Maelstrom Turret Mk3", **line}
+    assert not [p for p in context.grade("ResonantMaelstrom_Three", hardware,
+                                         current) if p["rule"] == "N10"]
+    stale = context.grade(
+        "ResonantMaelstrom_Three", hardware,
+        {"displayName": "Resonant Maelstrom Turret. Version Three", **line},
+    )
+    assert "N10" in [p["rule"] for p in stale], stale
+
+
 TIER_ITEM = {
     "dataName": "Project_PointDefenseArray_T0",
     "verdict": "pass",
