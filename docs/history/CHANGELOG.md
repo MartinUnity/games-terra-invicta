@@ -1,3 +1,38 @@
+## v2.57.0 — 2026-11-29
+
+`tiv audit`: is a bonus worth what its neighbours cost?
+
+The author's question, in their words: *"a tier 3 project should not give
+bonuses like either a tier 1 or a tier 7"*. Tier is emergent, not a field, so
+the report judges on what the game charges:
+
+- **peer family** — an effect's context and operation (`ShipLaserDamage`,
+  `Multiplicative`). +20% ship laser damage and +20% mining water are different
+  purchases and are never compared.
+- **peer set** — the grants whose `cost_to_reach` is within ±50%, i.e. projects
+  a player can actually choose between. Comparing across the whole family would
+  flag every deep grant for being deep.
+- **delta** — multiplicative as a percentage, additive as points.
+  `SetToFixedValue` and the `Increase/DecreaseToValue` operations are counted
+  but not judged: nothing is comparable to them.
+
+On the shipped data: **34 families, 1,044 grants judged, 62 flagged.** The four
+weapon families come out with zero flags, which is the check that the report
+agrees with the work of v2.45.0/v2.46.0. Families under four peers are reported
+as thin rather than judged.
+
+**Report only**, as you asked: nothing is written, and the exit code does not
+judge — a steep grant is a question, because the mod deliberately lets a player
+skip a family. `--baseline data/audit-baseline.json` marks flags that were not
+there last time as `NEW`, which is the signal that something moved without
+anyone deciding it.
+
+Six tests hold the arithmetic: a high flag, a low flag, cost bands that do not
+judge each other (depth is not a defect), thin families, operations with no
+delta, and that the report writes nothing.
+
+Notes row 96; backlog #32 closed for the effect half.
+
 ## v2.56.0 — 2026-11-29
 
 `--only` now shapes a rename run's manifest, not just its queue.

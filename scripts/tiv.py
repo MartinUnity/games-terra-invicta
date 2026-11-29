@@ -187,6 +187,10 @@ COMMANDS: dict[str, Command] = {
         "weapon-damage rungs by cost-to-reach: is depth paying more? "
         "(--write reassigns)",
     ),
+    "audit": Command(
+        _py(f"{ANALYSIS}/audit.py"),
+        "peer-level balance: is a grant worth what its neighbours cost?",
+    ),
     "rename-datanames": Command(
         _py(f"{MODS}/migrate_datanames.py"),
         "the #31 dataName migration: map, collisions, no writes yet",
@@ -280,7 +284,7 @@ GROUPS = [
         "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
-        "analyze-weapon-depth", "rename-datanames",
+        "analyze-weapon-depth", "audit", "rename-datanames",
     ]),
     ("Writes Mods/ -- archive first, dry-run first", [
         "apply", "descriptions", "fix-unlocks", "loc-prune",

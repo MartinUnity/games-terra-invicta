@@ -57,7 +57,8 @@ file's own location. The other three import it. |
 | `scripts/mods/balance_checker/{weapons,armor,drives}.py` | no | Capability scoring + prereq-cost outliers. **Run as modules** (`tiv weapons`): they use relative imports, so `python -m balance_checker.weapons` with `PYTHONPATH=scripts/mods`. |
 | `scripts/mods/prereq_cost.py` | no | Total prereq cost per project; suggests chains. |
 | `scripts/mods/generate_weapon.py` | no | Computes weapon templates and **prints** them; you paste or pipe. |
-| `scripts/analysis/analyze_*.py` (6 files) | no | Balance analysis: all effects, priority effects, weapons, heatsinks, radiators, power plants. All wired into `tiv` as `analyze-*`. |
+| `scripts/analysis/analyze_*.py` (6 files) | no | Balance analysis: all effects, priority effects, weapons, heatsinks, radiators, power plants. All wired into `tiv` as `analyze-*`.
+| `scripts/analysis/audit.py` | no | **`tiv audit`** — peer-level balance: each grant against the ones a player could pick instead (same effect context, reach within ±50%), flagged below p10 or above p90. Report only: never writes, never fails the build. `--baseline data/audit-baseline.json` marks new flags `NEW`; `--write-baseline` records today's. |
 | `scripts/analysis/validate_exotic_prereqs.py` | no | Verifies exotic-material items have Exotics in their transitive prereq chain (`tiv exotic`). |
 | `scripts/analysis/find_project.py` | no | Look up a project by dataName, `friendlyName` or the name the game shows (`tiv find`). |
 | `scripts/analysis/game_log.py` | no | Reads the live `Player.log` via the `GameLog.log` symlink: mod files loaded, merged templates, errors, and the engine's `bad mod templates` verdict (`tiv game-log`). |
