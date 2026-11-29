@@ -1388,7 +1388,7 @@
       "Project_SelfDrivingVehicles"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage6"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1412,7 +1412,7 @@
       "MissileWarfareDoctrine"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage6"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1436,7 +1436,7 @@
       "Project_AdvancedClimateModeling"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage12"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1460,7 +1460,7 @@
       "WhiteCollarAutomation"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage23"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1484,7 +1484,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage23"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1508,7 +1508,7 @@
       "Project_VaporCoreFissionReactorII"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl4"
+      "Effect_ShipMagDamage46"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1531,7 +1531,7 @@
       "Project_PhasedCoilshellTechnology_Exploration"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl4"
+      "Effect_ShipMagDamage46"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1554,7 +1554,7 @@
       "Project_PhasedCoilshellTechnology_Kinetics"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl4"
+      "Effect_ShipMagDamage46"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -1577,7 +1577,7 @@
       "Project_PhasedCoilshellTechnology_AlphaParticleVacuum"
     ],
     "effects": [
-      "Effect_ShipMagDamage_lvl4"
+      "Effect_ShipMagDamage46"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,
@@ -5405,7 +5405,7 @@
       "FutureTechEnergy"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -5428,7 +5428,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -5635,7 +5635,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6394,7 +6394,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6509,7 +6509,7 @@
       "Project_SanctionedInvestigations"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6693,7 +6693,7 @@
       "Project_PegasusDrive"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6877,7 +6877,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6992,7 +6992,7 @@
       "Project_LarsDrive"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7153,7 +7153,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7245,7 +7245,7 @@
       "Project_QuantumBattery"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7268,7 +7268,7 @@
       "Project_TrainingSimulationImplants"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7521,7 +7521,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7935,7 +7935,7 @@
       "Project_HarlequinMissileBay"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8004,7 +8004,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8050,7 +8050,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8832,7 +8832,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8855,7 +8855,7 @@
       "Project_SpaceInfusedAugmentedRealityTours"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8878,7 +8878,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage5"
+      "Effect_ParticleLaserDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8924,7 +8924,7 @@
       "Project_PegasusDrive"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -9131,7 +9131,7 @@
       "Project_AstronautFitnessRegimen"
     ],
     "effects": [
-      "Effect_ShipLaserDamage12"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -9591,7 +9591,7 @@
       "Project_CyberneticImplants"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10005,7 +10005,7 @@
       "Project_CoilCannonMk1"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10166,7 +10166,7 @@
       "Project_StewardoftheSouth"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10212,7 +10212,7 @@
       "Project_ElectronLance"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10235,7 +10235,7 @@
       "Project_LanceheadMissileBay"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10419,7 +10419,7 @@
       "Project_XenoscienceInstitute"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage91"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10718,7 +10718,7 @@
       "SolidCoreFissionSystems"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage5"
+      "Effect_ParticleLaserDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10787,7 +10787,7 @@
       "Project_LayeredDefenseArray"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10833,7 +10833,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipLaserDamage12"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10925,7 +10925,7 @@
       "Project_CivilianQuantumComputing"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -11339,7 +11339,7 @@
       "Project_Pan-AsianCooperative"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage30"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -11408,7 +11408,7 @@
       "Project_ClimateResearchCenter"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12006,7 +12006,7 @@
       "Project_PebbleDrive"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12075,7 +12075,7 @@
       "Project_SolarArray"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12443,7 +12443,7 @@
       "Project_SettlementMiningComplex"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12466,7 +12466,7 @@
       "Project_AdvancedClimateModeling"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12742,7 +12742,7 @@
       "Project_RapidStabilizationOperations"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage30"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12972,7 +12972,7 @@
       "Project_PredictiveAbductionModeling"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage33"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12995,7 +12995,7 @@
       "Project_GreatAfricanUnion"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -13340,7 +13340,7 @@
       "Project_LayeredDefenseArray"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -13409,7 +13409,7 @@
       "Project_RegulatoryCapture"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage3"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -13915,7 +13915,7 @@
       "Project_NuclearHardening"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage66"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14283,7 +14283,7 @@
       "DirectedSpaceResearch"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14329,7 +14329,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14352,7 +14352,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15042,7 +15042,7 @@
       "Project_PegasusDrive"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15180,7 +15180,7 @@
       "Project_AutomatedSolarMirror"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15479,7 +15479,7 @@
       "Project_SouthernCross"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15663,7 +15663,7 @@
       "Project_SelfDrivingVehicles"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -16169,7 +16169,7 @@
       "Project_GreaterDominion"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -16261,7 +16261,7 @@
       "Project_PegasusDrive"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -16399,7 +16399,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage5"
+      "Effect_ShipConvMissileDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -16813,7 +16813,7 @@
       "UltravioletCombatLasers"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage33"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17089,7 +17089,7 @@
       "Project_Proscription"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17204,7 +17204,7 @@
       "DirectedSpaceResearch"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17250,7 +17250,7 @@
       "Project_TheirWarships"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17526,7 +17526,7 @@
       "AdvancedMissileWarfareDoctrine"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17917,7 +17917,7 @@
       "Project_SpaceportSecurityFramework"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18308,7 +18308,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18515,7 +18515,7 @@
       "Project_AlienECM"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18561,7 +18561,7 @@
       "Project_AntimatterSpiker"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18906,7 +18906,7 @@
       "AdvancedMissileWarfareDoctrine"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -19113,7 +19113,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage3"
+      "Effect_ShipConvMissileDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -19205,7 +19205,7 @@
       "MindandMachine"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage30"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -19251,7 +19251,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipMagDamage5"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -19987,7 +19987,7 @@
       "AdvancedMissileWarfareDoctrine"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20309,7 +20309,7 @@
       "Project_RailgunBatteryMk1"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20378,7 +20378,7 @@
       "Project_SettlementMiningComplex"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20539,7 +20539,7 @@
       "Project_RestoredWarsawPact"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20677,7 +20677,7 @@
       "Project_AntimatterSpiker"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20838,7 +20838,7 @@
       "Project_PebbleDrive"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20953,7 +20953,7 @@
       "Project_PredictiveAbductionModeling"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21068,7 +21068,7 @@
       "Project_EscapeVictory"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage5"
+      "Effect_ParticleLaserDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21252,7 +21252,7 @@
       "Project_PherocyteMastery"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21528,7 +21528,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21551,7 +21551,7 @@
       "Project_CrashTrainingProgram"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21620,7 +21620,7 @@
       "Project_IntegratedResourceMarket"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21804,7 +21804,7 @@
       "Project_HybridConfinementFusionReactorI"
     ],
     "effects": [
-      "Effect_ShipMagDamage20"
+      "Effect_ShipMagDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21827,7 +21827,7 @@
       "SolidCoreFissionSystems"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage5"
+      "Effect_ParticleLaserDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21942,7 +21942,7 @@
       "AdvancedMissileWarfareDoctrine"
     ],
     "effects": [
-      "Effect_ShipMagDamage"
+      "Effect_ShipMagDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22080,7 +22080,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22586,7 +22586,7 @@
       "Project_AntimatterMicrofissionDrive"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22701,7 +22701,7 @@
       "SolidCoreFissionSystems"
     ],
     "effects": [
-      "Effect_ShipLaserDamage"
+      "Effect_ShipLaserDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22931,7 +22931,7 @@
       "Project_AlienContainment"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22977,7 +22977,7 @@
       "NetworkedGlobalDefense"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage33"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -23230,7 +23230,7 @@
       "Project_GasCoreFissionReactorVI"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage30"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -23736,7 +23736,7 @@
       "DirectedSpaceResearch"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage23"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -23920,7 +23920,7 @@
       "Project_CivilianQuantumComputing"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage15"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24058,7 +24058,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage11"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24403,7 +24403,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage"
+      "Effect_ShipConvMissileDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24863,7 +24863,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage3"
+      "Effect_ParticleLaserDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24886,7 +24886,7 @@
       "ImprovedShipbuildingTechniques"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage20"
+      "Effect_ParticleLaserDamage16"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24909,7 +24909,7 @@
       "Project_AutomatedFissionPlatformKit"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage30"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24978,7 +24978,7 @@
       "Project_PredictiveAbductionModeling"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage20"
+      "Effect_ShipConvMissileDamage30"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -25530,7 +25530,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -25763,7 +25763,7 @@
       "Project_AntimatterParticleCannon"
     ],
     "effects": [
-      "Effect_ShipLaserDamage20"
+      "Effect_ShipLaserDamage46"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,

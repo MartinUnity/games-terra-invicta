@@ -1,3 +1,41 @@
+## v2.46.0 — 2026-11-29
+
+The weapon-damage curve has a slope now.
+
+v2.45.0 put each family's rungs in reach order but could not change the shape:
+the rung sets were top-heavy (19 of 22 laser grants were +20%), so lasers hit
+their ceiling at 14.7k of reach and still gave +20% at 408k.
+
+`cost_to_reach` is now cut into bands at **10k / 50k / 150k / 300k**, and a
+band's bonus is **twice** the band below it. The multiplier is fitted per
+family so the family's stack is what it was — banding alone, without the fit,
+cost the three shallow families 60-85% of their power (backlog #35(f)). Every
+family lands within 1.3% of its shipped total:
+
+| family | ladder (band 1 → 5) | was | now |
+|---|---|---|---|
+| Conv Missiles | +4/+8/+15/+30 | ×40.28 | ×40.79 |
+| Ship Lasers | +6/+11/+23/+46/+91 | ×44.08 | ×44.05 |
+| Particle Lasers | +4/+8/+16/+33/+66 | ×45.48 | ×45.25 |
+| Magnetic Weapons | +3/+6/+12/+23/+46 | ×47.77 | ×48.25 |
+
+A shallow grant now pays less than it did and the endgame pays far more:
+`Project_Quantum_Forge` (3,829 of reach) drops to +3%, while
+`Project_Focused_Beams` (408,861) and the four deepest magnetic projects carry
++91% and +46%.
+
+18 rungs were created (`Effect_ShipLaserDamage91`, `Effect_ShipMagDamage46`, …)
+with localization lines, and the 15 that nothing uses were retired with theirs
+— including magnetic's hand-made `Effect_ShipMagDamage_lvl4` (+50%), which the
+fitted ladder replaces with +46%. The mod now ships no unused weapon-damage
+rung at all, which closes backlog #35(e).
+
+The command is a fixed point: a second `--write` finds nothing to do and does
+not rewrite a file. Tests hold the band→rung rule, the doubling ratio, the four
+totals, and the bare-run write guard.
+
+Notes row 85.
+
 ## v2.45.0 — 2026-11-29
 
 The rung a weapon-damage bonus sits on is now decided by when it is earned.
