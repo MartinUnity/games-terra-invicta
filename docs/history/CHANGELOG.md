@@ -1,3 +1,25 @@
+## v2.54.0 — 2026-11-29
+
+`docs/PLAYTEST.md`: what to look for when you start the game.
+
+The checks that matter after a build are the ones a test cannot make — a name
+that reads as a number, a rung without its mark, an entry nobody can be offered
+— and they were being re-derived from memory every time. The page orders them
+the way the game exposes them: before launching (sync, validate, log), whether
+it loads at all (`tiv game-log`, with the note that a log predating the sync
+means you have not relaunched), the research list (a table of symptoms mapped
+to the rule that owns each), the tooltips (weapon rungs should grow with depth;
+`+0%` means a specifier mismatch), and what the AI does with the tree.
+
+It ends with a "what changed in this build" table, because that is the part that
+goes stale and stops being read.
+
+Backlog #39 records the design for spec-driven content families (the v3
+answer): a budget query over peers, a spec, a set-level gate, and only then the
+existing `describe`/`apply` path.
+
+Notes row 93.
+
 ## v2.53.0 — 2026-11-29
 
 The rename queue can see `N12`.

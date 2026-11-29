@@ -83,6 +83,7 @@ commands go through `tiv`, daemons through `runme.sh`.
 | [docs/MODULES.md](docs/MODULES.md) | before touching data shapes or a script's contract |
 | [docs/SCRIPTS.md](docs/SCRIPTS.md) | choosing which script to run (and whether it writes) |
 | [docs/CONTENT_PLAN.md](docs/CONTENT_PLAN.md) | before content work — phases, decisions, how it is verified |
+| [docs/PLAYTEST.md](docs/PLAYTEST.md) | before launching the game — what to look for, in the order the game shows it |
 | [docs/history/CHANGELOG.md](docs/history/CHANGELOG.md) | when asking "why is this rule here" |
 
 Nothing is a fact about the game until one of our own probes confirmed it;
