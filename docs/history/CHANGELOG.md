@@ -1,3 +1,28 @@
+## v2.38.0 — 2026-11-29
+
+The apply wrote thirty templates the game could not load.
+
+**The first real write produced invalid JSON in 30 of 30 template files and
+reported success.** Every edited field got a trailing comma, so an entry's last
+property ended `...,` before `}` — and nothing checked the output. `tiv
+validate` found it immediately afterwards; the snapshot and git both held the
+originals, so nothing was lost.
+
+Three cases were wrong, all about commas:
+
+* **replacing** the last property appended a comma the line did not have;
+* **adding** an absent `description` inserted it *before* the block's opening
+  brace instead of after `dataName`;
+* **removing** a property left its predecessor's comma dangling before `}`.
+
+`set_json_field` keeps whatever separator the line already carried, inserts a
+new field after `dataName`, and heals the dangling comma on removal. `apply
+--write` now parses every template it is about to write and refuses to write
+anything if one does not load — the failure of this release was not the bug, it
+was reporting success.
+
+Notes row 76.
+
 ## v2.37.0 — 2026-11-29
 
 Three false refusals at the door, each one our own rule.

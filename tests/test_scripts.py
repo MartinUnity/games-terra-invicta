@@ -2075,3 +2075,51 @@ def test_a_project_may_carry_its_hardware_item_s_name(describe, job, tmp_path):
     item = run.result("Project_HypervelocityKineticCannon_Maelstrom_Two")
     clashes = [p for p in item["problems"] if p["rule"] == "N9"]
     assert not clashes, clashes
+
+
+def _tiny_template(fields):
+    """A template file pretty-printed like the real ones."""
+    lines = ["[", "  {"]
+    for index, (key, value) in enumerate(fields):
+        comma = "," if index + 1 < len(fields) else ""
+        lines.append('    "%s": "%s"%s' % (key, value, comma))
+    return lines + ["  }", "]"]
+
+
+def test_json_edits_keep_the_file_parseable(apply_module):
+    """A comma after the last property made 30 templates unloadable.
+
+    The first real apply wrote every field with a trailing comma, so an
+    entry's final property ended `...,` before `}` and the game could not read
+    the file. Nothing checked the output (notes row 76).
+    """
+    module = apply_module
+    base = _tiny_template([("dataName", "X"), ("friendlyName", "Old")])
+    span = module.json_blocks(base)["X"]
+
+    out, action = module.set_json_field(
+        list(base), span, "friendlyName", "New"
+    )
+    assert action == "replaced"
+    assert json.loads(chr(10).join(out))[0]["friendlyName"] == "New"
+
+    added, action = module.set_json_field(
+        list(base), span, "description", "One line."
+    )
+    assert action == "added"
+    parsed = json.loads(chr(10).join(added))[0]
+    assert parsed["description"] == "One line."
+    assert list(parsed) == ["dataName", "description", "friendlyName"]
+
+    removed, action = module.set_json_field(
+        list(base), span, "friendlyName", None
+    )
+    assert action == "removed"
+    assert json.loads(chr(10).join(removed)) == [{"dataName": "X"}]
+
+    middle = _tiny_template(
+        [("dataName", "X"), ("friendlyName", "Old"), ("cost", "5")]
+    )
+    span = module.json_blocks(middle)["X"]
+    kept, _ = module.set_json_field(list(middle), span, "friendlyName", None)
+    assert json.loads(chr(10).join(kept))[0]["cost"] == "5"

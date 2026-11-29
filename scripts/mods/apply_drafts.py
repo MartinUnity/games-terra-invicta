@@ -183,6 +183,28 @@ def json_blocks(lines: list[str]) -> dict[str, tuple[int, int]]:
     }
 
 
+def _drop_dangling_comma(lines: list[str], index: int) -> bool:
+    """Remove the separator the property before `index` no longer needs.
+
+    Removing the last property of a block leaves its predecessor ending in a
+    comma before `}`, which JSON does not allow.
+    """
+    previous = index - 1
+    while previous >= 0 and not lines[previous].strip():
+        previous -= 1
+    # Callers pass the slot the deleted line occupied, so the line that moved
+    # into it IS the one after the property being checked.
+    following = index
+    while following < len(lines) and not lines[following].strip():
+        following += 1
+    closes = (following < len(lines)
+              and lines[following].strip().startswith("}"))
+    if closes and previous >= 0 and lines[previous].rstrip().endswith(","):
+        lines[previous] = lines[previous].rstrip()[:-1]
+        return True
+    return False
+
+
 def set_json_field(lines: list[str], span: tuple[int, int], field: str,
                    value: str | None) -> tuple[list[str], str]:
     """Set or remove one field inside one entry block; return (lines, action).
@@ -190,6 +212,13 @@ def set_json_field(lines: list[str], span: tuple[int, int], field: str,
     A `None` value removes the line rather than writing an empty string: 1,105
     of the shipped entries have no `description` key at all, so its absence is
     a shape the game already accepts.
+
+    Commas are the whole risk. The last property of a block has no trailing
+    comma, so a replaced value must keep whatever the line had, an added field
+    goes after `dataName` rather than after the last property, and a removed
+    last property takes its separator with it. Writing all three cases with an
+    unconditional comma is how the first apply produced 30 template files the
+    game cannot parse (notes row 76).
     """
     first, last = span
     for index in range(first, last):
@@ -197,16 +226,19 @@ def set_json_field(lines: list[str], span: tuple[int, int], field: str,
         match = re.match(pattern, lines[index])
         if not match:
             continue
-        if value is None:
-            return lines[:index] + lines[index + 1:], "removed"
         indent = match.group(1)
-        lines[index] = f'{indent}"{field}": {json.dumps(value)},'
+        if value is None:
+            del lines[index]
+            _drop_dangling_comma(lines, index)
+            return lines, "removed"
+        comma = "," if lines[index].rstrip().endswith(",") else ""
+        lines[index] = f'{indent}"{field}": {json.dumps(value)}{comma}'
         return lines, "replaced"
     if value is None:
         return lines, "absent"
     indent = re.match(r"^(\s*)", lines[first]).group(1)
     new = f'{indent}"{field}": {json.dumps(value)},'
-    return lines[:first] + [new] + lines[first:], "added"
+    return lines[:first + 1] + [new] + lines[first + 1:], "added"
 
 
 def snapshot(mods: str, backup: str = BACKUP) -> str:
@@ -501,6 +533,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"dry run: would change {summary} "
               f"({len(eligible)} entries)")
         return 0
+
+    # Parse every template before anything is written. The first apply wrote
+    # 30 files the game could not load -- a comma after the last property --
+    # and reported success, because nothing checked what it produced.
+    for path, lines in sorted(pending_json.items()):
+        try:
+            json.loads("\n".join(lines))
+        except ValueError as exc:
+            raise SystemExit(
+                f"refusing to write {os.path.relpath(path, REPO_ROOT)}: "
+                f"the edit produced invalid JSON ({exc})"
+            ) from exc
 
     archive = snapshot(args.mods, args.backup)
     print(f"snapshot: {os.path.relpath(archive, REPO_ROOT)}")
