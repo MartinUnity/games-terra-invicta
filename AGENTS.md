@@ -27,9 +27,10 @@ else lives in the docs index at the bottom — read those on demand.
    derivation is frozen: **a `dataName` never changes again**, because a
    changed or missing `dataName` is the one thing that breaks a save (notes row
    101). New entries must still derive theirs — `tiv rename-datanames` re-plans
-   to zero moves on a healthy tree, and any move it reports is a new entry
-   someone added by hand. A display-name change after the freeze is allowed and
-   simply leaves the two out of step. Use `tiv find <pattern>` — it searches all
+   to zero moves while every name still matches its own derivation, so a move
+   means one of two things: someone added an entry by hand (fix the name), or a
+   display name was renamed after the freeze (leave it — the two now differ, by
+   design). A display-name change is save-safe and always allowed. Use `tiv find <pattern>` — it searches all
    three names — before telling anyone a project "does not exist".
 
 3. **`{N}` localization specifiers appear in effect descriptions and

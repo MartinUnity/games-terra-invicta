@@ -1,3 +1,41 @@
+## v2.63.0 — 2026-11-29
+
+A rung number is a promise: `tiv rungs` asks whether the tree keeps it.
+
+The author found a lone "Aquatic Wealth Mk4" in the research list and asked for
+a probe. There are **23 families** whose rungs start above one, skip one, or
+claim one twice — 21 of them ours alone, and three distinct shapes of the same
+mistake:
+
+- **invented rungs.** `Subjugation Matr Mk9`, `Synergy Matr Mk9`,
+  `Cohesion Matr Mk9`, `Xenological Control Matr Mk9`, `Welfare Investment
+  Surge Mk10`, `Prosperity Inde Mk10`, `Metalflu Mk10` — a number promising
+  eight or nine earlier rungs that were never written. Six of those also carry a
+  *truncated* stem ("Matr", "Inde", "Metalflu"), which is a second defect in the
+  same name and comes from the same old generator pass.
+- **holes.** `Cascade Extraction Metals Mk1` and `Mk4` with nothing between.
+- **one family written twice.** `Cascade Extraction Metals` beside
+  `Cascade Extraction: Metals`, and `noble metal cascade extraction` beside
+  `noble metals cascade extraction` — the same ladder under two spellings and two
+  word orders, which is what produced the holes in the first place.
+
+Two design decisions came out of building it. The probe reads **display names
+from the mod and the base game together**, because the player sees the merged
+tree and an `Mk3` of ours beside a base-game `Mk1`/`Mk2` is a real family.
+And it folds punctuation in the stem, without which case (c) reports as two
+healthy ladders instead of one broken one. A rung claimed twice is only a defect
+*inside one template*: three Quantum Cascade Drive pairs ship a tech and the
+project that unlocks it under one name, on purpose.
+
+`data/rungs-baseline.json` records today's 23 as a ratchet — the count may fall,
+never rise, and raising it takes a deliberate `--record`. Six tests, including
+the ratchet, mutation-tested by deleting a recorded stem.
+
+Nothing is renumbered: every fix here is a display-name decision, so it is
+save-safe and belongs with the v3 naming work (backlog #45).
+
+Notes row 102.
+
 ## v2.62.0 — 2026-11-29
 
 The last two names that needed a `dataName`, and the freeze that follows them.

@@ -191,9 +191,14 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/audit.py"),
         "peer-level balance: is a grant worth what its neighbours cost?",
     ),
+    "rungs": Command(
+        _py(f"{ANALYSIS}/ladder_gaps.py"),
+        "numbered families that start above Mk1, skip a rung, or double one",
+    ),
     "rename-datanames": Command(
         _py(f"{MODS}/migrate_datanames.py"),
-        "the #31 dataName migration: map, collisions, no writes yet",
+        "the dataName migration (one-shot, v2.60.0): map and collisions; "
+        "--write re-derives new entries",
     ),
     # --- writes Mods/ -------------------------------------------------
     "apply": Command(
