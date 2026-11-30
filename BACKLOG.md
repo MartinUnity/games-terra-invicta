@@ -52,7 +52,7 @@ The queue, in the order worth doing rather than the order they were filed:
 
 | Order | Item | Why it is here |
 |---|---|---|
-| 1 | **#44** prereq fit — `tiv audit --prereqs` | 10 projects are gated by a category-foreign prereq (`Ceramic Composite Armor` ← `Greater United North America`); it is the cheapest visible coherence win and needs no new text |
+| 1 | **#44** prereq fit — **report done (v3.1.0)**, the fix is open | `tiv prereq-fit`: 419 of 1,007 programmes have a part as a prerequisite, 380 parts-only, 106 where the gate costs more than the programme, against 2% in the base game. What is left is a *decision*, not a sweep: pick a parent per entry from the effect class plus judgement, starting with the 106 `--deep` rows. Two cost-based selectors were measured and dropped (notes row 103); this is the item where #43's family bundle would earn its keep |
 | 2 | **#45** the 23 families whose rung numbers lie | display-names only, and `tiv rungs` already lists them; fixes `Aquatic Wealth Mk4` and the six truncated stems |
 | 3 | **#43** D6–D8 and family-at-a-time drafting | the Jitter Stream problem: voice, name-as-subject, hardware vocabulary; needs the gate extended *and* the bundle to carry siblings |
 | 4 | **#41** the 62 grants the effect audit flags | balance, concentrated in mining and control-point upkeep |

@@ -1,3 +1,39 @@
+## v3.1.0 — 2026-11-29
+
+`tiv prereq-fit`: a programme should be gated by a programme, not by a part.
+
+The author's playtest finding — "Citizen's Ascent" gives +10% welfare and its
+only prerequisite is *Pebble Drive* — is not one entry. The rule that catches it
+asks **"is the gate a part?"**, because category is no help: Pebble Drive is
+SpaceScience and so is Citizen's Ascent. A project whose job is to unlock
+hardware is a strange parent for a programme that unlocks nothing.
+
+| | mod | base game |
+|---|---|---|
+| programmes with a part as a prerequisite | **419 of 1,007 (42%)** | 22 of 263 (8%) |
+| gated by parts *only* | **380** | 4 (2%) |
+| gate costs more than the programme | **106** | — |
+
+The base-game rate is what turns 42% from a style into a defect, and it is the
+same discipline as everywhere else here: measure the band before calling
+anything wrong.
+
+**The tool names the wrong gates, not the right parent**, and that was a finding
+in itself. Three cost-based selectors were built, measured and thrown away: the
+dearer same-category tech offered *Titanic Spacecraft* as the parent of a
+metals-extraction programme, the cheapest offered *Twinspire Hulls* to every
+materials programme, and cost proximity offered *Neural Resilience* to a
+shielding programme. Category and cost cannot see the subject, so the report
+carries the effect class of each programme and stops there. A test asserts the
+proposal engine stays deleted.
+
+`--deep` narrows to the 106 that are indefensible on price alone, which is the
+natural first batch when the fix is decided: replacing a gate changes what a
+player must research, so it is a decision, not a sweep. Notes row 103.
+
+Six tests; the `deep_gate` rule is mutation-tested (reverting it to a comparison
+that can never fire fails the suite).
+
 ## v3.0.0 — 2026-11-29
 
 v3 opens, and nothing in the game changes.
