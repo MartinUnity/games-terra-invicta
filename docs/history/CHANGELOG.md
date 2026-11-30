@@ -1,3 +1,33 @@
+## v3.0.0 — 2026-11-29
+
+v3 opens, and nothing in the game changes.
+
+This is a boundary, not a release: no entry, cost, effect or line of text is
+different from v2.63.0. What changed is what we are allowed to do next, so it is
+written down where the next session will look.
+
+**v2 closed at v2.63.0** after 63 versions of repair: every name derived from
+what the player reads, the last two renames mirrored into their `dataName`s, the
+balance banded by cost-to-reach, 312 filler openings rewritten, and two audits
+(`tiv audit`, `tiv rungs`) that turn "this feels wrong" into a list. None of it
+was ever published as a game release, so no save depends on it.
+
+**The rules v3 inherits**
+
+- `dataName`s are **frozen** (`AGENTS.md` golden rule 2). A display name may
+  still be renamed; the `dataName` will not follow, and that is accepted.
+- A save breaks only on a changed or missing `dataName` (notes row 101).
+  Everything else — prereqs, costs, effects, text — is a normal change, which is
+  what makes the queue below cheap.
+- New content is additive: a new entry derives its `dataName` from its display
+  name and never reuses one that shipped.
+
+**The queue**, ordered by what pays first rather than by when it was filed:
+prereq fit (#44) → the 23 families whose rung numbers lie (#45) → description
+voice and family drafting (#43) → the 62 flagged grants (#41) → the generation
+cache (#42) → new content (#39, #37, #20–22, #35c, #38). `BACKLOG.md` carries the
+reasoning for each and the order is a recommendation, not a commitment.
+
 ## v2.63.0 — 2026-11-29
 
 A rung number is a promise: `tiv rungs` asks whether the tree keeps it.
