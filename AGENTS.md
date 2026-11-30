@@ -22,9 +22,16 @@ else lives in the docs index at the bottom — read those on demand.
 
 2. **The game shows `displayName`, never `friendlyName`.** A project's
    in-game name comes from `TIProjectTemplate.displayName.<dataName>`; the
-   `friendlyName` field in the JSON is not displayed, and the two disagree on
-   81 of 1139 projects (notes row 38). Use `tiv find <pattern>` — it searches
-   all three names — before telling anyone a project "does not exist".
+   `friendlyName` field in the JSON is not displayed. Since v2.60.0 the
+   `dataName` is *derived from* the display name, and since v2.62.0 the
+   derivation is frozen: **a `dataName` never changes again**, because a
+   changed or missing `dataName` is the one thing that breaks a save (notes row
+   101). New entries must still derive theirs — `tiv rename-datanames` re-plans
+   to zero moves while every name still matches its own derivation, so a move
+   means one of two things: someone added an entry by hand (fix the name), or a
+   display name was renamed after the freeze (leave it — the two now differ, by
+   design). A display-name change is save-safe and always allowed. Use `tiv find <pattern>` — it searches all
+   three names — before telling anyone a project "does not exist".
 
 3. **`{N}` localization specifiers appear in effect descriptions and
    nowhere else.** They were found only in

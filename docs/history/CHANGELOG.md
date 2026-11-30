@@ -1,3 +1,76 @@
+## v2.63.0 — 2026-11-29
+
+A rung number is a promise: `tiv rungs` asks whether the tree keeps it.
+
+The author found a lone "Aquatic Wealth Mk4" in the research list and asked for
+a probe. There are **23 families** whose rungs start above one, skip one, or
+claim one twice — 21 of them ours alone, and three distinct shapes of the same
+mistake:
+
+- **invented rungs.** `Subjugation Matr Mk9`, `Synergy Matr Mk9`,
+  `Cohesion Matr Mk9`, `Xenological Control Matr Mk9`, `Welfare Investment
+  Surge Mk10`, `Prosperity Inde Mk10`, `Metalflu Mk10` — a number promising
+  eight or nine earlier rungs that were never written. Six of those also carry a
+  *truncated* stem ("Matr", "Inde", "Metalflu"), which is a second defect in the
+  same name and comes from the same old generator pass.
+- **holes.** `Cascade Extraction Metals Mk1` and `Mk4` with nothing between.
+- **one family written twice.** `Cascade Extraction Metals` beside
+  `Cascade Extraction: Metals`, and `noble metal cascade extraction` beside
+  `noble metals cascade extraction` — the same ladder under two spellings and two
+  word orders, which is what produced the holes in the first place.
+
+Two design decisions came out of building it. The probe reads **display names
+from the mod and the base game together**, because the player sees the merged
+tree and an `Mk3` of ours beside a base-game `Mk1`/`Mk2` is a real family.
+And it folds punctuation in the stem, without which case (c) reports as two
+healthy ladders instead of one broken one. A rung claimed twice is only a defect
+*inside one template*: three Quantum Cascade Drive pairs ship a tech and the
+project that unlocks it under one name, on purpose.
+
+`data/rungs-baseline.json` records today's 23 as a ratchet — the count may fall,
+never rise, and raising it takes a deliberate `--record`. Six tests, including
+the ratchet, mutation-tested by deleting a recorded stem.
+
+Nothing is renumbered: every fix here is a display-name decision, so it is
+save-safe and belongs with the v3 naming work (backlog #45).
+
+Notes row 102.
+
+## v2.62.0 — 2026-11-29
+
+The last two names that needed a `dataName`, and the freeze that follows them.
+
+Playtesting settled the rule this release is built around: a changed or missing
+`dataName` is the **only** thing that breaks a save. Prereqs, costs, effects,
+text and display names all move freely. So anything that renames an entry had to
+happen now, and this is the last version that can.
+
+- **The point-defense stopgap is "Improvised Point Defense"**, project and
+  habitat module alike. It read "Early Point Defense Array" while the module read
+  "Point Defense Array Mk1", which put a scavenged stopgap *above* the real array
+  that is developed from it. `Project_PointDefenseArray_T0` →
+  `Project_ImprovisedPointDefense`, which is the name its prose already
+  described: light guns taken off mining hardware, wired to fire without a crew,
+  meant to be replaced.
+- **The MC-masking ladder uses one convention.** Five rungs mixed `Mk2`/`Mk3`
+  with `- Basic`, `- Expert`, `- Master`; it is the only family in the mod that
+  did (measured across all 1,137 names). Now Basic / Intermediate / Advanced /
+  Expert / Master, and the `dataName`s follow: `_Mk2` → `_Intermediate`,
+  `_Mk3` → `_Advanced`.
+
+Three names moved, 15 replacements over three files, and the migration tool then
+re-plans to **zero** moves — which is the evidence that the tree sits exactly on
+its own derivation, i.e. that this is a clean freeze point rather than a pause.
+
+**`dataName`s are frozen from here.** `AGENTS.md` golden rule 2 now says so: a
+new entry must still derive its `dataName`, and `tiv rename-datanames` reporting
+a move means somebody added one by hand. A display-name change after the freeze
+is allowed and simply leaves the two out of step — the alternative was a save
+break in a minor release, and there will not be one.
+
+Notes row 101. The description and prereq findings from the same playtest are
+backlog #43 and #44 (both v3, neither touches a `dataName`).
+
 ## v2.61.0 — 2026-11-29
 
 Three dead backups gone, and the one cache that still mattered carried across

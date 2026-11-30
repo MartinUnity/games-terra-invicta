@@ -91,9 +91,11 @@ page is that "something looked wrong" turns into a name and a rule.
 | Change | What to verify in game |
 |---|---|
 | **Every project and tech got a new internal name** (v2.60.0) | nothing on screen changed: the same rows, the same display names. **Existing saves lose their research state**, so pass this build on a new game. The check is that the tree loads at all and that 1,137 projects are still there |
-| Three names came back after a bad apply (v2.58.0) | "Early Point Defense Array", "Xeno Cognition Archive", "Genesis Waterworks" are the rows you read, not "Point Defense Array" / "XenoCognition" / "AquaGenesis" |
+| Three names came back after a bad apply (v2.58.0) | "Xeno Cognition Archive" and "Genesis Waterworks" are the rows you read, not "XenoCognition" / "AquaGenesis" |
+| The point-defense stopgap is now **Improvised Point Defense** (v2.62.0) | the project and the module both read "Improvised Point Defense", and it sits *below* "Point Defense Array" |
+| The MC-masking ladder uses one convention (v2.62.0) | five rungs read Basic / Intermediate / Advanced / Expert / Master, none mixing `Mk2` with `- Expert` |
 | Weapon damage rungs banded by `cost_to_reach` (v2.45–v2.46) | shallow grants small, deep grants large, in all four families |
-| Early Point Defense Array: renamed, offered at 100% (v2.50.0) | the project appears early and the module is buildable |
+| The early point-defense stopgap is offered at 100% (v2.50.0) | the project appears early and the module is buildable |
 | Two oversized station lasers deleted (v2.51.0) | the 2048/4096 cm cannons are gone from guns and from the tree |
 | Two folded name pairs split (v2.50.0) | no duplicate rows in the water-mining or research-boost families |
 | `friendlyName` realigned with the displayed name (v2.47.0) | `tiv find <name>` finds what the screen shows |
