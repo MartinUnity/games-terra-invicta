@@ -1218,8 +1218,8 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked Mk2",
-    "dataName": "Project_MissionControlUsageMasked_Mk2",
+    "friendlyName": "Mission Control Usage Masked - Intermediate",
+    "dataName": "Project_MissionControlUsageMasked_Intermediate",
     "description": "The masking work turns routine mission control traffic into patterns that do not stand out, so our space presence can grow without inviting alien retaliation. The stage builds on the basic masking approach and on self-driving vehicles, which let our systems move and act without constant human oversight.<br/><br/>Together they keep our intentions obscure while we push further into space, reducing the chance that enemy detection will pick up our activity. The result is a larger presence that still stays below the threshold that would draw a response, preserving operational security as we expand.",
     "techCategory": "InformationScience",
     "AI_techRole": "None",
@@ -1247,8 +1247,8 @@
     ]
   },
   {
-    "friendlyName": "Mission Control Usage Masked Mk3",
-    "dataName": "Project_MissionControlUsageMasked_Mk3",
+    "friendlyName": "Mission Control Usage Masked - Advanced",
+    "dataName": "Project_MissionControlUsageMasked_Advanced",
     "description": "The masking program has reached the point where our mission control traffic can be carried further into space without announcing itself to the aliens. The work builds on the intermediate mask and on the long-range climate projections that tell us where our efforts can be sustained, so the presence we project is not wasted on ground that cannot hold it.<br/><br/>The effect is not a flourish of stealth but a steady reduction in the signals that make our presence visible. By keeping mission control activity from inviting retaliation, we can press our presence in space while preserving the operational security the masking program is meant to protect.",
     "techCategory": "InformationScience",
     "AI_techRole": "None",
@@ -1256,7 +1256,7 @@
     "AI_projectRole": "Xenology",
     "researchCost": 5000,
     "prereqs": [
-      "Project_MissionControlUsageMasked_Mk2",
+      "Project_MissionControlUsageMasked_Intermediate",
       "Project_AdvancedClimateModeling"
     ],
     "effects": [
@@ -1285,7 +1285,7 @@
     "AI_projectRole": "Xenology",
     "researchCost": 10000,
     "prereqs": [
-      "Project_MissionControlUsageMasked_Mk3",
+      "Project_MissionControlUsageMasked_Advanced",
       "WhiteCollarAutomation"
     ],
     "effects": [
@@ -1334,8 +1334,8 @@
     ]
   },
   {
-    "friendlyName": "Early Point Defense Array",
-    "dataName": "Project_EarlyPointDefenseArray",
+    "friendlyName": "Improvised Point Defense",
+    "dataName": "Project_ImprovisedPointDefense",
     "description": "An array of light defensive guns scavenged from mining hardware, bolted to the outside of a hab and wired to fire without a crew to aim them.<br/><br/>It will not stop a determined attack, and against a real warship it buys only minutes. What it does is make an undefended base look like a bad trade to a lone raider, which is the difference between a foothold that survives its first years and one that quietly disappears. Every part of it is meant to be replaced: the full Point Defense Array is developed directly from this design, and the crews who install one know they are building a first draft rather than a fortress.",
     "techCategory": "MilitaryScience",
     "AI_techRole": "None",

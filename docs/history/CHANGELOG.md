@@ -1,3 +1,38 @@
+## v2.62.0 — 2026-11-29
+
+The last two names that needed a `dataName`, and the freeze that follows them.
+
+Playtesting settled the rule this release is built around: a changed or missing
+`dataName` is the **only** thing that breaks a save. Prereqs, costs, effects,
+text and display names all move freely. So anything that renames an entry had to
+happen now, and this is the last version that can.
+
+- **The point-defense stopgap is "Improvised Point Defense"**, project and
+  habitat module alike. It read "Early Point Defense Array" while the module read
+  "Point Defense Array Mk1", which put a scavenged stopgap *above* the real array
+  that is developed from it. `Project_PointDefenseArray_T0` →
+  `Project_ImprovisedPointDefense`, which is the name its prose already
+  described: light guns taken off mining hardware, wired to fire without a crew,
+  meant to be replaced.
+- **The MC-masking ladder uses one convention.** Five rungs mixed `Mk2`/`Mk3`
+  with `- Basic`, `- Expert`, `- Master`; it is the only family in the mod that
+  did (measured across all 1,137 names). Now Basic / Intermediate / Advanced /
+  Expert / Master, and the `dataName`s follow: `_Mk2` → `_Intermediate`,
+  `_Mk3` → `_Advanced`.
+
+Three names moved, 15 replacements over three files, and the migration tool then
+re-plans to **zero** moves — which is the evidence that the tree sits exactly on
+its own derivation, i.e. that this is a clean freeze point rather than a pause.
+
+**`dataName`s are frozen from here.** `AGENTS.md` golden rule 2 now says so: a
+new entry must still derive its `dataName`, and `tiv rename-datanames` reporting
+a move means somebody added one by hand. A display-name change after the freeze
+is allowed and simply leaves the two out of step — the alternative was a save
+break in a minor release, and there will not be one.
+
+Notes row 101. The description and prereq findings from the same playtest are
+backlog #43 and #44 (both v3, neither touches a `dataName`).
+
 ## v2.61.0 — 2026-11-29
 
 Three dead backups gone, and the one cache that still mattered carried across
