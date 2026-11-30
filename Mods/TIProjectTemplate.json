@@ -484,7 +484,7 @@
     "AI_projectRole": "SpaceResources",
     "researchCost": 500,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_CascadeExtractionWater_Mk1"
     ],
     "effects": [
       "Effect_MiningWaterBonus_lvl1"
@@ -508,7 +508,7 @@
     "researchCost": 1000,
     "prereqs": [
       "Project_HeuristicWaterOptimization_Mk1",
-      "Project_QuantumBattery"
+      "Project_HeuristicWaterMining"
     ],
     "effects": [
       "Effect_MiningWaterBonus_lvl2"
@@ -627,7 +627,7 @@
     "AI_projectRole": "SpaceResources",
     "researchCost": 500,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_CascadeExtractionVolatiles_Mk1"
     ],
     "effects": [
       "Effect_MiningVolatilesBonus_lvl1"
@@ -651,7 +651,7 @@
     "researchCost": 1000,
     "prereqs": [
       "Project_HeuristicVolatileOptimization_Mk1",
-      "Project_QuantumBattery"
+      "Project_VolatileNexus"
     ],
     "effects": [
       "Effect_MiningVolatilesBonus_lvl2"
@@ -675,7 +675,7 @@
     "researchCost": 2000,
     "prereqs": [
       "Project_HeuristicVolatileOptimization_Mk2",
-      "Project_FoamedMetalArmor"
+      "Project_CascadeExtractionVolatiles_Mk2"
     ],
     "effects": [
       "Effect_MiningVolatilesBonus_lvl3"
@@ -794,7 +794,7 @@
     "researchCost": 1000,
     "prereqs": [
       "Project_HeuristicMetalsOptimization_Mk1",
-      "Project_CobaltDustRadiator"
+      "Project_HeuristicMetalMining"
     ],
     "effects": [
       "Effect_MiningMetalsBonus_lvl2"
@@ -937,7 +937,7 @@
     "researchCost": 1000,
     "prereqs": [
       "Project_HeuristicNobleMetalsOptimization_Mk1",
-      "Project_CobaltDustRadiator"
+      "Project_CascadeExtractionNobleMetals_Mk1"
     ],
     "effects": [
       "Effect_MiningNobleMetalsBonus_lvl2"
@@ -1104,7 +1104,7 @@
     "researchCost": 2000,
     "prereqs": [
       "Project_CascadeExtractionFissiles_Mk2",
-      "Project_QuantumBattery"
+      "Project_FissileVein"
     ],
     "effects": [
       "Effect_MiningFissilesBonus_lvl3"
@@ -2117,7 +2117,7 @@
     "AI_projectRole": "SpaceResources",
     "researchCost": 500,
     "prereqs": [
-      "Project_CompositeArmor"
+      "Project_HeuristicAsteroidMining"
     ],
     "effects": [
       "Effect_SpaceMineExtra2",
@@ -2147,7 +2147,7 @@
     "researchCost": 1250,
     "prereqs": [
       "Project_BronzeRush",
-      "Project_CobaltDustRadiator"
+      "Project_OffEarthMiningClaim"
     ],
     "effects": [
       "Effect_SpaceMineExtra4",
@@ -2866,7 +2866,7 @@
     "researchCost": 5000,
     "prereqs": [
       "Project_CascadeExtractionWater_Mk3",
-      "Project_MaterialsInstitute"
+      "Project_HeuristicWaterOptimization_Mk6"
     ],
     "effects": [
       "Effect_ExtractionCascade_Water_T4"
@@ -3008,7 +3008,7 @@
     "researchCost": 1000,
     "prereqs": [
       "Project_CascadeExtractionMetals_Mk1",
-      "Project_Shipyard"
+      "Project_HeuristicMetalExtraction"
     ],
     "effects": [
       "Effect_ExtractionCascade_Metals_T2"
@@ -3056,7 +3056,7 @@
     "researchCost": 5000,
     "prereqs": [
       "Project_CascadeExtractionMetals_Mk3",
-      "Project_Soletta"
+      "Project_HeuristicMetalExtraction"
     ],
     "effects": [
       "Effect_ExtractionCascade_Metals_T4"
@@ -3127,7 +3127,7 @@
     "researchCost": 2000,
     "prereqs": [
       "Project_NobleMetalCascadeExtraction_Mk2",
-      "Project_GalliumMistRadiator"
+      "Project_HeuristicNobleMetalsOptimization_Mk6"
     ],
     "effects": [
       "Effect_ExtractionCascade_NobleMetals_T3"
@@ -3151,7 +3151,7 @@
     "researchCost": 5000,
     "prereqs": [
       "Project_CascadeExtractionNobleMetals_Mk3",
-      "Project_Soletta"
+      "Project_HeuristicNobleMetalsOptimization_Mk6"
     ],
     "effects": [
       "Effect_ExtractionCascade_NobleMetals_T4"
@@ -3318,7 +3318,7 @@
     "researchCost": 10000,
     "prereqs": [
       "Project_VolatilesCascadeExtraction_Mk4",
-      "Project_GalliumMistRadiator"
+      "Project_HeuristicVolatileExtraction"
     ],
     "effects": [
       "Effect_ExtractionCascade_Volatiles_T5"
@@ -3366,7 +3366,7 @@
     "researchCost": 10000,
     "prereqs": [
       "Project_CascadeExtractionMetals_Mk4",
-      "Project_GalliumMistRadiator"
+      "Project_HeuristicMetalExtraction"
     ],
     "effects": [
       "Effect_ExtractionCascade_Metals_T5"
@@ -5635,7 +5635,7 @@
     "techCategory": "Materials",
     "researchCost": 3528,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_ControlPointCapacity"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus10"
@@ -5773,7 +5773,7 @@
     "techCategory": "Energy",
     "researchCost": 1032,
     "prereqs": [
-      "Project_MoltenCoreFissionReactorIII"
+      "Project_EfficientControlPointUpkeep"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus20"
@@ -6164,7 +6164,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 593,
     "prereqs": [
-      "Project_ElectronLance"
+      "Project_FissileHarvest"
     ],
     "effects": [
       "Effect_MiningFissilesBonus_lvl1"
@@ -6279,7 +6279,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 1107,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_HeuristicFissileOptimization_Mk2"
     ],
     "effects": [
       "Effect_MiningFissilesBonus_lvl2"
@@ -6785,7 +6785,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 2913,
     "prereqs": [
-      "Project_RailgunBatteryMk1"
+      "Project_OppressionInvestmentLift"
     ],
     "effects": [
       "Effect_OppressionPriority10"
@@ -7406,7 +7406,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 6963,
     "prereqs": [
-      "Project_SpaceScienceInstitute"
+      "Project_GalacticKnowledgeAccelerator"
     ],
     "effects": [
       "Effect_KnowledgePriorityBonus1"
@@ -7544,7 +7544,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 5460,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_EconomyPriorityInvestment"
     ],
     "effects": [
       "Effect_EconomyPriorityGlobalBonus10"
@@ -7613,7 +7613,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 4949,
     "prereqs": [
-      "Project_RailCannonMk3"
+      "Project_MilitaryPriorityInvestment"
     ],
     "effects": [
       "Effect_MilitaryPriorityBonus15"
@@ -8349,7 +8349,7 @@
     "techCategory": "Materials",
     "researchCost": 1291,
     "prereqs": [
-      "Project_QuantumBattery"
+      "Project_FreeMiningModules"
     ],
     "effects": [
       "Effect_SpaceMiningBonus10"
@@ -9706,7 +9706,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 4809,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_OppressionPriorityInvestmentEnhancer"
     ],
     "effects": [
       "Effect_OppressionPriority10"
@@ -10212,7 +10212,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 852,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_ControlPointCapacity"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus40"
@@ -10304,7 +10304,7 @@
     "techCategory": "Materials",
     "researchCost": 514,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_ArmyForerunner"
     ],
     "effects": [
       "Effect_BuildArmyPriorityBonus10"
@@ -11385,7 +11385,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 2759,
     "prereqs": [
-      "Project_RailgunBatteryMk1"
+      "Project_GalacticUnityInvestment"
     ],
     "effects": [
       "Effect_UnityPriorityBonus05"
@@ -11431,7 +11431,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 1204,
     "prereqs": [
-      "Project_HeavyDumbo"
+      "Project_HeuristicWaterOptimization_Mk1"
     ],
     "effects": [
       "Effect_MiningWaterBonus_lvl2"
@@ -11569,7 +11569,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 794,
     "prereqs": [
-      "Project_EBeamBatteries"
+      "Project_MilitaryPriorityAccelerator"
     ],
     "effects": [
       "Effect_MilitaryPriorityBonus05"
@@ -14559,7 +14559,7 @@
     "techCategory": "SocialScience",
     "researchCost": 693,
     "prereqs": [
-      "Project_SkunkWorks"
+      "Project_WelfareInvestmentEfficiency"
     ],
     "effects": [
       "Effect_WelfarePriorityBonus05"
@@ -14582,7 +14582,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 375,
     "prereqs": [
-      "Project_RailgunBatteryMk3"
+      "Project_VolatileNexus"
     ],
     "effects": [
       "Effect_MiningVolatilesBonus_lvl1"
@@ -14674,7 +14674,7 @@
     "techCategory": "SocialScience",
     "researchCost": 844,
     "prereqs": [
-      "Project_SpaceHotel"
+      "Project_NebulaArmyPriority"
     ],
     "effects": [
       "Effect_BuildArmyPriorityBonus10"
@@ -15088,7 +15088,7 @@
     "techCategory": "Materials",
     "researchCost": 3745,
     "prereqs": [
-      "Project_ExoticArmor"
+      "Project_UnityPriorityInvestment"
     ],
     "effects": [
       "Effect_UnityPriorityBonus25"
@@ -15295,7 +15295,7 @@
     "techCategory": "SocialScience",
     "researchCost": 337,
     "prereqs": [
-      "Project_SpaceHotel"
+      "Project_NexusEconomyInvestment"
     ],
     "effects": [
       "Effect_EconomyPriorityBonus1"
@@ -15318,7 +15318,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 1173,
     "prereqs": [
-      "Project_IonBatteries"
+      "Project_WelfarePriorityDirective"
     ],
     "effects": [
       "Effect_WelfarePriorityBonus10"
@@ -15341,7 +15341,7 @@
     "techCategory": "Energy",
     "researchCost": 655,
     "prereqs": [
-      "Project_FissionReactorArray"
+      "Project_EnvironmentPriorityInvestment"
     ],
     "effects": [
       "Effect_EnvironmentPriority05"
@@ -16031,7 +16031,7 @@
     "techCategory": "SocialScience",
     "researchCost": 1326,
     "prereqs": [
-      "Project_SkunkWorks"
+      "Project_HeuristicNobleMetalsOptimization_Mk2"
     ],
     "effects": [
       "Effect_MiningNobleMetalsBonus_lvl2"
@@ -16514,7 +16514,7 @@
     "techCategory": "SocialScience",
     "researchCost": 1285,
     "prereqs": [
-      "Project_SkunkWorks"
+      "Project_UnityInvestmentConvergence"
     ],
     "effects": [
       "Effect_UnityPriorityBonus25"
@@ -16836,7 +16836,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 2690,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_HeuristicVolatileOptimization_Mk3"
     ],
     "effects": [
       "Effect_MiningVolatilesBonus_lvl3"
@@ -16997,7 +16997,7 @@
     "techCategory": "LifeScience",
     "researchCost": 449,
     "prereqs": [
-      "Project_ClimateResearchCenter"
+      "Project_HeuristicNobleMetalsOptimization_Mk2"
     ],
     "effects": [
       "Effect_MiningNobleMetalsBonus_lvl1"
@@ -17342,7 +17342,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 5996,
     "prereqs": [
-      "Project_FleetCombatants"
+      "Project_HeuristicWaterOptimization_Mk1"
     ],
     "effects": [
       "Effect_MiningWaterBonus_lvl3"
@@ -17457,7 +17457,7 @@
     "techCategory": "SocialScience",
     "researchCost": 1127,
     "prereqs": [
-      "Project_SkunkWorks"
+      "Project_EnvironmentPriorityInvestment"
     ],
     "effects": [
       "Effect_EnvironmentPriority10"
@@ -17618,7 +17618,7 @@
     "techCategory": "Materials",
     "researchCost": 1248,
     "prereqs": [
-      "Project_QuantumBattery"
+      "Project_MilitaryVanguard"
     ],
     "effects": [
       "Effect_MilitaryPriorityBonus05"
@@ -18009,7 +18009,7 @@
     "techCategory": "SocialScience",
     "researchCost": 1052,
     "prereqs": [
-      "Project_SkunkWorks"
+      "Project_ControlPointCapacity"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus10"
@@ -18078,7 +18078,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 1245,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_MilitaryPriorityAccelerator"
     ],
     "effects": [
       "Effect_MilitaryPriorityBonus05"
@@ -18147,7 +18147,7 @@
     "techCategory": "Materials",
     "researchCost": 2020,
     "prereqs": [
-      "Project_QuantumBattery"
+      "Project_GalacticKnowledge"
     ],
     "effects": [
       "Effect_KnowledgePriorityBonus1"
@@ -18354,7 +18354,7 @@
     "techCategory": "SocialScience",
     "researchCost": 533,
     "prereqs": [
-      "Project_SpaceHotel"
+      "Project_HeuristicMetalMining"
     ],
     "effects": [
       "Effect_MiningMetalsBonus_lvl1"
@@ -18584,7 +18584,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 477,
     "prereqs": [
-      "Project_PonderomotiveVASIMR"
+      "Project_ArmyPriorityHarvest"
     ],
     "effects": [
       "Effect_BuildArmyPriorityBonus10"
@@ -19527,7 +19527,7 @@
     "techCategory": "Materials",
     "researchCost": 18162,
     "prereqs": [
-      "Project_GalliumMistRadiator"
+      "Project_HeuristicVolatileMining"
     ],
     "effects": [
       "Effect_MiningVolatilesBonus_lvl5"
@@ -19780,7 +19780,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 595,
     "prereqs": [
-      "Project_IonCannon"
+      "Project_EfficientGovernmentInvestment"
     ],
     "effects": [
       "Effect_GovernmentPriority10"
@@ -20309,7 +20309,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 2501,
     "prereqs": [
-      "Project_FleetCombatants"
+      "Project_GalacticUnityInvestment"
     ],
     "effects": [
       "Effect_UnityPriorityBonus05"
@@ -20378,7 +20378,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 327,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_ControlPointCapacity"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus20"
@@ -20585,7 +20585,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 715,
     "prereqs": [
-      "Project_CavityDrive"
+      "Project_ControlPointManagement"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus20"
@@ -21137,7 +21137,7 @@
     "techCategory": "Materials",
     "researchCost": 349,
     "prereqs": [
-      "Project_RepairBay"
+      "Project_HeuristicAsteroidMining"
     ],
     "effects": [
       "Effect_SpaceMiningBonus5"
@@ -21183,7 +21183,7 @@
     "techCategory": "Materials",
     "researchCost": 12937,
     "prereqs": [
-      "Project_GalliumMistRadiator"
+      "Project_HeuristicFissileMining"
     ],
     "effects": [
       "Effect_MiningFissilesBonus_lvl4"
@@ -21850,7 +21850,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 138,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_ControlPointCapacity"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus10"
@@ -22126,7 +22126,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 1127,
     "prereqs": [
-      "Project_FleetCombatants"
+      "Project_EnvironmentInvestment"
     ],
     "effects": [
       "Effect_EnvironmentPriority10"
@@ -22678,7 +22678,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 334,
     "prereqs": [
-      "Project_HeavyDumbo"
+      "Project_GalacticUnityInvestment"
     ],
     "effects": [
       "Effect_UnityPriorityBonus25"
@@ -22724,7 +22724,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 2243,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_HeuristicWaterMining"
     ],
     "effects": [
       "Effect_MiningWaterBonus_lvl2"
@@ -23092,7 +23092,7 @@
     "techCategory": "Materials",
     "researchCost": 1165,
     "prereqs": [
-      "Project_QuantumBattery"
+      "Project_NebulaArmyPriority"
     ],
     "effects": [
       "Effect_ArmyDamageBonustoMegafauna"
@@ -23253,7 +23253,7 @@
     "techCategory": "Energy",
     "researchCost": 617,
     "prereqs": [
-      "Project_MoltenCoreFissionReactorII"
+      "Project_GalacticUnityBoost"
     ],
     "effects": [
       "Effect_UnityPriorityBonus25"
@@ -23299,7 +23299,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 7241,
     "prereqs": [
-      "Project_PlasmaBatteryMk3"
+      "Project_HeuristicMetalMining"
     ],
     "effects": [
       "Effect_MiningMetalsBonus_lvl4"
@@ -23322,7 +23322,7 @@
     "techCategory": "LifeScience",
     "researchCost": 451,
     "prereqs": [
-      "Project_OrbitalCore"
+      "Project_ArmyForerunner"
     ],
     "effects": [
       "Effect_BuildArmyPriorityBonus10"
@@ -23644,7 +23644,7 @@
     "techCategory": "Energy",
     "researchCost": 877,
     "prereqs": [
-      "Project_FissionReactorArray"
+      "Project_FreeMiningModules"
     ],
     "effects": [
       "Effect_SpaceMiningBonus10"
@@ -23805,7 +23805,7 @@
     "techCategory": "SocialScience",
     "researchCost": 810,
     "prereqs": [
-      "Project_SpaceHotel"
+      "Project_EnvironmentPriorityInvestment"
     ],
     "effects": [
       "Effect_EnvironmentPriority05"
@@ -23943,7 +23943,7 @@
     "techCategory": "SocialScience",
     "researchCost": 540,
     "prereqs": [
-      "Project_SocialScienceResearchCenter"
+      "Project_GalacticKnowledgeNexus"
     ],
     "effects": [
       "Effect_KnowledgePriorityBonus1"
@@ -24127,7 +24127,7 @@
     "techCategory": "Energy",
     "researchCost": 6483,
     "prereqs": [
-      "Project_GasCoreFissionReactorVI"
+      "Project_NeuralComputingArmyNeuralInterface"
     ],
     "effects": [
       "Effect_BuildArmyPriorityBonus10"
@@ -25116,7 +25116,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 462,
     "prereqs": [
-      "Project_SettlementMiningComplex"
+      "Project_CognitiveResearchHorizon"
     ],
     "effects": [
       "Effect_SpaceResearchBoost1"
@@ -25139,7 +25139,7 @@
     "techCategory": "Materials",
     "researchCost": 357,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_ControlPointCapacity"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus40"
@@ -25369,7 +25369,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 11696,
     "prereqs": [
-      "Project_FirestarFissionLantern"
+      "Project_ControlPointSustainment"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus160"

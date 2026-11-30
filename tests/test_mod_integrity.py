@@ -163,7 +163,11 @@ def test_project_only_prereq_view_would_be_a_false_alarm(
     truly_unresolved = refs - prereq_namespace
 
     assert truly_unresolved == set()
-    assert len(project_only_unresolved) == 532, (
+    # 532 until v3.2.0, then 530: the 73 re-pointed gates dropped four part
+    # projects from the referenced set, and two of those were counted here
+    # (`Project_IonBatteries`, `Project_SocialScienceResearchCenter`). The
+    # number may move with the data; what must not move is the assertion above.
+    assert len(project_only_unresolved) == 530, (
         "the project-only false-positive count changed "
         f"({len(project_only_unresolved)}); re-verify notes rows 2-3"
     )

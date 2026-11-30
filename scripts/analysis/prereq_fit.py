@@ -154,6 +154,54 @@ class Fit:
                                   -(row["worst_gate"]["cost"] or 0)))
         return out
 
+    def candidates(self, row: dict) -> list[dict]:
+        """Programme or tech parents that share this programme's subject.
+
+        Cost and category were measured and cannot choose a parent (notes row
+        103); a shared subject can. This is a *proposal*, ranked by how many
+        subject words the candidate's display name carries and then by being
+        the dearest affordable one, so the caller still decides.
+        """
+        wanted = set()
+        for effect in row["effects"]:
+            wanted |= subjects(effect)
+        blocked = set(self.graph.ancestors(row["dataName"])) | {
+            row["dataName"]}
+        out = []
+        for node in self.graph.nodes.values():
+            if node.data_name in blocked or node.data_name in self.hardware:
+                continue
+            shown = self.loc.get(
+                "TIProjectTemplate.displayName." + node.data_name
+            ) or self.loc.get(
+                "TITechTemplate.displayName." + node.data_name)
+            if not shown:
+                continue
+            words = {stem(word) for word in shown.split()}
+            shared = {stem(word) for word in wanted} & words
+            if not shared:
+                continue
+            cost = self.graph.cost_to_reach(node.data_name) or 0
+            if not cost or cost > (row["cost_to_reach"] or 0):
+                continue
+            if row["dataName"] in self.graph.ancestors(node.data_name):
+                continue                    # would close a loop
+            out.append({
+                "dataName": node.data_name,
+                "displayName": shown,
+                "kind": node.kind,
+                "cost_to_reach": cost,
+                "subject": sorted(shared),
+                "words": sorted(words),
+                # A candidate that adds a subject the row does not have is a
+                # different programme line: "Cascade Extraction: Noble Metals"
+                # is not a parent for "Cascade Extraction Metals".
+                "extra": sorted((words & CONTRAST) - wanted),
+            })
+        out.sort(key=lambda hit: (len(hit["extra"]), -len(hit["subject"]),
+                                  -hit["cost_to_reach"]))
+        return out
+
 
 def base_rate(graph=None) -> tuple[int, int]:  # noqa: D401 - pair of counts
     """The base game's own rate for the same rule, as the band to measure."""
@@ -169,6 +217,33 @@ def base_rate(graph=None) -> tuple[int, int]:  # noqa: D401 - pair of counts
         if all(p in hardware for p in node.prereqs):
             only += 1
     return only, total
+
+
+# Words that say nothing about a subject: every programme is a bonus, every
+# grant is a level. Everything else in an effect class is a subject a candidate
+# parent can share ("metals", "laser", "oppression", "control point").
+GENERIC = frozenset({"bonus", "priority", "level", "effect", "global", "extra",
+                     "freebies", "boost", "programme", "project"})
+
+# Words that name a *different* line inside one subject, so a candidate
+# carrying one of them is not interchangeable with the row: noble-metal
+# extraction is not plain-metal extraction, and water is not volatiles.
+CONTRAST = frozenset({
+    "water", "volatiles", "metals", "fissiles", "noble", "mining", "orefield",
+    "laser", "magnetic", "missile", "particle", "plasma", "rail"})
+
+
+def stem(word: str) -> str:
+    """`fissiles` and `fissile` are one subject; plurals are noise."""
+    word = word.lower().strip(",.:;")
+    return word[:-1] if word.endswith("s") and len(word) > 4 else word
+
+
+def subjects(effect: str) -> set[str]:
+    """The subject of one grant: `Effect_MiningWaterBonus_lvl4` -> mining."""
+    words = (re.findall(r"[A-Z][a-z]+", effect_class(effect))
+             or [effect])
+    return {word.lower() for word in words} - GENERIC
 
 
 def render(rows: list[dict], fit: Fit) -> str:

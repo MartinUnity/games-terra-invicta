@@ -76,6 +76,7 @@ file's own location. The other three import it. |
 | `scripts/mods/update_descriptions.py` | **yes**, 18 call sites | Rewrite project summaries via the LLM. Highest-blast-radius script here. |
 | `scripts/mods/fix_unlock_chance.py` | **yes** | Clamp `maxUnlockChance` values. |
 | `scripts/mods/loc_audit.py` | **yes, with `--delete`** | Find orphan/missing/partial localization. Read-only without `--delete`. |
+| `scripts/mods/retarget_prereqs.py` | **yes, with `--write`** | Replace a programme's *part* gate with a programme of the same subject (#44 option A): 73 of the 106 deep rows, 33 left as decisions (22 with no same-subject candidate, 11 priced by their reach). Bare run prints the whole plan and writes nothing. |
 | `scripts/content/balance_prereqs.py` | **yes**, with `--apply` | Redistribute prerequisites for progression spread. `--analyze` and `--dry-run` are safe. Hours long, resumable. |
 | `scripts/content/balance_effects.py` | **yes**, with `--apply` | Lift effect tiers below 400% into range, adjust cost. |
 | `scripts/content/generate_content.py` | **yes**, with `--apply` | The main content generator: `easy`/`middle`/`full` tiers. `--dry-run` first, always. |
