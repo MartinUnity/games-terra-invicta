@@ -1,3 +1,104 @@
+## v3.2.0 — 2026-11-30
+
+Backlog #44, option A: **73 gates re-pointed**, and the 33 that were left are the
+finding.
+
+v3.1.0 named the programmes whose prerequisite is a *part* and dearer than the
+programme itself (106 of them). This is the fix for the ones a subject can
+choose: `tiv retarget-prereqs` replaces the gate with the programme that shares
+the entry's subject, and refuses the rest by name.
+
+| | before | after |
+|---|---|---|
+| programmes with a part as a prerequisite | 419 of 1,007 | **346** |
+| gated by parts *only* | 380 | **321** |
+| gate costs more than the programme | 106 | **33** |
+
+The picker is the rule v3.1.0 measured its way to: the candidate's display name
+has to carry **every** substantive subject word of the programme's effect class,
+and none of the contrast words the programme does not have — so a noble-metal
+programme cannot inherit a plain-metal parent even though "metal" matches. Of
+the 106, 73 found a parent and **33 did not**, and those 33 are printed as
+decisions rather than guesses:
+
+- **22 with no same-subject candidate** — `Symbiotic Shielding`, `Nebula
+  Knowledge Mining`, `Cosmic Market Navigator`, `Mission Control-Free Mining`,
+  `Economic Momentum`, `Claimstrands`, `Market Navigator`, `Planetary Monetary
+  Governance Mk1`, `Bureaucratic Focus`, `Heuristic Metals Optimization Mk1`,
+  `Heuristic Noble Metals Optimization Mk1`, `Regional Command Structure`,
+  `Scatterseed Protocol`, `Nexus Dividend`, `Public Mandate`, `Precious Yield`,
+  `Strategic Priority Expansion`, `Civic Enhancement`, `Habitability Focus`,
+  `Biosphere Genesis`, `Star's Bounty`, and `Cascade Extraction: Volatiles Mk1`
+  (its only subject match is `Heuristic Volatile Optimization Mk1`, whose only
+  subject match is *it*: writing both would deadlock the graph).
+- **11 that are priced by their own reach** — the four weapon-damage families
+  derive the rung a programme grants from its `cost_to_reach`
+  (`weapon_depth.py`, v2.46.0), so moving one of those gates re-tiers the
+  ladder. That is not a suspicion: the first full pass moved all 11 and the
+  weapon ladders immediately wanted to create 9 effects and retire 9, with the
+  family stacks drifting up to 4%. A grant priced by its price is a balance
+  decision, so the tool now skips those rows and the ladder is untouched.
+
+Two guards are worth naming because both protect the graph rather than the text:
+a row with **several** part gates is not touched at all, and the deadlock check
+sees the edges the plan itself created, so a cycle between two rows is caught
+before either line is written. A bare run writes nothing and prints the whole
+plan, which is also how the 106 above were reviewed before writing.
+
+**What this did not do.** No granted value moved: the effect audit returns the
+same 34 families, 1,044 grants and the same 68 flag names on the pre-write
+template and on the written one (measured against a copy of `Mods/` that
+differed only in that file, not inferred). What it *did* surface is that
+`data/audit-baseline.json` had gone stale through the v2.60.0 rename migration —
+it still held 62 pre-migration `dataName`s, so `--baseline` marked nearly
+everything `NEW` and could not be trusted as a ratchet. It is re-recorded here
+at 68 flags, and notes row 104 records why a baseline keyed on names has to move
+with the names.
+
+Seven tests in `tests/test_retarget_prereqs.py`, driving `plan` and `choose` with
+literals instead of the mod; the deadlock guard, the contrast rule and the
+reach-priced skip are each mutation-tested. `tests/test_mod_integrity.py`'s
+project-only false-positive count moved 532 → 530 because four part projects
+lost their last referrer and two of them were counted there — recorded rather
+than silenced, since the assertion that matters (`truly_unresolved == set()`) is
+unchanged.
+
+## v3.1.0 — 2026-11-29
+
+`tiv prereq-fit`: a programme should be gated by a programme, not by a part.
+
+The author's playtest finding — "Citizen's Ascent" gives +10% welfare and its
+only prerequisite is *Pebble Drive* — is not one entry. The rule that catches it
+asks **"is the gate a part?"**, because category is no help: Pebble Drive is
+SpaceScience and so is Citizen's Ascent. A project whose job is to unlock
+hardware is a strange parent for a programme that unlocks nothing.
+
+| | mod | base game |
+|---|---|---|
+| programmes with a part as a prerequisite | **419 of 1,007 (42%)** | 22 of 263 (8%) |
+| gated by parts *only* | **380** | 4 (2%) |
+| gate costs more than the programme | **106** | — |
+
+The base-game rate is what turns 42% from a style into a defect, and it is the
+same discipline as everywhere else here: measure the band before calling
+anything wrong.
+
+**The tool names the wrong gates, not the right parent**, and that was a finding
+in itself. Three cost-based selectors were built, measured and thrown away: the
+dearer same-category tech offered *Titanic Spacecraft* as the parent of a
+metals-extraction programme, the cheapest offered *Twinspire Hulls* to every
+materials programme, and cost proximity offered *Neural Resilience* to a
+shielding programme. Category and cost cannot see the subject, so the report
+carries the effect class of each programme and stops there. A test asserts the
+proposal engine stays deleted.
+
+`--deep` narrows to the 106 that are indefensible on price alone, which is the
+natural first batch when the fix is decided: replacing a gate changes what a
+player must research, so it is a decision, not a sweep. Notes row 103.
+
+Six tests; the `deep_gate` rule is mutation-tested (reverting it to a comparison
+that can never fire fails the suite).
+
 ## v3.0.0 — 2026-11-29
 
 v3 opens, and nothing in the game changes.

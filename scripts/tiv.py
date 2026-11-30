@@ -195,6 +195,20 @@ COMMANDS: dict[str, Command] = {
         _py(f"{ANALYSIS}/ladder_gaps.py"),
         "numbered families that start above Mk1, skip a rung, or double one",
     ),
+    "prereq-fit": Command(
+        _py(f"{ANALYSIS}/prereq_fit.py"),
+        "programmes gated by a part instead of by a programme "
+        "(--deep: only gates dearer than what they gate)",
+    ),
+    # The preview is the point: it prints every proposed gate and every row
+    # it will not touch, and a bare run only reads. The one write is behind
+    # its own --write, which the test suite proves a bare run cannot take
+    # (tests/test_retarget_prereqs.py).
+    "retarget-prereqs": Command(
+        _py(f"{MODS}/retarget_prereqs.py"),
+        "re-point part-gated programmes at a same-subject programme "
+        "(--write applies, --all includes shallow gates)",
+    ),
     "rename-datanames": Command(
         _py(f"{MODS}/migrate_datanames.py"),
         "the dataName migration (one-shot, v2.60.0): map and collisions; "
@@ -289,7 +303,8 @@ GROUPS = [
         "drives",
         "analyze-effects", "analyze-priority", "analyze-weapons",
         "analyze-powerplants", "analyze-radiators", "analyze-heatsinks",
-        "analyze-weapon-depth", "audit", "rename-datanames",
+        "analyze-weapon-depth", "audit", "rungs", "prereq-fit",
+        "retarget-prereqs", "rename-datanames",
     ]),
     ("Writes Mods/ -- archive first, dry-run first", [
         "apply", "descriptions", "fix-unlocks", "loc-prune",
