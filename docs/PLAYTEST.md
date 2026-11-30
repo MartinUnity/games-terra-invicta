@@ -88,6 +88,10 @@ page is that "something looked wrong" turns into a name and a rule.
 
 ## What changed in this build
 
+v3.0.0 is a boundary: nothing player-visible differs from v2.63.0, so a
+pass over this build validates the v2 close-out rather than a change.
+
+
 | Change | What to verify in game |
 |---|---|
 | **Every project and tech got a new internal name** (v2.60.0) | nothing on screen changed: the same rows, the same display names. **Existing saves lose their research state**, so pass this build on a new game. The check is that the tree loads at all and that 1,137 projects are still there |

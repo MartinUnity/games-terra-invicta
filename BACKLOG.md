@@ -33,6 +33,32 @@ needs to be announced as one. #20 and #21 (the 12 missile variants and the ETC
 gun MRK tiers) were pencilled in for v2.0.0 mid-session and moved to **v2.1**
 when the user ruled that v2.0.0 stays content-free.
 
+## v3 — open, and the working rules it inherits
+
+v2 closed at **v2.63.0**. Nothing in v2 was ever published as a game release, so
+no player holds a v2 save; the line exists as the repair of the mod's own data.
+What v3 inherits from it:
+
+- **`dataName`s are frozen** (v2.62.0, `AGENTS.md` golden rule 2). Values,
+  prereqs, effects, text and display names are all free. Renaming a display name
+  no longer renames the `dataName`, and the two are allowed to diverge.
+- **A save only breaks on a changed or missing `dataName`** (notes row 101). Since
+  v3 may still change those in principle and nobody is playing v2, the cost of
+  being wrong is a new game rather than a broken download.
+- **New content is additive**: a new entry takes a `dataName` derived from its
+  display name and never reuses one that shipped.
+
+The queue, in the order worth doing rather than the order they were filed:
+
+| Order | Item | Why it is here |
+|---|---|---|
+| 1 | **#44** prereq fit — `tiv audit --prereqs` | 10 projects are gated by a category-foreign prereq (`Ceramic Composite Armor` ← `Greater United North America`); it is the cheapest visible coherence win and needs no new text |
+| 2 | **#45** the 23 families whose rung numbers lie | display-names only, and `tiv rungs` already lists them; fixes `Aquatic Wealth Mk4` and the six truncated stems |
+| 3 | **#43** D6–D8 and family-at-a-time drafting | the Jitter Stream problem: voice, name-as-subject, hardware vocabulary; needs the gate extended *and* the bundle to carry siblings |
+| 4 | **#41** the 62 grants the effect audit flags | balance, concentrated in mining and control-point upkeep |
+| 5 | **#42** decide what to do with `.generate_cache.json` | first time content generation runs again |
+| 6 | **#39**, **#37**, **#20–22**, **#35(c)**, **#38** | new content: spec-driven families, T4/T5 stations, missile variants, the power ceiling, the quoted nickname |
+
 ## Open items
 
 | # | Item | Status | Notes |
