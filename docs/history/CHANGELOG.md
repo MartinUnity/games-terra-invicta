@@ -1,3 +1,28 @@
+## v3.2.1 — 2026-11-30
+
+Correction to the v3.2.0 audit claims; no mod data moves.
+
+The v3.2.0 entry claimed the effect audit's flags were identical before and
+after the 73 re-pointed gates, "measured, not inferred". The measurement was
+taken with a throwaway script that pointed the audit at a different `Mods/`
+directory — but `scripts/analysis/common.py` derives its own `MODS_DIR` from the
+repo root, so both sides of the comparison read the live `Mods/` anyway. An
+instrument whose two sides cannot disagree will always report "no change".
+
+Re-measured properly, in git worktrees at the tags so no path is rebound:
+
+| state | flags |
+|---|---|
+| v3.1.0 | 62 |
+| v3.2.0 (73 gates) | **64** (13 in, 11 out) |
+| the abandoned 84-gate write | 68 |
+
+Two claims were corrected, both in the v3.2.0 section above and in notes rows
+104-105: the flag count is 64, not 68, and `tiv audit` *does* distinguish the
+weapon-gate case (64 vs 68) — the weapon-depth suite simply caught it first.
+The shipped data was never wrong; the prose about it was. Notes row 106
+records the instrument lesson.
+
 ## v3.2.0 — 2026-11-30
 
 Backlog #44, option A: **73 gates re-pointed**, and the 33 that were left are the
@@ -45,15 +70,21 @@ sees the edges the plan itself created, so a cycle between two rows is caught
 before either line is written. A bare run writes nothing and prints the whole
 plan, which is also how the 106 above were reviewed before writing.
 
-**What this did not do.** No granted value moved: the effect audit returns the
-same 34 families, 1,044 grants and the same 68 flag names on the pre-write
-template and on the written one (measured against a copy of `Mods/` that
-differed only in that file, not inferred). What it *did* surface is that
+**What this did to the audit.** No granted value moved, but the audit prices a
+grant against peers in the same *reach* band, and reach is what changed: 62
+flags at v3.1.0, **64** here — 13 arrived and 11 left, all in the additive
+mining and control-point families, because a re-priced programme drags its
+peers' percentiles with it. The 84-row write this entry first described would
+have read 68. The original claim that the flags were identical was measured by
+a comparison script that patched one path binding while `common.py` keeps its
+own — both sides read the live `Mods/`, so the instrument could not disagree
+with itself (notes row 106). Re-measured in worktrees at the tags: v3.1.0 → 62,
+this → 64. What that first comparison *did* surface still holds:
 `data/audit-baseline.json` had gone stale through the v2.60.0 rename migration —
 it still held 62 pre-migration `dataName`s, so `--baseline` marked nearly
 everything `NEW` and could not be trusted as a ratchet. It is re-recorded here
-at 68 flags, and notes row 104 records why a baseline keyed on names has to move
-with the names.
+at 64 flags, and notes row 104 records why a baseline keyed on names has to
+move with the names.
 
 Seven tests in `tests/test_retarget_prereqs.py`, driving `plan` and `choose` with
 literals instead of the mod; the deadlock guard, the contrast rule and the
