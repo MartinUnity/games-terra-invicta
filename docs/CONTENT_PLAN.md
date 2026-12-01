@@ -1,4 +1,4 @@
-# Content programme (v2.x)
+# Content programme (v2.x, continuing in v3)
 
 What happens now that the structural gate (v2.0.0) is behind us, in what order,
 and how each step is checked. Two phases, then the content items that were

@@ -70,12 +70,6 @@
     "operation": "Multiplicative",
     "projects": []
   },
-  "GenericTransferEV_kps|IncreaseToValue": {
-    "context": "GenericTransferEV_kps",
-    "flagged": 0,
-    "operation": "IncreaseToValue",
-    "projects": []
-  },
   "GovernmentPriority|Additive": {
     "context": "GovernmentPriority",
     "flagged": 2,

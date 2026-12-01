@@ -228,9 +228,21 @@ def read_baseline(path: str) -> dict:
 
 
 def baseline_of(families: dict) -> dict:
+    """Record exactly what the report judges, and nothing else.
+
+    `report()` skips a family with nothing to judge -- every grant an
+    operation it cannot compare, like `IncreaseToValue`. Recording those
+    keys anyway left the baseline holding an entry the report can never
+    produce, so its family count (35) disagreed with the printed one (34).
+    A ratchet file whose counts disagree with its own report is how a
+    number stops being checkable (notes row 106).
+    """
     out = {}
     for key, family in families.items():
-        flagged = [g["project"] for g in judge(family)
+        judged = judge(family)
+        if not judged:
+            continue
+        flagged = [g["project"] for g in judged
                    if g.get("verdict") in ("high", "low")]
         out[key] = {
             "context": family["context"],

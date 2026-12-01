@@ -1,3 +1,38 @@
+## v3.2.2 — 2026-11-30
+
+Housekeeping: the plan's numbers now match the tools, and the module index is
+complete and gated. No mod content changes; `ModInfo.json` moves only because
+lockstep requires it.
+
+**Stale counts refreshed.** The backlog queue still described #44 as it was at
+v3.1.0 (419 / 380 / 106) and #41 as 62 flags. Both now carry the v3.2.0 state:
+346 part-gated, 321 parts-only, 33 deep; 64 flags, with a note that the flag
+list moves with reach by design. `docs/MODULES.md`'s `prereq_fit.py` row and
+`docs/CONTENT_PLAN.md`'s "(v2.x)" title were still framed the same way.
+
+**`docs/MODULES.md` was missing 15 modules** added since v2.x: `audit.py`,
+`weapon_depth.py`, `bundle.py`, `style.py`, `review.py`, `compare.py`,
+`reference.py`, `describe.py`, `job.py`, the whole `scripts/mods/` table (it was
+one prose row), `cleanup_saves.py`, the three `scripts/tools/` entries and the
+five named `scripts/deprecated/` scripts. `AGENTS.md` tells anyone touching a
+script to read that file first, so a missing row is a contract nobody can read
+-- which is how "what goes where" becomes unanswerable again. New test
+`test_every_script_is_named_in_the_module_doc` fails if a tracked script under
+`scripts/` has no row; mutation-checked by deleting the `weapon_depth.py` row.
+
+**The effect audit's baseline disagreed with the audit.** It recorded 35
+families while the report prints 34: `baseline_of` walked every family `build()`
+created, including `GenericTransferEV_kps|IncreaseToValue`, whose grants have no
+delta and are therefore skipped by `report()` and can never be printed. A
+baseline entry no later run can reproduce cannot be checked against anything, so
+`baseline_of` now records only what `judge()` returns, and the baseline is
+re-recorded at **34 families / 64 flags** -- the flags themselves unchanged.
+Test: `test_the_baseline_records_only_what_the_report_judges`; mutation-checked
+by removing the skip.
+
+Backlog **#46** records the other half: `docs/SCRIPTS.md` still misses 27
+tracked scripts. Same fix, then extend the test to require both indexes.
+
 ## v3.2.1 — 2026-11-30
 
 Correction to the v3.2.0 audit claims; no mod data moves.
