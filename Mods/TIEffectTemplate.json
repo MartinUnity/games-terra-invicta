@@ -1166,42 +1166,6 @@
     ]
   },
   {
-    "dataName": "Effect_ParticleLaserDamage16",
-    "operation": "Multiplicative",
-    "value": 1.16,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ParticleLaserDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ParticleLaserDamage33",
-    "operation": "Multiplicative",
-    "value": 1.33,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ParticleLaserDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ParticleLaserDamage66",
-    "operation": "Multiplicative",
-    "value": 1.6600000000000001,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ParticleLaserDamage"
-    ]
-  },
-  {
     "dataName": "Effect_ShipConvMissileDamage4",
     "operation": "Multiplicative",
     "value": 1.04,
@@ -1241,54 +1205,6 @@
     "dataName": "Effect_ShipLaserDamage6",
     "operation": "Multiplicative",
     "value": 1.06,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipLaserDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipLaserDamage11",
-    "operation": "Multiplicative",
-    "value": 1.11,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipLaserDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipLaserDamage23",
-    "operation": "Multiplicative",
-    "value": 1.23,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipLaserDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipLaserDamage46",
-    "operation": "Multiplicative",
-    "value": 1.46,
-    "effectTarget": "SourceFaction",
-    "effectDuration": "permanent",
-    "stackable": true,
-    "duration_months": -1,
-    "contexts": [
-      "ShipLaserDamage"
-    ]
-  },
-  {
-    "dataName": "Effect_ShipLaserDamage91",
-    "operation": "Multiplicative",
-    "value": 1.9100000000000001,
     "effectTarget": "SourceFaction",
     "effectDuration": "permanent",
     "stackable": true,
@@ -1355,6 +1271,90 @@
     "duration_months": -1,
     "contexts": [
       "ShipMagDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ParticleLaserDamage17",
+    "operation": "Multiplicative",
+    "value": 1.17,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ParticleLaserDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ParticleLaserDamage34",
+    "operation": "Multiplicative",
+    "value": 1.34,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ParticleLaserDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ParticleLaserDamage67",
+    "operation": "Multiplicative",
+    "value": 1.67,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ParticleLaserDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ShipLaserDamage12",
+    "operation": "Multiplicative",
+    "value": 1.12,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ShipLaserDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ShipLaserDamage25",
+    "operation": "Multiplicative",
+    "value": 1.25,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ShipLaserDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ShipLaserDamage50",
+    "operation": "Multiplicative",
+    "value": 1.5,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ShipLaserDamage"
+    ]
+  },
+  {
+    "dataName": "Effect_ShipLaserDamage99",
+    "operation": "Multiplicative",
+    "value": 1.99,
+    "effectTarget": "SourceFaction",
+    "effectDuration": "permanent",
+    "stackable": true,
+    "duration_months": -1,
+    "contexts": [
+      "ShipLaserDamage"
     ]
   }
 ]

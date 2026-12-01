@@ -208,7 +208,8 @@ COMMANDS: dict[str, Command] = {
     "retarget-prereqs": Command(
         _py(f"{MODS}/retarget_prereqs.py"),
         "re-point part-gated programmes at a same-subject programme "
-        "(--write applies, --all includes shallow gates)",
+        "(--write applies, --all includes shallow gates, --map FILE takes "
+        "parents a person chose)",
     ),
     "rename-datanames": Command(
         _py(f"{MODS}/migrate_datanames.py"),

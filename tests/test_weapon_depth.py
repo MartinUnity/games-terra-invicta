@@ -22,10 +22,14 @@ from conftest import MODS, REPO
 ANALYSIS = REPO / "scripts" / "analysis"
 
 BANDS = (10_000, 50_000, 150_000, 300_000)
+# The stack each family ships, re-recorded per pass. v3.4.0 moved these: #44
+# re-pointed 11 damage programmes at a cheaper parent, so their `cost_to_reach`
+# fell (Kinetic Amplifier 48,101 -> 12,653), which moves the band they land in
+# and so the fit. Still within the 5% the drift assertion below allows.
 TOTALS = {
-    "ShipConvMissileDamage": 40.79,
-    "ShipLaserDamage": 44.05,
-    "ParticleLaserDamage": 45.25,
+    "ShipConvMissileDamage": 39.28,
+    "ShipLaserDamage": 44.66,
+    "ParticleLaserDamage": 46.83,
     "ShipMagDamage": 48.25,
 }
 # What each family shipped before the pass, for the drift assertion below.

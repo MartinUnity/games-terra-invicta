@@ -1,0 +1,33 @@
+# Backlog #44: the parent chosen for each part-gated programme whose gate
+# costs more than the programme (the 33 `prereq-fit --deep` rows).
+# Read by `tiv retarget-prereqs --map data/prereq-parents.txt`: one
+# `<programme> <parent>` pair per line, `#` begins a comment.  The nine
+# rows with no pick keep the part gate they have; they are listed at the
+# end.  Applied in v3.4.0.
+
+Project_BiosphereGenesis Project_StarsBounty	# Biosphere Genesis -> Star's Bounty
+Project_Claimstrands Project_ProspectorsClaim	# Claimstrands -> Prospector's Claim
+Project_CosmicMarketNavigator Project_NexusExchange	# Cosmic Market Navigator -> Nexus Exchange
+Project_EconomicMomentum Project_EconomicGrowthPriority	# Economic Momentum -> Economic Growth Priority
+Project_FocusArray Project_LaserFocusEnhancement	# Focus Array -> Laser Focus Enhancement
+Project_FocusedPulseEmitters Project_ShipLaserPrecision	# Focused Pulse Emitters -> Ship Laser Precision
+Project_FocusedVolley Project_FocusBeam	# Focused Volley -> Focus Beam
+Project_HabitabilityFocus Project_BiosphereInitiative	# Habitability Focus -> Biosphere Initiative
+Project_IonParticleAmplification Project_CosmicParticleAccelerator	# Ion Particle Amplification -> Cosmic Particle Accelerator
+Project_KineticAmplifier Project_LaserFocusEnhancement	# Kinetic Amplifier -> Laser Focus Enhancement
+Project_KineticCascade Project_AdvancedConvoyMissiles	# Kinetic Cascade -> Advanced Convoy Missiles
+Project_LaserFocus Project_ShipLaserPrecision	# Laser Focus -> Ship Laser Precision
+Project_LaserFocusEnhancement Project_ShipLaserPrecision	# Laser Focus Enhancement -> Ship Laser Precision
+Project_MarketNavigator Project_NexusExchange	# Market Navigator -> Nexus Exchange
+Project_MissileSharpening Project_KineticDispersion	# Missile Sharpening -> Kinetic Dispersion
+Project_MissionControlFreeMining Project_FreeSpaceMiningCapacity	# Mission Control-Free Mining -> Free-Space Mining Capacity
+Project_NebulaKnowledgeMining Project_OrbitalTelescopeArray	# Nebula Knowledge Mining -> Orbital Telescope Array
+Project_PhaseLanceArray Project_LaserFocusEnhancement	# Phase Lance Array -> Laser Focus Enhancement
+Project_PlanetaryMonetaryGovernance_Mk1 Project_ControlPointLedgerExpansion	# Planetary Monetary Governance Mk1 -> Control Point Ledger Expansion
+Project_PreciousYield Project_CulturalEnrichment	# Precious Yield -> Cultural Enrichment
+Project_PublicMandate Project_StrategicPriorityExpansion	# Public Mandate -> Strategic Priority Expansion
+Project_ResonanceBeam Project_ParticleLaserPulse	# Resonance Beam -> Particle Laser Pulse
+Project_ScatterseedProtocol Project_ProspectorsClaim	# Scatterseed Protocol -> Prospector's Claim
+Project_StrategicPriorityExpansion Project_AdministrativeAccord	# Strategic Priority Expansion -> Administrative Accord
+
+# kept the part gate: Bureaucratic Focus, Cascade Extraction: Volatiles Mk1, Civic Enhancement, Heuristic Metals Optimization Mk1, Heuristic Noble Metals Optimization Mk1, Nexus Dividend, Regional Command Structure, Star's Bounty, Symbiotic Shielding
