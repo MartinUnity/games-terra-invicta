@@ -198,7 +198,8 @@ COMMANDS: dict[str, Command] = {
     "prereq-fit": Command(
         _py(f"{ANALYSIS}/prereq_fit.py"),
         "programmes gated by a part instead of by a programme "
-        "(--deep: only gates dearer than what they gate)",
+        "(--deep: only gates dearer than what they gate; --candidates: "
+        "what each open row could hang off instead)",
     ),
     # The preview is the point: it prints every proposed gate and every row
     # it will not touch, and a bare run only reads. The one write is behind
