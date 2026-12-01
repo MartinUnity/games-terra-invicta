@@ -1913,7 +1913,7 @@
     "AI_projectRole": "ControlPointCap",
     "researchCost": 1000,
     "prereqs": [
-      "Project_AutomatedFissionPlatformKit"
+      "Project_ControlPointLedgerExpansion"
     ],
     "effects": [
       "Effect_ControlPointMaintenanceBonus40",
@@ -5362,7 +5362,7 @@
       "FutureTechEnergy"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6647,10 +6647,10 @@
     "techCategory": "SpaceScience",
     "researchCost": 2851,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_LaserFocusEnhancement"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -6834,7 +6834,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7199,10 +7199,10 @@
     "techCategory": "Materials",
     "researchCost": 1441,
     "prereqs": [
-      "Project_QuantumBattery"
+      "Project_LaserFocusEnhancement"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -7478,7 +7478,7 @@
       "Project_FissionReactorArray"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -8694,7 +8694,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 622,
     "prereqs": [
-      "Project_ElectronLance"
+      "Project_ProspectorsClaim"
     ],
     "effects": [
       "Effect_SpaceMineFreebies12"
@@ -8878,10 +8878,10 @@
     "techCategory": "SpaceScience",
     "researchCost": 5337,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_ParticleLaserPulse"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage8"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -9088,7 +9088,7 @@
       "Project_AstronautFitnessRegimen"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10123,7 +10123,7 @@
       "Project_StewardoftheSouth"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10166,7 +10166,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 534,
     "prereqs": [
-      "Project_ElectronLance"
+      "Project_KineticDispersion"
     ],
     "effects": [
       "Effect_ShipConvMissileDamage8"
@@ -10376,7 +10376,7 @@
       "Project_XenoscienceInstitute"
     ],
     "effects": [
-      "Effect_ShipLaserDamage91"
+      "Effect_ShipLaserDamage99"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10741,10 +10741,10 @@
     "techCategory": "MilitaryScience",
     "researchCost": 666,
     "prereqs": [
-      "Project_LayeredDefenseArray"
+      "Project_FocusBeam"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -10790,7 +10790,7 @@
       "MissiontotheAsteroids"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -11960,10 +11960,10 @@
     "techCategory": "SpaceScience",
     "researchCost": 675,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_AdvancedConvoyMissiles"
     ],
     "effects": [
-      "Effect_ShipConvMissileDamage8"
+      "Effect_ShipConvMissileDamage4"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -12489,7 +12489,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 120,
     "prereqs": [
-      "Project_MassDriver"
+      "Project_StarsBounty"
     ],
     "effects": [
       "Effect_EnvironmentPriority10"
@@ -12929,7 +12929,7 @@
       "Project_PredictiveAbductionModeling"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage33"
+      "Effect_ParticleLaserDamage34"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -13872,7 +13872,7 @@
       "Project_NuclearHardening"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage66"
+      "Effect_ParticleLaserDamage67"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14240,7 +14240,7 @@
       "DirectedSpaceResearch"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14283,10 +14283,10 @@
     "techCategory": "SocialScience",
     "researchCost": 403,
     "prereqs": [
-      "Project_SpaceHotel"
+      "Project_LaserFocusEnhancement"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -14651,7 +14651,7 @@
     "techCategory": "SocialScience",
     "researchCost": 777,
     "prereqs": [
-      "Project_SpaceHotel"
+      "Project_StrategicPriorityExpansion"
     ],
     "effects": [
       "Effect_GovernmentPriority10"
@@ -14950,7 +14950,7 @@
     "techCategory": "Energy",
     "researchCost": 670,
     "prereqs": [
-      "Project_FissionReactorArray"
+      "Project_CulturalEnrichment"
     ],
     "effects": [
       "Effect_SpoilsPriorityGlobalBonus10"
@@ -14996,10 +14996,10 @@
     "techCategory": "SpaceScience",
     "researchCost": 5562,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_ShipLaserPrecision"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15137,7 +15137,7 @@
       "Project_AutomatedSolarMirror"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage25"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -15479,7 +15479,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 284,
     "prereqs": [
-      "Project_HeavyDumbo"
+      "Project_ProspectorsClaim"
     ],
     "effects": [
       "Effect_SpaceMineFreebies12"
@@ -16215,10 +16215,10 @@
     "techCategory": "SpaceScience",
     "researchCost": 7053,
     "prereqs": [
-      "Project_PegasusDrive"
+      "Project_ShipLaserPrecision"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -16770,7 +16770,7 @@
       "UltravioletCombatLasers"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage33"
+      "Effect_ParticleLaserDamage34"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -17161,7 +17161,7 @@
       "DirectedSpaceResearch"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18265,7 +18265,7 @@
       "Project_SpaceHotel"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18472,7 +18472,7 @@
       "Project_AlienECM"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18518,7 +18518,7 @@
       "Project_AntimatterSpiker"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage25"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -18929,7 +18929,7 @@
     "techCategory": "Materials",
     "researchCost": 482,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_OrbitalTelescopeArray"
     ],
     "effects": [
       "Effect_SpaceResearchBoost1"
@@ -20056,7 +20056,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 564,
     "prereqs": [
-      "Project_HeavyDumbo"
+      "Project_NexusExchange"
     ],
     "effects": [
       "Effect_SpaceMarketEfficiency2"
@@ -20263,7 +20263,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 738,
     "prereqs": [
-      "Project_RailgunBatteryMk1"
+      "Project_CosmicParticleAccelerator"
     ],
     "effects": [
       "Effect_ParticleLaserDamage8"
@@ -20286,7 +20286,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 337,
     "prereqs": [
-      "Project_ElectronLance"
+      "Project_AdministrativeAccord"
     ],
     "effects": [
       "Effect_GovernmentPriority05"
@@ -20634,7 +20634,7 @@
       "Project_AntimatterSpiker"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -20792,10 +20792,10 @@
     "techCategory": "SpaceScience",
     "researchCost": 284,
     "prereqs": [
-      "Project_PebbleDrive"
+      "Project_ShipLaserPrecision"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage6"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21209,7 +21209,7 @@
       "Project_PherocyteMastery"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage25"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21508,7 +21508,7 @@
       "Project_CrashTrainingProgram"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -21528,7 +21528,7 @@
     "techCategory": "Materials",
     "researchCost": 1360,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_NexusExchange"
     ],
     "effects": [
       "Effect_SpaceMarketEfficiency2"
@@ -22037,7 +22037,7 @@
       "Project_TheOneTruePath"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22543,7 +22543,7 @@
       "Project_AntimatterMicrofissionDrive"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage25"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22770,7 +22770,7 @@
     "techCategory": "MilitaryScience",
     "researchCost": 1366,
     "prereqs": [
-      "Project_RailgunBatteryMk3"
+      "Project_FreeSpaceMiningCapacity"
     ],
     "effects": [
       "Effect_SpaceMineFreebies15"
@@ -22888,7 +22888,7 @@
       "Project_AlienContainment"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -22934,7 +22934,7 @@
       "NetworkedGlobalDefense"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage33"
+      "Effect_ParticleLaserDamage34"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -23693,7 +23693,7 @@
       "DirectedSpaceResearch"
     ],
     "effects": [
-      "Effect_ShipLaserDamage23"
+      "Effect_ShipLaserDamage25"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24015,7 +24015,7 @@
       "TerrestrialMilitaryScience"
     ],
     "effects": [
-      "Effect_ShipLaserDamage11"
+      "Effect_ShipLaserDamage12"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -24173,7 +24173,7 @@
     "techCategory": "Materials",
     "researchCost": 2843,
     "prereqs": [
-      "Project_CobaltDustRadiator"
+      "Project_EconomicGrowthPriority"
     ],
     "effects": [
       "Effect_EconomyPriorityBonus1"
@@ -24843,7 +24843,7 @@
       "ImprovedShipbuildingTechniques"
     ],
     "effects": [
-      "Effect_ParticleLaserDamage16"
+      "Effect_ParticleLaserDamage17"
     ],
     "AI_techRole": "None",
     "AI_criticalTech": false,
@@ -25576,7 +25576,7 @@
     "techCategory": "SpaceScience",
     "researchCost": 246,
     "prereqs": [
-      "Project_NervaDrive"
+      "Project_BiosphereInitiative"
     ],
     "effects": [
       "Effect_EnvironmentPriority05"
@@ -25720,7 +25720,7 @@
       "Project_AntimatterParticleCannon"
     ],
     "effects": [
-      "Effect_ShipLaserDamage46"
+      "Effect_ShipLaserDamage50"
     ],
     "oneTimeGlobally": false,
     "repeatable": false,

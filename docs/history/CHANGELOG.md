@@ -1,3 +1,68 @@
+## v3.4.0 — 2026-11-30
+
+Backlog #44 closed: **`tiv retarget-prereqs --map FILE`** applies parents a
+person chose, and the 24 picks from v3.3.0's decision table are in. The map is
+`data/prereq-parents.txt`, one `<programme> <parent>` pair per line with the
+display names as a trailing comment — the audit trail for a decision, not a
+generator's output. The 9 rows left without a pick are named in a comment at
+the end of that file, so what was *not* changed is recorded too.
+
+| part-gated programmes | before | after |
+|---|---|---|
+| with a part as a prerequisite | 346 | **322** |
+| gated by parts only | 321 | **297** |
+| dearer gate than programme (`--deep`) | 33 | **9** |
+
+The base game's band is 4 of 263 (2%).
+
+`--map` bypasses the subject rule — making the choice is the point of the map —
+and keeps every guard that would corrupt the graph: a parent that is not a
+programme, a row with more than one gate (one edge per row), a parent that is
+already a prerequisite, a malformed map line (half a decision applied is worse
+than none), and a cycle *including the edges the map itself creates*. The
+11 reach-priced damage rows that the subject rule refuses are let through,
+because re-tiering them was the decision that was made, and the report says
+which they are.
+
+Each row also prints what the walk to it costs before and after, measured
+against the planned graph rather than the shipped one, since a map can
+re-parent a programme that is another row's new parent:
+`Kinetic Amplifier` 48,101 → 12,653, `Focused Pulse Emitters` 52,303 → 16,571,
+`Planetary Monetary Governance Mk1` 133,350 → 110,084.
+
+Then the consequence, in the same release: `tiv analyze-weapon-depth --write`
+re-banded the four damage families for the new reach — **7 rungs created, 7
+retired, 36 grants moved**, and a second pass finds nothing to do. Each
+family's stack moved with it: missiles ×40.79 → ×39.28 (−3.7%), lasers
+×44.05 → ×44.66 (+1.4%), particle ×45.25 → ×46.83 (+3.5%), magnetic ×48.25 →
+×48.25 (0.0%). `tests/test_weapon_depth.py`'s `TOTALS` was re-recorded to
+those numbers; the `<5%` drift bound against the pre-v2.46.0 stacks still
+holds, and it is the assertion that makes a re-fit visible rather than
+quiet (notes row 109).
+
+What did **not** move is the effect audit: `data/audit-baseline.json`
+re-recorded byte-identical — 34 families, 1,044 grants, the same 64 flags
+under the same project names. `tiv audit` judges a grant against peers within
+±50% of its own reach, so which project carries which rung inside a family is
+invisible to it; that is the point of the tool, and the reason a baseline is
+never evidence about a family's total.
+
+No project or tech `dataName` moves, so the v2.62.0 freeze holds and existing
+saves are unaffected. The 7 retired and 7 created rungs are *effect*
+`dataName`s (`Effect_ShipLaserDamage11` → `…12`, `…91` → `…99`), which live
+only in `TIEffectTemplate.json` and their localization lines.
+
+Re-running the applied map is a no-op that says so — 24 lines of
+`no part gate to replace`, not a wall of unknown names — so the file stays
+readable as the record of what was decided.
+
+Suite: **196 passed, 1 skipped** (+12). Every new assertion was
+mutation-checked against the guard it protects — 12 cases, all red — and
+notes row 110 records the two ways that exercise lies: a restore that reads
+from Git, and a patch anchor that matches the wrong function. Lint at
+baseline (1298), `tests/` strict-clean, `tiv validate`, `tiv loc` and
+`tiv rungs` unchanged.
+
 ## v3.3.0 — 2026-11-30
 
 Backlog #44, part two: **`tiv prereq-fit --candidates`** — the decision table

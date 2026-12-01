@@ -4,7 +4,9 @@ The tool writes prerequisites, so the thing worth testing is not the walk but
 the *set* of edges it plans: which candidate a row is allowed to pick, what it
 refuses to guess, and the one case where two correct-looking answers would
 deadlock the graph. `plan` is pure for exactly this reason — the tests hand it
-literals instead of the mod.
+literals instead of the mod. `plan_map` is the same set with the parents
+supplied by hand (`--map`), so the tests ask which hand-written edges survive
+the graph guards.
 """
 
 from __future__ import annotations
@@ -168,3 +170,260 @@ def test_a_bare_run_writes_nothing(retarget_module, capsys):
     after = hashlib.sha256(PROJECTS.read_bytes()).hexdigest()
     assert before == after, "a bare run wrote to Mods/"
     assert "nothing written" in capsys.readouterr().out
+
+
+def test_a_map_line_names_a_programme_and_its_parent(retarget_module,
+                                                     tmp_path):
+    """`--map` is two dataNames per line; `#` and blank lines are padding.
+
+    The file is generated from the `prereq-fit --candidates` table, display
+    names in a trailing comment so the audit trail can be read by a human.
+    """
+    path = tmp_path / "parents.txt"
+    path.write_text(
+        "# chosen 2026-11-30\n"
+        "\n"
+        "Project_B  Project_A\t# B -> A\n"
+        "Project_C Project_A\n",
+        encoding="utf-8")
+    assert retarget_module.parse_map(str(path)) == [
+        ("Project_B", "Project_A"), ("Project_C", "Project_A")]
+
+
+def test_a_malformed_map_line_stops_the_run(retarget_module, tmp_path):
+    """Half a decision applied is worse than none applied.
+
+    One line with three fields is a typo in the audit trail, not something to
+    skip: the tool would write 23 of 24 parents and report it as a clean run.
+    """
+    path = tmp_path / "parents.txt"
+    path.write_text("Project_B Project_A Project_A\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as excinfo:
+        retarget_module.parse_map(str(path))
+    assert "line 1" in str(excinfo.value)
+
+
+def test_a_map_may_name_a_parent_the_subject_rule_would_refuse(
+    retarget_module,
+):
+    """The map is the operator's decision, so the subject rule is not asked.
+
+    "Claimstrands" hanging off "Prospector's Claim" is a meaning call the
+    2026-11-30 table settled by hand; `plan` would have needed the words to
+    agree, and here they do not have to.
+    """
+    claim = row("Project_Claimstrands", ["Effect_MiningVolatilesBonus_lvl1"],
+                gates=("Part_ClaimStrands",))
+    parent = candidate("Project_ProspectorsClaim", {"prospector", "claim"})
+    changes, skipped = retarget_module.plan_map(
+        {claim["dataName"]: claim},
+        [(claim["dataName"], parent["dataName"])],
+        lambda name: ["Part_ClaimStrands"],
+        {parent["dataName"]: parent})
+    assert [(c[0]["dataName"], c[1], c[2]["dataName"]) for c in changes] == [
+        ("Project_Claimstrands", "Part_ClaimStrands",
+         "Project_ProspectorsClaim")]
+    assert skipped == []
+
+
+def test_a_map_naming_a_part_as_the_parent_is_refused(retarget_module):
+    """A part as a parent is the condition #44 exists to remove.
+
+    The table offers only programmes and techs, so this is a hand-edit caught
+    at the guard rather than in game: the row keeps the gate it already has.
+    """
+    claim = row("Project_Claimstrands", ["Effect_MiningVolatilesBonus_lvl1"],
+                gates=("Part_ClaimStrands",))
+    changes, skipped = retarget_module.plan_map(
+        {claim["dataName"]: claim},
+        [("Project_Claimstrands", "Part_Drive")],
+        lambda name: ["Part_ClaimStrands"],
+        {})
+    assert changes == []
+    assert skipped == [
+        "Claimstrands (Part_Drive is not a programme or tech)"]
+
+
+def test_a_map_naming_an_existing_prereq_changes_nothing(retarget_module):
+    """A parent the row already has is a no-op, not a duplicated edge.
+
+    `retarget` rewrites the gate line, so writing this row would *remove* the
+    part gate and leave the same prereq twice in the walk — and the audit
+    would report a fix that did not happen.
+    """
+    claim = row("Project_Claimstrands", ["Effect_MiningVolatilesBonus_lvl1"],
+                gates=("Part_ClaimStrands",))
+    parent = candidate("Project_ProspectorsClaim", {"prospector", "claim"})
+    changes, skipped = retarget_module.plan_map(
+        {claim["dataName"]: claim},
+        [("Project_Claimstrands", parent["dataName"])],
+        lambda name: ["Part_ClaimStrands", "Project_ProspectorsClaim"],
+        {parent["dataName"]: parent})
+    assert changes == []
+    assert skipped == [
+        "Claimstrands (Project_ProspectorsClaim is already a prereq)"]
+
+
+def test_a_map_line_for_a_row_that_is_no_longer_gated_says_so(retarget_module):
+    """Re-running the applied map is a no-op, not a wall of bad names.
+
+    `rows` is the part-gated set, so a programme that has already been
+    re-pointed is simply absent from it. Reporting that as "no such programme"
+    would make the committed map (`data/prereq-parents.txt`, applied in
+    v3.4.0) look broken to whoever runs it next.
+    """
+    parent = candidate("Project_AdministrativeAccord",
+                       {"administrative", "accord"})
+    changes, skipped = retarget_module.plan_map(
+        {}, [("Project_StrategicPriorityExpansion", parent["dataName"])],
+        lambda name: ["Project_AdministrativeAccord"],
+        {parent["dataName"]: parent,
+         "Project_StrategicPriorityExpansion": parent})
+    assert changes == []
+    assert skipped == ["Project_StrategicPriorityExpansion "
+                       "(no part gate to replace)"]
+
+
+def test_a_map_line_for_a_row_with_several_gates_is_refused(retarget_module):
+    """One edge per row: a second gate is a second decision, not a side effect.
+
+    `retarget` swaps one line, so writing a two-gate row from a one-parent map
+    would silently drop the other gate's research chain.
+    """
+    two = row("Project_TwoGates", ["Effect_MiningWaterBonus_lvl1"],
+              gates=("Part_A", "Part_B"))
+    aqua = candidate("Project_HeuristicWaterMining",
+                     {"heuristic", "water", "mining"})
+    changes, skipped = retarget_module.plan_map(
+        {two["dataName"]: two},
+        [(two["dataName"], aqua["dataName"])],
+        lambda name: ["Part_A", "Part_B"],
+        {aqua["dataName"]: aqua})
+    assert changes == []
+    assert skipped == ["TwoGates (several gates)"]
+
+
+def test_a_map_that_would_gate_a_row_off_its_own_child_is_refused(
+    retarget_module,
+):
+    """The map's own edges count when the next line is judged, as in `plan`.
+
+    `Laser Focus` and `Kinetic Amplifier` are each other's nearest match; a
+    map that names both makes a research tree the game cannot open, and the
+    second line is the one refused.
+    """
+    laser = row("Project_LaserFocus", ["Effect_ShipLaserDamage11"])
+    kinetic = row("Project_KineticAmplifier", ["Effect_ShipLaserDamage11"])
+    to_kinetic = candidate("Project_KineticAmplifier",
+                           {"kinetic", "amplifier"})
+    to_laser = candidate("Project_LaserFocus", {"laser", "focus"})
+    rows = {laser["dataName"]: laser, kinetic["dataName"]: kinetic}
+    parents = {to_kinetic["dataName"]: to_kinetic, to_laser["dataName"]:
+               to_laser}
+    changes, skipped = retarget_module.plan_map(
+        rows,
+        [("Project_LaserFocus", "Project_KineticAmplifier"),
+         ("Project_KineticAmplifier", "Project_LaserFocus")],
+        lambda name: ["Part_Lenses"],
+        parents)
+    assert [c[0]["dataName"] for c in changes] == ["Project_LaserFocus"]
+    assert skipped == [
+        "KineticAmplifier (would deadlock with Project_LaserFocus)"]
+
+
+def test_a_repointed_row_is_not_skipped_for_being_reach_priced(
+    retarget_module,
+):
+    """`plan` refuses the 11 reach-priced rows; a map is allowed to take them.
+
+    Those rows were decided on 2026-11-30 with the consequence accepted:
+    `analyze-weapon-depth --write` re-bands the family in the same release.
+    """
+    laser = row("Project_KineticAmplifier", ["Effect_ShipLaserDamage11"])
+    parent = candidate("Project_ShipLaserPrecision",
+                       {"ship", "laser", "precision"})
+    changes, skipped = retarget_module.plan_map(
+        {laser["dataName"]: laser},
+        [(laser["dataName"], parent["dataName"])],
+        lambda name: ["Part_Lenses"],
+        {parent["dataName"]: parent})
+    assert [c[2]["dataName"] for c in changes] == [
+        "Project_ShipLaserPrecision"]
+    assert skipped == []
+
+
+def test_the_walk_cost_follows_the_new_parent(retarget_module):
+    """What a player pays to reach a row is reported, not assumed.
+
+    The rung of a reach-priced grant comes from this number, so the report has
+    to show it moving before the write, not after.
+    """
+    costs = {"Project_A": 500, "Project_P": 700, "Project_G": 200}
+    edges = {"Project_A": ["Project_P"], "Project_P": ["Project_G"],
+             "Project_G": []}
+    plain = retarget_module.walk_cost("Project_A",
+                                      lambda n: edges[n], costs.get)
+    deeper = retarget_module.walk_cost(
+        "Project_A",
+        lambda n: ["Project_G"] if n == "Project_A" else edges[n],
+        costs.get)
+    assert plain == 1400
+    assert deeper == 700, "the old chain must not be counted twice"
+
+
+def test_the_report_asks_the_walk_of_the_planned_graph(retarget_module):
+    """The reach column is the walk *after* the map, not the shipped one.
+
+    `Regional Command Structure` is a live case: its only gate is a part worth
+    17,250 of walk, and the parent `prereq-fit --candidates` offers costs
+    6,351, so reporting the shipped walk would show a decision that moves a
+    rung as if it changed nothing. The expectation below is set arithmetic over
+    the graph, written independently of the tool's stack walk.
+    """
+    fit = retarget_module.prereq_fit.Fit()
+    row = next(r for r in fit.rows()
+               if r["dataName"] == "Project_RegionalCommandStructure")
+    gate = row["hardware_gates"][0]
+    parent = fit.shortlist(row, top=1)[0]
+    changes = [(row, gate, parent)]
+    after = retarget_module.walk_cost(
+        row["dataName"], retarget_module.planned_prereqs(changes, fit),
+        lambda name: retarget_module.cost_of_node(fit, name))
+
+    wanted = {parent["dataName"]}
+    wanted |= set(fit.graph.ancestors(parent["dataName"]))
+    for other in fit.graph.nodes[row["dataName"]].prereqs:
+        if other == gate:
+            continue
+        wanted.add(other)
+        wanted |= set(fit.graph.ancestors(other))
+    expect = row["cost"] + sum(
+        fit.graph.nodes[name].cost or 0
+        for name in wanted
+        if name in fit.graph.nodes and fit.graph.nodes[name].researchable)
+    assert after == expect
+    assert parent["dataName"] not in fit.graph.nodes[
+        row["dataName"]].prereqs, "the planned edge must be a new one"
+
+
+def test_a_map_run_writes_nothing_without_write(retarget_module, tmp_path,
+                                                capsys):
+    """`--map` is preview-first like every other write command in `tiv`.
+
+    A map looks decided, which is exactly when a bare run is tempting; the
+    guard is the same one `test_a_bare_run_writes_nothing` holds for the auto
+    path. The row is taken from the real mod so the map really resolves.
+    """
+    fit = retarget_module.prereq_fit.Fit()
+    target = next(row for row in fit.rows() if row["deep_gate"])
+    parent = fit.shortlist(target, top=1)[0]["dataName"]
+    path = tmp_path / "parents.txt"
+    path.write_text("%s %s\n" % (target["dataName"], parent),
+                    encoding="utf-8")
+    before = hashlib.sha256(PROJECTS.read_bytes()).hexdigest()
+    assert retarget_module.main(["--map", str(path)]) == 0
+    after = hashlib.sha256(PROJECTS.read_bytes()).hexdigest()
+    assert before == after, "a bare --map run wrote to Mods/"
+    out = capsys.readouterr().out
+    assert target["displayName"] in out, "the map resolved to nothing"
+    assert "would be written" in out
