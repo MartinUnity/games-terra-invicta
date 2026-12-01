@@ -1,3 +1,59 @@
+## v3.3.0 — 2026-11-30
+
+Backlog #44, part two: **`tiv prereq-fit --candidates`** — the decision table
+for the 33 rows v3.2.0 could not choose a parent for. Read-only; nothing in
+`Mods/` moves in this release.
+
+v3.2.0 left 22 of them logged as "no same-subject candidate". That was a
+verdict on the rule, not on the data: the rule matched **words in the display
+name**, and the rows whose names are thematic (*Star's Bounty*,
+*Claimstrands*, *Public Mandate*) share no word with their own subject. Keyed
+on the **effect class** instead (`EnvironmentPriority`, `GovernmentPriority`),
+the same search finds a cheaper, loop-safe candidate for far more of them:
+
+| width | rows with a candidate |
+|---|---|
+| subject word in the name (v3.2.0) | 0 of 33 — by construction, these are the rejects |
+| same effect class | **30 of 33** |
+| coarse class family (`priority`, `mining`, …) | **32 of 33** |
+
+One row — `Project_StarsBounty` — has nothing at either width, and is the only
+one that genuinely needs new content or a decision to leave it gated by a part.
+
+The table prints, per row: what it grants, its own reach, the part gating it
+now, and up to `--top` candidates with why they are candidates
+(`shares laser,ship`, `~coarse class`, `foreign mining`). Ranking is
+deliberate and does no choosing: same class before coarse family, a candidate
+on the same programme line before one that is merely adjacent, then the dearest
+affordable one — price decides affordability only, which is the mistake that
+built these rows in the first place (notes row 103).
+
+Two facts fell out of building it, both in notes row 108:
+
+- **reach is monotone along a chain** (`cost_to_reach` sums the whole ancestor
+  set), so the affordability filter *is* the cycle guard — the class rule needs
+  no separate descendant check, unlike the subject rule, which has no price
+  filter. Pinned by a test rather than assumed.
+- **candidates can be mutual**: `Laser Focus` lists `Kinetic Amplifier` and
+  back, so two individually sensible picks can form a cycle. The write step's
+  planned-cycle check in `retarget-prereqs` stays load-bearing for exactly this
+  reason.
+
+Example of what it produces:
+
+```
+Economic Momentum
+    grants EconomyPriorityBonus  own reach 15093  current gate: Cobalt Dust Radiator
+    Economic Stardust            reach 14744
+    Economic Growth Priority     reach 14062
+    Prosperity Initiative        reach 11712
+```
+
+**Tests:** 4 new in `tests/test_prereq_fit.py` (10 there, 184 in the suite).
+Mutation-checked: dropping the affordability filter, dropping the ancestor
+guard, widening the class filter to coarse unconditionally, ranking by price
+alone, and dropping the display-name requirement each fail a test.
+
 ## v3.2.2 — 2026-11-30
 
 Housekeeping: the plan's numbers now match the tools, and the module index is

@@ -16,9 +16,11 @@ The base game is the band, as everywhere else here: of its 263 projects that
 grant effects and have prerequisites, **4 (2%)** are gated only by a part,
 and only 8% have a part as a prerequisite at all. The mod does it to 42%.
 
-    tiv prereq-fit            the report
-    tiv prereq-fit --deep     only the gates that cost more than the programme
-    tiv prereq-fit --json     machine-readable
+    tiv prereq-fit                 the report
+    tiv prereq-fit --deep          only the gates dearer than the programme
+    tiv prereq-fit --candidates    per open row, the programmes it could hang
+                                   off instead (--top N per row)
+    tiv prereq-fit --json          machine-readable
 
 **The report says which gates are wrong, not which gate is right.** Two
 mechanical attempts were measured and thrown away rather than shipped: picking
@@ -27,6 +29,13 @@ a metals-extraction programme, and the *cheapest* produced "Twinspire Hulls"
 as the parent of every materials programme. Cost and category are too
 coarse to choose a parent; that needs the subject, which is what the effect
 class column is for and what backlog #43 has to supply.
+
+`--candidates` is the honest half of a proposal: per open row it lists the
+programmes that grant the same effect *class* and cost less to reach, ranked
+so a candidate on the same programme line comes first. It narrows the choice
+to something a maintainer can settle in one sitting -- 30 of the 33 deep rows
+have a same-class candidate and 32 have one at the coarse-family width -- and
+it does not choose.
 
 Report only: nothing is written and the exit code does not judge. Re-pointing a
 prerequisite changes what a player must research, so it is a deliberate edit.
@@ -202,6 +211,86 @@ class Fit:
                                   -hit["cost_to_reach"]))
         return out
 
+    def _display(self, name: str) -> str | None:
+        """What the player reads, from either template's localization."""
+        return (self.loc.get("TIProjectTemplate.displayName." + name)
+                or self.loc.get("TITechTemplate.displayName." + name))
+
+    def class_candidates(self, row: dict, width: str = "class") -> list[dict]:
+        """Programmes granting the same *kind* of effect as this one, priced
+        below it.
+
+        `candidates()` needs the subject in the display name, and that is the
+        only rule that has ever chosen a gate correctly. It finds nothing for a
+        name that is thematic rather than literal: *Star's Bounty* grants an
+        environment priority and shares no word with anything that could be its
+        parent. This widens the search to the effect class
+        (`EnvironmentPriority`), and with `width="coarse"` to the class family
+        (`priority`). Measured on the 33 open rows: 30 have an exact-class
+        neighbour, 32 have one at the coarse width, 1 has nothing.
+
+        Ranking is not a choice: exact class before coarse family, a name that
+        shares a subject word before one that does not, then the dearest
+        affordable candidate, because the next rung up is the natural parent.
+        Price only decides what is affordable -- choosing a parent by price is
+        what created these rows (notes row 103).
+        """
+        wanted = {effect_class(effect) for effect in row["effects"]}
+        wanted_coarse = {coarse_class(effect) for effect in row["effects"]}
+        wanted_words = set()
+        for effect in row["effects"]:
+            wanted_words |= subjects(effect)
+        blocked = set(self.graph.ancestors(row["dataName"])) | {
+            row["dataName"]}
+        own = row["cost_to_reach"] or 0
+        out = []
+        for node in self.graph.nodes.values():
+            if node.data_name in blocked or node.data_name in self.hardware:
+                continue
+            if not node.effects:
+                continue
+            classes = {effect_class(effect) for effect in node.effects}
+            match = "class" if classes & wanted else None
+            if match is None and width == "coarse":
+                coarse = {coarse_class(e) for e in node.effects}
+                match = "coarse" if coarse & wanted_coarse else None
+            if match is None:
+                continue
+            name = self._display(node.data_name)
+            if not name:
+                continue
+            cost = self.graph.cost_to_reach(node.data_name) or 0
+            if not cost or cost > own:
+                continue                    # not affordable
+            # No cycle guard of its own, unlike `candidates()`: a
+            # descendant's reach sums this row's with it, so it is always
+            # dearer than the row and the filter above already refuses it.
+            words = {stem(word) for word in name.split()}
+            shared = {stem(word) for word in wanted_words} & words
+            out.append({
+                "dataName": node.data_name,
+                "displayName": name,
+                "kind": node.kind,
+                "source": node.source,
+                "cost_to_reach": cost,
+                "match": match,
+                "subject": sorted(shared),
+                # A candidate carrying a subject this row does not have is a
+                # different programme line, the same guard `candidates()` uses.
+                "extra": sorted((words & CONTRAST) - wanted_words),
+            })
+        out.sort(key=lambda hit: (hit["match"] != "class",
+                                  -len(hit["subject"]),
+                                  -hit["cost_to_reach"]))
+        return out
+
+    def shortlist(self, row: dict, top: int = 4) -> list[dict]:
+        """The exact-class candidates, falling back to the coarse family."""
+        hits = self.class_candidates(row, width="class")
+        if not hits:
+            hits = self.class_candidates(row, width="coarse")
+        return hits[:top]
+
 
 def base_rate(graph=None) -> tuple[int, int]:  # noqa: D401 - pair of counts
     """The base game's own rate for the same rule, as the band to measure."""
@@ -259,6 +348,36 @@ def render(rows: list[dict], fit: Fit) -> str:
     return "\n".join(lines)
 
 
+def render_candidates(rows: list[dict], fit: Fit, top: int = 4) -> str:
+    """One block per open row: what it grants, and what it could hang off."""
+    lines = []
+    for row in rows:
+        klass = effect_class(row["effects"][0])
+        lines.append("%s\n    grants %-28s own reach %-9s current gate: %s" % (
+            row["displayName"], klass, row["cost_to_reach"],
+            ", ".join(shown(fit.loc, gate)
+                      for gate in row["hardware_gates"])))
+        hits = fit.shortlist(row, top=top)
+        if not hits:
+            lines.append("    (nothing at either width -- this row needs new "
+                         "content or an explicit decision to leave it)")
+            continue
+        for hit in hits:
+            marks = []
+            if hit["match"] == "coarse":
+                marks.append("~coarse class")
+            if hit["subject"]:
+                marks.append("shares " + ",".join(hit["subject"]))
+            if hit["extra"]:
+                marks.append("foreign " + ",".join(hit["extra"]))
+            if hit["source"] != "mod":
+                marks.append("base game")
+            lines.append("    %-36s %-6s reach %-9s %s" % (
+                hit["displayName"], hit["kind"], hit["cost_to_reach"],
+                "  ".join(marks)))
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="programmes gated by a part rather than by a programme",
@@ -266,6 +385,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--deep", action="store_true",
                         help="only rows whose gate costs more than they do")
+    parser.add_argument("--candidates", action="store_true",
+                        help="for each row, the programmes it could hang off "
+                             "instead: same effect class, priced below it")
+    parser.add_argument("--top", type=int, default=4,
+                        help="candidates per row with --candidates")
     args = parser.parse_args(argv)
 
     fit = Fit()
@@ -274,6 +398,19 @@ def main(argv: list[str] | None = None) -> int:
         rows = [row for row in rows if row["deep_gate"]]
     if args.json:
         print(json.dumps(rows, indent=2))
+        return 0
+
+    if args.candidates:
+        print(render_candidates(rows, fit, top=args.top))
+        exact = sum(1 for row in rows
+                    if fit.class_candidates(row, width="class"))
+        dead = sum(1 for row in rows
+                   if not fit.class_candidates(row, width="coarse"))
+        print("\n%d rows: %d have a same-class candidate, %d only a "
+              "coarse-class one, %d have nothing at either width"
+              % (len(rows), exact, len(rows) - exact - dead, dead))
+        print("these are proposals: the class says the kind of programme, "
+              "the pick stays a human call. Nothing is written.")
         return 0
 
     if rows:

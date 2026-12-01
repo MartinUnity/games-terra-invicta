@@ -134,3 +134,148 @@ def test_the_report_says_which_gates_are_wrong_not_which_are_right(fit_module):
     arithmetic.
     """
     assert not hasattr(fit_module.Fit, "propose")
+
+
+def _loc(**names):
+    """Display names, the way the real localization file holds them."""
+    return {"TIProjectTemplate.displayName.%s" % name: shown
+            for name, shown in names.items()}
+
+
+def _fit_with(fit_module, nodes, links=None, loc=None):
+    graph = fit_module.graph_module.Graph(
+        nodes={node.data_name: node for node in nodes},
+        links=links or {}, base_available=False)
+    return fit_module.Fit(graph=graph, loc=loc or {})
+
+
+def row_of(fit, name):
+    return next(row for row in fit.rows() if row["dataName"] == name)
+
+
+def test_a_same_class_candidate_needs_no_word_in_common_with_the_name(
+    fit_module
+):
+    """The subject rule is right when it fires and silent when names are
+    thematic, which is the whole of #44's remaining 22.
+
+    *Star's Bounty* grants an environment priority. Nothing it could hang off
+    has "star" or "bounty" in its name, so `candidates()` proposes nothing --
+    while the effect class `EnvironmentPriority` has neighbours to spare.
+    """
+    g = fit_module.graph_module
+    part = _node(g, "Project_MassDriver", effects=())
+    bounty = _node(g, "Project_StarsBounty", category="SpaceScience",
+                   cost=114, prereqs=["Project_MassDriver"],
+                   effects=("Effect_EnvironmentPriorityBonus05",))
+    cousin = _node(g, "Project_TerraformingCorps", category="SpaceScience",
+                   cost=60, prereqs=["Project_MassDriver"],
+                   effects=("Effect_EnvironmentPriorityBonus02",))
+    fit = _fit_with(
+        fit_module, [part, bounty, cousin],
+        links={"Project_MassDriver": ["TIDriveTemplate.x1"]},
+        loc=_loc(Project_StarsBounty="Star's Bounty",
+                 Project_TerraformingCorps="Terraforming Corps"))
+    row = row_of(fit, "Project_StarsBounty")
+    assert fit.candidates(row) == []            # the subject rule finds none
+    hits = fit.class_candidates(row)
+    assert [hit["dataName"] for hit in hits] == ["Project_TerraformingCorps"]
+    assert hits[0]["match"] == "class"
+
+
+def test_a_candidate_must_be_affordable_and_cannot_already_be_required(
+    fit_module
+):
+    """Price decides affordability only; an ancestor adds nothing."""
+    g = fit_module.graph_module
+    part = _node(g, "Project_MassDriver", effects=())
+    mid = _node(g, "Project_SolarSails", cost=800,
+                prereqs=["Project_MassDriver"],
+                effects=("Effect_EnvironmentPriorityBonus02",))
+    bounty = _node(g, "Project_StarsBounty", cost=1200,
+                   prereqs=["Project_MassDriver", "Project_SolarSails"],
+                   effects=("Effect_EnvironmentPriorityBonus05",))
+    dear = _node(g, "Project_DeepHabitats", cost=9000,
+                 prereqs=["Project_MassDriver"],
+                 effects=("Effect_EnvironmentPriorityBonus03",))
+    below = _node(g, "Project_AfterBounty", cost=10,
+                  prereqs=["Project_StarsBounty"],
+                  effects=("Effect_EnvironmentPriorityBonus01",))
+    fit = _fit_with(
+        fit_module, [part, mid, bounty, dear, below],
+        links={"Project_MassDriver": ["TIDriveTemplate.x1"]},
+        loc=_loc(Project_StarsBounty="Star's Bounty",
+                 Project_SolarSails="Solar Sails",
+                 Project_DeepHabitats="Deep Habitats",
+                 Project_AfterBounty="After the Bounty"))
+    row = row_of(fit, "Project_StarsBounty")
+    hits = fit.class_candidates(row)
+    assert "Project_DeepHabitats" not in [h["dataName"] for h in hits]
+    assert "Project_SolarSails" not in [h["dataName"] for h in hits]
+    # A candidate below the row in the tree is refused by the same filter,
+    # because reach is the sum of the whole ancestor set: this is the only
+    # cycle guard `class_candidates` needs.
+    assert "Project_AfterBounty" not in [h["dataName"] for h in hits]
+    assert hits == []
+
+
+def test_the_class_beats_the_coarse_family_and_a_shared_word_beats_price(
+    fit_module
+):
+    """Ranking is not a choice: same line first, then any same-class
+    neighbour, then the dearest affordable one. A coarse-family candidate
+    only appears when asked for."""
+    g = fit_module.graph_module
+    part = _node(g, "Project_MassDriver", effects=())
+    bounty = _node(g, "Project_StarsBounty", cost=3000,
+                   prereqs=["Project_MassDriver"],
+                   effects=("Effect_EnvironmentPriorityBonus05",))
+    plain = _node(g, "Project_TerraformingCorps", cost=2000,
+                  prereqs=["Project_MassDriver"],
+                  effects=("Effect_EnvironmentPriorityBonus02",))
+    same_line = _node(g, "Project_EnvironmentCharter", cost=500,
+                      prereqs=["Project_MassDriver"],
+                      effects=("Effect_EnvironmentPriorityBonus03",))
+    coarse = _node(g, "Project_CivicDeck", cost=1200,
+                   prereqs=["Project_MassDriver"],
+                   effects=("Effect_GovernmentPriorityBonus01",))
+    fit = _fit_with(
+        fit_module, [part, bounty, plain, same_line, coarse],
+        links={"Project_MassDriver": ["TIDriveTemplate.x1"]},
+        loc=_loc(Project_StarsBounty="Star's Bounty",
+                 Project_TerraformingCorps="Terraforming Corps",
+                 Project_EnvironmentCharter="Environment Charter",
+                 Project_CivicDeck="Civic Deck"))
+    row = row_of(fit, "Project_StarsBounty")
+    assert [h["dataName"] for h in fit.class_candidates(row)] == [
+        "Project_EnvironmentCharter", "Project_TerraformingCorps"]
+    wide = fit.class_candidates(row, width="coarse")
+    assert [h["dataName"] for h in wide] == [
+        "Project_EnvironmentCharter", "Project_TerraformingCorps",
+        "Project_CivicDeck"]
+    assert wide[-1]["match"] == "coarse"
+    assert fit.class_candidates(row) == fit.shortlist(row, top=2)
+
+
+def test_the_shortlist_falls_back_to_the_coarse_family_only_when_needed(
+    fit_module
+):
+    """`shortlist` answers "what could this hang off" even for a row with no
+    same-class neighbour, and says so with the `coarse` mark."""
+    g = fit_module.graph_module
+    part = _node(g, "Project_MassDriver", effects=())
+    bounty = _node(g, "Project_StarsBounty", cost=3000,
+                   prereqs=["Project_MassDriver"],
+                   effects=("Effect_EnvironmentPriorityBonus05",))
+    coarse = _node(g, "Project_CivicDeck", cost=1200,
+                   prereqs=["Project_MassDriver"],
+                   effects=("Effect_GovernmentPriorityBonus01",))
+    fit = _fit_with(
+        fit_module, [part, bounty, coarse],
+        links={"Project_MassDriver": ["TIDriveTemplate.x1"]},
+        loc=_loc(Project_StarsBounty="Star's Bounty",
+                 Project_CivicDeck="Civic Deck"))
+    row = row_of(fit, "Project_StarsBounty")
+    hits = fit.shortlist(row)
+    assert [h["dataName"] for h in hits] == ["Project_CivicDeck"]
+    assert hits[0]["match"] == "coarse"
