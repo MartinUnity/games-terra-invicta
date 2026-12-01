@@ -90,6 +90,29 @@ def test_an_operation_that_cannot_be_compared_is_not_judged(audit):
         == pytest.approx(0.05)
 
 
+def test_the_baseline_records_only_what_the_report_judges(audit):
+    """The ratchet file must hold exactly the rows the report can print.
+
+    A family whose grants all lack a delta is counted but never printed, so
+    recording it anyway leaves a baseline key no later run can reproduce --
+    and the file's family count then disagrees with the printed one, which
+    is how a number stops being checkable (notes row 106).
+    """
+    live = family([grant("Project_Peer%d" % n, 10_000 + n, 10)
+                   for n in range(6)])
+    dead = {
+        "context": "GenericTransferEV_kps",
+        "operation": "IncreaseToValue",
+        "grants": [dict(grant("Project_Dead", 10_000, 0), delta=None)],
+    }
+    recorded = audit.baseline_of({
+        "ShipLaserDamage|Multiplicative": live,
+        "GenericTransferEV_kps|IncreaseToValue": dead,
+    })
+    assert list(recorded) == ["ShipLaserDamage|Multiplicative"]
+    assert recorded["ShipLaserDamage|Multiplicative"]["flagged"] == 0
+
+
 def test_the_report_never_writes_and_never_fails_the_build(
     audit, tmp_path, capsys
 ):

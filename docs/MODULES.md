@@ -129,10 +129,15 @@ it is **225** — all false positives. ✓ (rows 2-3) Guarded by
 | Config | `client.py` resolves endpoint and model in this order: argument, then `TI_AI_BASE_URL`/`TI_AI_MODEL`, then `scripts/ai/llm-config.yml`, then the built-in default (`https://ai.skytech.dk`, `qwen3.8-flash-next-iq3_s`). |
 | Notes | **The response rule is the fragile part.** `choices[0].message.content` is the answer; `choices[0].message.reasoning_content` is the model's chain of thought. The client reads only `content` and raises rather than falling back — concatenating them feeds the JSON extractor the answer twice, once inside its own working-out (notes row 10). |
 
-Entry points: `worker.py` (one cycle, the `tiv ai` target), `swarm.py`
-(multi-model), `runner.py` (`run_cycle` core), `client.py` (**transport**),
-`helpers.py` (extraction, validation, staging), `prompts.py`,
-`selection.py`, `mining_leveler.py`.
+Entry points: `describe.py` (**the naming pipeline**, the `tiv describe`
+target: drafts display names, summaries and descriptions from `bundle.py`
+through the `style.py` gate into `reviews/<run>/items/`, never into `Mods/`),
+`job.py` (**resumable batch state** — progress is the filesystem, so a run can
+be stopped between entries and resumed exactly there, which matters because the
+endpoint serves one caller at a time), `worker.py` (one cycle, the `tiv ai`
+target), `swarm.py` (multi-model), `runner.py` (`run_cycle` core),
+`client.py` (**transport**), `helpers.py` (extraction, validation, staging),
+`prompts.py`, `selection.py`, `mining_leveler.py`.
 
 Each of the three runnable entry points boots the repo root onto `sys.path`
 before importing `scripts.ai.*`, because `python scripts/ai/worker.py` puts
@@ -150,7 +155,7 @@ Safe to run any time: nothing here imports a writer, and every script exits
 |---|---|---|
 | `validate_exotic_prereqs.py` | `exotic` | Do all 17 exotic-material items have `Project_Exotics` in their transitive prereq chain? |
 | `analyze_all_effects.py` | `analyze-effects` | Every effect across every project, with per-context value conversion (`--raw`, `--ctx`). |
-| `prereq_fit.py` | `prereq-fit` | Programmes gated by a **part** instead of by a programme — the author's "Citizen's Ascent needs *Pebble Drive*" finding. 419 of 1,007 mod programmes have a part as a prerequisite and 380 are gated by parts only, against **4 of 263 (2%)** in the base game; `--deep` keeps the 106 whose gate costs more than the programme itself. It names the wrong gates, not the right parent: two cost-based selectors were measured and dropped (notes row 103). Its fixer is `retarget_prereqs.py` (`retarget-prereqs`), which replaces the 73 that share a subject and refuses the rest. |
+| `prereq_fit.py` | `prereq-fit` | Programmes gated by a **part** instead of by a programme — the author's "Citizen's Ascent needs *Pebble Drive*" finding. Measured at v3.1.0: 419 of 1,007 mod programmes had a part as a prerequisite and 380 were gated by parts only, against **4 of 263 (2%)** in the base game. `tiv retarget-prereqs` (v3.2.0) took the 73 a shared subject can choose, so a bare run now reports 346 part-gated, 321 parts-only and `--deep` 33. It names the wrong gates, not the right parent: two cost-based selectors were measured and dropped (notes row 103). Its fixer is `retarget_prereqs.py` (`retarget-prereqs`), which replaces only the rows that share a subject and refuses the rest. |
 | `ladder_gaps.py` | `rungs` | Numbered families whose rungs do not start at one: a lone "Mk4", a hole in the middle, or one rung claimed twice in a template. Reads display names from **mod and base game**, because the player sees the merged tree, and folds punctuation so `Cascade Extraction Metals` and `Cascade Extraction: Metals` are recognised as one family. `data/rungs-baseline.json` is a ratchet (raised only by `--record`), the same shape as the lint baseline and the effect audit (notes row 102). |
 | `analyze_effects.py` | `analyze-priority` | The curated `data/project_effects.txt` list, with a category roll-up. |
 | `analyze_weapon_balance.py` | `analyze-weapons` | DPS, DPS/slot, DPS per research cost, PD-vulnerability penalty, shared projects. |
@@ -160,7 +165,14 @@ Safe to run any time: nothing here imports a writer, and every script exits
 | `find_project.py` | `find` | Search projects by dataName, `friendlyName` or **in-game display name**, flagging where the last two disagree — the trap that existed before dataNames were derived from display names in v2.60.0 (notes rows 38, 99). |
 | `game_log.py` | `game-log` | The live `Player.log`: mod files loaded, per-template merge confirmations, error lines with context, and the engine's own `bad mod templates` verdict. Read-only; warns when the log predates a change to `Mods/` (notes row 34). |
 | `graph.py` | `graph` | The merged (base + mod) tech/project graph, and the only place "tier" exists: `depth`, `unlocks` (prereq successors **plus** `requiredProjectName` hardware links), `cost_to_reach`, `peers`. Phase A1/B1 of `docs/CONTENT_PLAN.md`; also parses the six base-game templates that are not strict JSON (notes row 40). |
-| `common.py` | — | Shared loading: the merged base⊕mod project-cost table these three comparisons price against. |
+| `audit.py` | `audit` | **Is a grant worth what its peers charge?** A grant is judged only inside its own effect family (context + operation) and only against the grants whose `cost_to_reach` is within ±50% — the projects a player can actually choose between. Reports 34 families / 1,044 grants / 64 flagged; `data/audit-baseline.json` is the ratchet, so a flag that moves without a re-record shows as `NEW` (notes rows 96, 104, 106). Read-only: the exit code never judges. |
+| `weapon_depth.py` | `analyze-weapon-depth` | **When does a weapon-damage bonus land?** One rule for all four damage families: cut `cost_to_reach` into bands (10k/50k/150k/300k), double the rung per band, then fit the rung set per family so the family's total stack is held. `--write` reassigns which project carries which rung; the suite `tests/test_weapon_depth.py` pins the fixed point. Reach-priced families are the reason #44's retargeter refuses 11 rows (notes row 105). |
+| `bundle.py` | `bundle` | The context package a naming model needs for **one** entry, and nothing else: resolved prereqs and unlocks (through `graph.py`, so hardware links count), effects rendered into sentences, the entry's family, its depth and `cost_to_reach`, and the stats of the hardware it unlocks. Without it the model invents mechanics (notes row 41); it is the input half of `describe`. |
+| `style.py` | `style` | The house style as executable rules, with the base-game measurements behind them (`--measure`): `N` for display names, `S` for summaries, `D` for descriptions, `T` for text that uses internal vocabulary. `docs/STYLE.md` is the human half. This is the gate `describe` runs every draft through, and the place #43's D6–D8 would go. |
+| `review.py` | `review` | Render a finished `describe` batch as one table a human can review in a sitting: current text against the candidate, gate failures, and the drift flags that matter more than any single line (`--flagged`, `--failed`, `--md`). |
+| `compare.py` | `compare` | Two `describe` runs side by side: which names moved, which text grew, which verdicts flipped — plus the batch-level measures (opening mix, name-change rate, length) that catch a run homogenising while every line passes. |
+| `reference.py` | `reference` | Every display name, summary and description in one table (`--tsv`, `--md`), so problems only visible *across* entries show up; `--where <string>` answers "where does this string still live" across data, localization and drafts. |
+| `common.py` | — | Shared loading: the merged base⊕mod project-cost table these comparisons price against. **`MODS_DIR` is derived here, from the repo root** — a tool cannot be pointed at another `Mods/` by rebinding a module attribute elsewhere, which is what made the v3.2.0 comparison measure nothing (notes row 106). |
 
 Two rules learned the hard way (notes row 32): base-game data lives behind
 `Game-ModsDir`, never a `~/Games/...` path; and a report that silently
@@ -183,7 +195,9 @@ timestamped backup first.
 
 Five scripts that built the current data and are now finished, superseded,
 or unsafe to rerun (each rerun would either duplicate effect definitions or
-delete projects). They are not reachable from `tiv`, and
+delete projects): `consolidate_mc_hl.py`, `consolidate_military.py`,
+`generate_funding_effects.py`, `reduce_effects.py` and
+`update_research_costs.py`. They are not reachable from `tiv`, and
 `tests/test_scripts.py::test_deprecated_scripts_are_referenced_by_nothing`
 keeps it that way. `scripts/deprecated/README.md` explains, one by one, why
 each is there and what replaced it.
@@ -193,9 +207,19 @@ each is there and what replaced it.
 Validation, reporting and a few mutating fixers. Full index with
 writes/no-writes classification: `docs/SCRIPTS.md`.
 
-| Role | Inspect and correct authored mod data. |
-|---|---|
-| Notes | Localization rules live in **one** place: `loc_audit.py`. `validate.py` delegates to it for orphans/missing/partial and owns only the cross-checks against the base game. The old third checker (`check_localization.py`) and the three `check_*.py` shims are gone — `tiv` dispatches to `balance_checker/` directly. |
+| Script | `tiv` command | Writes | Notes |
+|---|---|---|---|
+| `validate.py` | `validate` | — | The cross-checks against the base game: duplicates, prereqs that resolve nowhere, effects with no template, partial localization. |
+| `loc_audit.py` | `loc`, `loc-prune` | `.en` with `--delete` | **The one place localization rules live**: orphans, missing, partial, bad placeholders. `validate.py` delegates to it. `loc-prune` deletes orphan keys and nothing else, and only with `--delete`. |
+| `prereq_cost.py` | `cost` | — | Total prerequisite cost per project/tech, and candidate chains to hang an entry on. |
+| `scan_effects.py` | `effects` | — | Effect occurrence counts from a marker in `TIProjectTemplate.json` onward. Predates `analyze-effects`, kept because the marker view is still the quickest way to read one stretch of the file. |
+| `retarget_prereqs.py` | `retarget-prereqs` | `TIProjectTemplate.json` `prereqs` with `--write` | #44 option A: replace a programme's *part* gate with a programme of the same subject. Refuses single-gate violations, planned cycles, and any row whose grant is priced by reach. |
+| `migrate_datanames.py` | `rename-datanames` | everything, one-shot | The v2.60.0 dataName migration: derive names from display names and rewrite every reference. Frozen since — do not run it again. |
+| `apply_drafts.py` | `apply` | `Mods/Localization/en/*.en` and JSON `friendlyName`/`description`, with `--write` | Lands a `describe` run's accepted drafts. Dry run by default, snapshot before writing, chain-merge so a partial acceptance cannot break a family. |
+| `update_descriptions.py` | `descriptions` | `TIProjectTemplate.en` | The **2023 Ollama-era** summary rewriter, kept for reference. `describe` + `apply` replaced it: this one has no bundle, no gate and no review step. |
+| `fix_unlock_chance.py` | `fix-unlocks` | `TIProjectTemplate.json` with `--write` | Clamp `maxUnlockChance` values. |
+| `generate_weapon.py` | — | prints a snippet | Weapon template fragments from damage/DPS parameters. Not reachable from `tiv`; `tiv weapons` scores what exists instead. |
+| `balance_checker/` | `weapons`, `armor`, `drives` | — | `weapons.py`, `armor.py` and `drives.py`: the three scored capability comparisons, invoked as `-m balance_checker.<name>`. |
 
 ### Root entry points
 
@@ -204,6 +228,11 @@ writes/no-writes classification: `docs/SCRIPTS.md`.
 | `scripts/data/config.py` | Central paths | `BASE_DIR` derived from the file's own location, so the checkout is relocatable. |
 | `scripts/data/extraction.py` | Savegame → CSV | Writes `campaign_history.csv`, `space_infrastructure.csv`. Generated files: never hand-edit. |
 | `scripts/data/show-data.py` | Streamlit dashboard | Reads those CSVs. |
+| `scripts/data/cleanup_saves.py` | Save archiver (`tiv cleanup-saves`) | Keeps the newest N saves per type in `terra-invicta-save/Saves/`, moves older ones to `archive/savegames/<type>/`. `--dry-run --once` for a single pass; bare runs loop, which is what `runme.sh` supervises. Logs to `scripts/logs/` (gitignored). |
+| `scripts/tools/generate_outline.py` | Outline generator (`tiv outline`) | Regenerates `docs/Projects_Outline.md` with a mermaid dependency map from `TIProjectTemplate.json` and the `requiredProjectName` references. The output is generated and gitignored — never hand-edit it. |
+| `scripts/tools/backup_audit.py` | Backup gate (`tiv backup`) | Checks `backup/` against its approved snapshot names; `--strict` fails on strays, a bare run only warns, and `tiv sync` calls it so an unapproved artefact is visible at the moment someone would otherwise commit it. |
+| `scripts/tools/mining_bonus.sh`, `scripts/tools/project_list.sh` | Ad-hoc reporting | Shell one-offs over the mod JSON. Kept because they are still the fastest way to answer those two questions. |
+| `tools/` | The repo's own gates | `check_structure.sh` (version lockstep: `VERSION` ↔ `ModInfo.json` ↔ changelog head ↔ newest tag with `--tag`), `lint.sh` (flake8 against `lint_baseline.txt`, `--strict` for `tests/`), `backup_data.sh`, and `hooks/` (the pre-commit hook that runs the default mode). |
 | `runme.sh` | Process supervisor | Manages exactly three names: `extraction`, `cleanup`, `streamlit`. `BASE_DIR` is its own directory; env `TERRA_INV_DIR` overrides it. |
 | `sync_mods.sh` | Push to game install | `rsync -a --delete` into `Mods/Enabled/LongWar`, excluding `*.bak*`. |
 

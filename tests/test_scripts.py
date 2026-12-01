@@ -319,6 +319,29 @@ def test_deprecated_scripts_still_parse():
     assert not problems, problems
 
 
+def test_every_script_is_named_in_the_module_doc():
+    """`AGENTS.md` sends anyone touching a script to `docs/MODULES.md` first,
+    so a script with no row there is a contract nobody can read.
+
+    Measured while closing v3: 15 modules added since v2.x had no row, and
+    the two index docs each covered what the other did not -- which is how
+    "what goes where" becomes unanswerable again. Filename only, so a row
+    that describes the wrong module still fails; `__init__.py` is exempt
+    because it is a package marker with no behaviour of its own.
+    """
+    doc = (REPO / "docs" / "MODULES.md").read_text(encoding="utf-8")
+    undocumented = [
+        path.relative_to(REPO).as_posix()
+        for path in sorted((REPO / "scripts").rglob("*.py"))
+        if "__pycache__" not in path.parts
+        and path.name != "__init__.py"
+        and path.name not in doc
+    ]
+    assert not undocumented, (
+        "no row in docs/MODULES.md for: " + ", ".join(undocumented)
+    )
+
+
 # A log shaped like the real one, trimmed to the lines this tool reads. The
 # live file is machine state (it changes every launch), so the parser is
 # pinned against this and the real path is exercised only when present.
